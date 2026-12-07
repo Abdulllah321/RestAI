@@ -99,6 +99,7 @@ function TablesContent() {
   const anchaParaPanelFijo = useMediaQuery(XL_QUERY);
 
   const [viewMode, setViewMode] = useState<"grid" | "planner">("grid");
+  const [minSeats, setMinSeats] = useState<number>(0);
   /** El plano avisa cuando entra en edición: la ficha cambia de contenido. */
   const [layoutMode, setLayoutMode] = useState(false);
   const [qrDialog, setQrDialog] = useState<TableRow | null>(null);
@@ -258,7 +259,7 @@ function TablesContent() {
 
         {/* Espacios. Solo aparecen si el local tiene más de un ambiente. */}
         {spaces.length > 0 && (
-          <div className="hidden items-center gap-1 overflow-x-auto lg:flex">
+          <div className="hidden items-center gap-1 overflow-x-auto md:flex">
             <SpaceChip
               label="All"
               active={space === ALL_SPACES}
@@ -356,6 +357,24 @@ function TablesContent() {
 
         <span className="flex-1" />
 
+        <div className="hidden items-center gap-1 rounded-lg bg-muted p-1 sm:flex">
+          {[0, 2, 4, 6].map((cap) => (
+            <button
+              key={cap}
+              type="button"
+              onClick={() => setMinSeats(cap)}
+              className={cn(
+                "h-7 rounded-md px-2 text-xs font-semibold tabular-nums transition-colors",
+                minSeats === cap
+                  ? "bg-background text-foreground shadow-xs"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {cap === 0 ? "Any size" : `${cap}+ seats`}
+            </button>
+          ))}
+        </div>
+
         {/* El interruptor solo existe si la sede asigna mozos y este tiene mesas:
             en cualquier otro caso filtraría la sala hasta dejarla vacía. */}
         {canFilterMine && (
@@ -379,11 +398,14 @@ function TablesContent() {
       {/* ── Sala + panel ───────────────────────────────────────────────── */}
       <div className="flex min-h-0 flex-1 gap-4 p-4">
         <div className="min-h-0 flex-1 overflow-y-auto">
-          {viewMode === "planner" ? (
+          {(() => {
+            const visibleTables =
+              minSeats > 0 ? tables.filter((t) => t.capacity >= minSeats) : tables;
+            return viewMode === "planner" ? (
             /* El plano comparte la selección con la cuadrícula: tocar una mesa
                aquí abre la MISMA ficha del panel, sin diálogo aparte. */
             <FloorPlannerView
-              tables={tables}
+              tables={visibleTables}
               requestByTableId={requestByTableId}
               spaceId={space !== ALL_SPACES && space !== UNASSIGNED_SPACE ? space : null}
               selectedId={selected?.id ?? null}
@@ -396,14 +418,14 @@ function TablesContent() {
                 <TableTileSkeleton key={i} />
               ))}
             </div>
-          ) : tables.length === 0 ? (
+          ) : visibleTables.length === 0 ? (
             <div className="flex flex-col items-center gap-3 py-20 text-center">
               <LayoutGrid className="h-7 w-7 text-muted-foreground/40" aria-hidden="true" />
               <p className="max-w-sm text-[13.5px] text-muted-foreground">{emptyMessage}</p>
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-3.5 md:grid-cols-3 2xl:grid-cols-4">
-              {tables.map((t) => (
+              {visibleTables.map((t) => (
                 <TableTile
                   key={t.id}
                   table={t}
@@ -419,7 +441,8 @@ function TablesContent() {
                 />
               ))}
             </div>
-          )}
+          );
+          })()}
 
           {/* Ficha del espacio activo: editar y borrar viven aquí abajo, fuera
               del camino de quien solo está trabajando la sala. */}

@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 import {
   Bell,
   ChevronUp,
@@ -11,6 +12,7 @@ import {
   Minus,
   Plus,
   ReceiptText,
+  Sparkles,
   Sprout,
   Users,
   Utensils,
@@ -32,8 +34,10 @@ import {
   CANVAS,
   SEAT_PAD,
   SHAPE_SIZE,
+  autoLayoutPositions,
   placeFixture,
   placeTable,
+  resolveDisplayPositions,
   seatPositions,
   type TableShape,
 } from "./floor-plan";
@@ -142,8 +146,53 @@ export function FloorPlannerView({
   const deleteFixture = useDeleteFixture();
   const { data: fixtures = [] } = useSpaceFixtures(spaceId ?? null);
   const canvasRef = useRef<HTMLDivElement>(null);
+  const didInitialFit = useRef(false);
 
   const isEdit = mode === "edit" && canLayout;
+
+  const displayPositions = useMemo(() => resolveDisplayPositions(tables), [tables]);
+
+  const fitView = useCallback(() => {
+    const el = canvasRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+    const nextZoom = Math.max(
+      0.4,
+      Math.min(1, Math.min((rect.width - 28) / CANVAS.width, (rect.height - 28) / CANVAS.height)),
+    );
+    const roundedZoom = Math.round(nextZoom * 100) / 100;
+    const ox = Math.max(0, Math.round((rect.width - CANVAS.width * roundedZoom) / 2));
+    const oy = Math.max(0, Math.round((rect.height - CANVAS.height * roundedZoom) / 2));
+    setZoom(roundedZoom);
+    setOffset({ x: ox, y: oy });
+  }, []);
+
+  useEffect(() => {
+    if (didInitialFit.current) return;
+    didInitialFit.current = true;
+    const t = setTimeout(() => fitView(), 0);
+    return () => clearTimeout(t);
+  }, [fitView]);
+
+  const handleAutoArrange = async () => {
+    if (tables.length === 0) return;
+    const targetPositions = autoLayoutPositions(tables, snap);
+    setLocalPos((prev) => ({ ...prev, ...targetPositions }));
+    try {
+      await Promise.all(
+        tables.map((t) => {
+          const p = targetPositions[t.id]!;
+          return updatePosition.mutateAsync({ id: t.id, x: p.x, y: p.y });
+        }),
+      );
+      toast.success(`Arranged ${tables.length} tables on the floor plan`);
+    } catch {
+      toast.error("Some table positions could not be saved");
+    } finally {
+      setLocalPos({});
+    }
+  };
 
   const handleWheel = useCallback((e: React.WheelEvent) => {
     if (!e.ctrlKey && !e.metaKey) return;
@@ -251,21 +300,33 @@ export function FloorPlannerView({
         )}
 
         {isEdit && (
-          <button
-            type="button"
-            aria-pressed={snap}
-            onClick={() => setSnap((v) => !v)}
-            title="Snap tables to grid"
-            className={cn(
-              "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold transition-colors",
-              snap
-                ? "bg-foreground/[0.10] text-foreground dark:bg-white/[0.12]"
-                : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground dark:bg-white/[0.06]",
-            )}
-          >
-            <Grid3X3 className="h-[15px] w-[15px]" aria-hidden="true" />
-            Snap grid
-          </button>
+          <>
+            <button
+              type="button"
+              aria-pressed={snap}
+              onClick={() => setSnap((v) => !v)}
+              title="Snap tables to grid"
+              className={cn(
+                "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold transition-colors",
+                snap
+                  ? "bg-foreground/[0.10] text-foreground dark:bg-white/[0.12]"
+                  : "bg-foreground/[0.05] text-muted-foreground hover:text-foreground dark:bg-white/[0.06]",
+              )}
+            >
+              <Grid3X3 className="h-[15px] w-[15px]" aria-hidden="true" />
+              Snap grid
+            </button>
+            <button
+              type="button"
+              disabled={updatePosition.isPending || tables.length === 0}
+              onClick={() => void handleAutoArrange()}
+              title="Spread all tables neatly across the floor plan"
+              className="inline-flex h-9 items-center gap-2 rounded-lg bg-foreground/[0.05] px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground disabled:opacity-50 dark:bg-white/[0.06]"
+            >
+              <Sparkles className="h-[15px] w-[15px]" aria-hidden="true" />
+              Auto-arrange
+            </button>
+          </>
         )}
 
         <span className="flex-1" />
@@ -294,12 +355,9 @@ export function FloorPlannerView({
           </button>
           <button
             type="button"
-            onClick={() => {
-              setZoom(1);
-              setOffset({ x: 0, y: 0 });
-            }}
-            aria-label="Reset view"
-            title="Reset view"
+            onClick={fitView}
+            aria-label="Fit floor plan to view"
+            title="Fit floor plan"
             className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
           >
             <Maximize2 className="h-4 w-4" aria-hidden="true" />
@@ -359,19 +417,25 @@ export function FloorPlannerView({
           ))}
 
           {/* Mesas */}
-          {tables.map((t) => (
-            <TableShapeBox
-              key={t.id}
-              table={t}
-              pos={localPos[t.id]}
-              selected={selectedId === t.id}
-              dragging={drag?.id === t.id}
-              editable={isEdit}
-              request={requestByTableId[t.id]}
-              onSelect={() => onSelect?.(t.id)}
-              onPointerDown={(e) => startDrag(e, "table", t.id, t.position_x, t.position_y)}
-            />
-          ))}
+          {tables.map((t) => {
+            const effectivePos = localPos[t.id] ?? displayPositions[t.id] ?? { x: t.position_x, y: t.position_y };
+            return (
+              <TableShapeBox
+                key={t.id}
+                table={t}
+                pos={effectivePos}
+                selected={selectedId === t.id}
+                dragging={drag?.id === t.id}
+                editable={isEdit}
+                request={requestByTableId[t.id]}
+                onSelect={() => onSelect?.(t.id)}
+                onPointerDown={(e) => {
+                  onSelect?.(t.id);
+                  startDrag(e, "table", t.id, effectivePos.x, effectivePos.y);
+                }}
+              />
+            );
+          })}
         </div>
 
         {tables.length === 0 && (
@@ -449,7 +513,7 @@ export function FloorPlannerView({
 
       <p className="flex-none text-[11.5px] text-muted-foreground">
         {isEdit
-          ? "Drag tables and fixtures to position them. Ctrl + scroll to zoom."
+          ? "Click a table to edit its shape/capacity/rotation, or drag to reposition. Ctrl + scroll to zoom."
           : "Tap a table to open its details. Ctrl + scroll to zoom, drag background to pan."}
       </p>
     </div>
@@ -508,7 +572,7 @@ function TableShapeBox({
       data-plan-item
       data-table-id={table.id}
       onPointerDown={onPointerDown}
-      onClick={() => !editable && onSelect()}
+      onClick={() => onSelect()}
       className="absolute"
       style={{
         left: x,
@@ -551,9 +615,13 @@ function TableShapeBox({
         >
           {table.number}
         </span>
-        {ocupada && sesion && (
+        {ocupada && sesion ? (
           <span className="text-[10.5px] font-semibold tabular-nums text-muted-foreground">
             {sesion.elapsed_minutes}m · {sesion.order_count}p
+          </span>
+        ) : (
+          <span className="text-[10px] font-medium text-muted-foreground/80 tabular-nums">
+            {table.capacity} seats
           </span>
         )}
       </div>

@@ -4,9 +4,11 @@ import {
   GRID_STEP,
   SEAT_PAD,
   SHAPE_SIZE,
+  autoLayoutPositions,
   normalizeRotation,
   placeFixture,
   placeTable,
+  resolveDisplayPositions,
   seatPositions,
 } from "./floor-plan";
 
@@ -131,5 +133,35 @@ describe("normalizeRotation", () => {
 
   test("un giro normal se queda igual", () => {
     expect(normalizeRotation(45)).toBe(45);
+  });
+});
+
+describe("autoLayoutPositions & resolveDisplayPositions", () => {
+  test("autoLayoutPositions spreads tables without overlap inside CANVAS", () => {
+    const sample = Array.from({ length: 14 }, (_, i) => ({
+      id: `t-${i + 1}`,
+      number: i + 1,
+      shape: i % 3 === 0 ? "round" : i % 3 === 1 ? "square" : "rect",
+    }));
+    const layout = autoLayoutPositions(sample, true);
+    const coords = Object.values(layout).map((p) => `${p.x}:${p.y}`);
+    expect(new Set(coords).size).toBe(14);
+    for (const pos of Object.values(layout)) {
+      expect(pos.x).toBeGreaterThanOrEqual(0);
+      expect(pos.y).toBeGreaterThanOrEqual(0);
+      expect(pos.x).toBeLessThan(CANVAS.width);
+      expect(pos.y).toBeLessThan(CANVAS.height);
+    }
+  });
+
+  test("resolveDisplayPositions automatically unstacks tables piled at (0, 0)", () => {
+    const stacked = [
+      { id: "a", number: 1, position_x: 0, position_y: 0, shape: "round" },
+      { id: "b", number: 2, position_x: 0, position_y: 0, shape: "square" },
+      { id: "c", number: 3, position_x: 500, position_y: 400, shape: "rect" },
+    ];
+    const resolved = resolveDisplayPositions(stacked);
+    expect(`${resolved.a.x}:${resolved.a.y}`).not.toBe(`${resolved.b.x}:${resolved.b.y}`);
+    expect(resolved.c).toEqual({ x: 500, y: 400 });
   });
 });

@@ -355,23 +355,60 @@ async function seed() {
 
   console.log("✅ 3 spaces created (Main Dining, Patio, Family Booths)");
 
-  // 7. Create tables (assigned to spaces)
+  // 7. Create tables (assigned to spaces with non-overlapping floor-plan positions)
   const tableConfigs = [
-    { number: 1, capacity: 2, space_id: mainDining.id },
-    { number: 2, capacity: 2, space_id: mainDining.id },
-    { number: 3, capacity: 4, space_id: mainDining.id },
-    { number: 4, capacity: 4, space_id: mainDining.id },
-    { number: 5, capacity: 6, space_id: mainDining.id },
-    { number: 6, capacity: 6, space_id: mainDining.id },
-    { number: 7, capacity: 4, space_id: patio.id },
-    { number: 8, capacity: 4, space_id: patio.id },
-    { number: 9, capacity: 8, space_id: patio.id },
-    { number: 10, capacity: 8, space_id: patio.id },
-    { number: 11, capacity: 4, space_id: booths.id },
-    { number: 12, capacity: 4, space_id: booths.id },
-    { number: 13, capacity: 6, space_id: booths.id },
-    { number: 14, capacity: 8, space_id: booths.id },
+    { number: 1, capacity: 2, space_id: mainDining.id, shape: "round", position_x: 80, position_y: 80 },
+    { number: 2, capacity: 2, space_id: mainDining.id, shape: "round", position_x: 260, position_y: 80 },
+    { number: 3, capacity: 4, space_id: mainDining.id, shape: "square", position_x: 440, position_y: 80 },
+    { number: 4, capacity: 4, space_id: mainDining.id, shape: "square", position_x: 640, position_y: 80 },
+    { number: 5, capacity: 6, space_id: mainDining.id, shape: "rect", position_x: 140, position_y: 280 },
+    { number: 6, capacity: 6, space_id: mainDining.id, shape: "rect", position_x: 420, position_y: 280 },
+    { number: 7, capacity: 4, space_id: patio.id, shape: "round", position_x: 100, position_y: 120 },
+    { number: 8, capacity: 4, space_id: patio.id, shape: "round", position_x: 320, position_y: 120 },
+    { number: 9, capacity: 8, space_id: patio.id, shape: "rect", position_x: 100, position_y: 320 },
+    { number: 10, capacity: 8, space_id: patio.id, shape: "rect", position_x: 360, position_y: 320 },
+    { number: 11, capacity: 4, space_id: booths.id, shape: "square", position_x: 100, position_y: 120 },
+    { number: 12, capacity: 4, space_id: booths.id, shape: "square", position_x: 320, position_y: 120 },
+    { number: 13, capacity: 6, space_id: booths.id, shape: "rect", position_x: 100, position_y: 320 },
+    { number: 14, capacity: 8, space_id: booths.id, shape: "rect", position_x: 380, position_y: 320 },
   ];
+
+  // 7b. Create floor plan fixtures for Main Dining (Kitchen, Chai Bar, Entrance)
+  await db.insert(schema.spaceFixtures).values([
+    {
+      space_id: mainDining.id,
+      branch_id: branch.id,
+      organization_id: org.id,
+      kind: "kitchen",
+      label: "Tandoor & Kitchen",
+      position_x: 860,
+      position_y: 60,
+      width: 260,
+      height: 160,
+    },
+    {
+      space_id: mainDining.id,
+      branch_id: branch.id,
+      organization_id: org.id,
+      kind: "bar",
+      label: "Chai & Lassi Bar",
+      position_x: 860,
+      position_y: 280,
+      width: 260,
+      height: 80,
+    },
+    {
+      space_id: mainDining.id,
+      branch_id: branch.id,
+      organization_id: org.id,
+      kind: "entrance",
+      label: "Entrance",
+      position_x: 520,
+      position_y: 620,
+      width: 140,
+      height: 80,
+    },
+  ]);
 
   const SHORT_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
   const usedShortCodes = new Set<string>();
@@ -395,6 +432,9 @@ async function seed() {
       number: t.number,
       capacity: t.capacity,
       space_id: t.space_id,
+      shape: t.shape,
+      position_x: t.position_x,
+      position_y: t.position_y,
       qr_code: `demo-main-T${t.number}-${Date.now().toString(36)}${t.number}`,
       short_code: nextShortCode(),
       status: "available",
