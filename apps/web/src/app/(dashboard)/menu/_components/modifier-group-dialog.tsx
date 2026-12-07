@@ -260,7 +260,7 @@ export function ModifierGroupDialog({
                     onChange={(e) =>
                       handleModChange(idx, "price", e.target.value)
                     }
-                    placeholder="S/"
+                    placeholder="$"
                     className="w-24"
                   />
                   {newModifiers.length > 1 && (

@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Search } from "lucide-react";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getActiveTimezone } from "@/lib/utils";
 import { dondeVa, type OrdenFila } from "./orders-feed";
 
 /**
@@ -43,9 +43,9 @@ export interface PeriodoHistorial {
 /** Fechas en hora de Lima: el día operativo peruano, no el del navegador. */
 function hoyLima(desplazamientoDias = 0): string {
   const ahora = new Date();
-  const lima = new Date(ahora.toLocaleString("en-US", { timeZone: "America/Lima" }));
-  lima.setDate(lima.getDate() + desplazamientoDias);
-  return lima.toISOString().slice(0, 10);
+  const local = new Date(ahora.toLocaleString("en-US", { timeZone: getActiveTimezone() }));
+  local.setDate(local.getDate() + desplazamientoDias);
+  return local.toISOString().slice(0, 10);
 }
 
 export function periodosHistorial(): PeriodoHistorial[] {
@@ -214,7 +214,7 @@ export function OrdersHistory({
                   month: "short",
                   hour: "2-digit",
                   minute: "2-digit",
-                  timeZone: "America/Lima",
+                  timeZone: getActiveTimezone(),
                 })}
               </span>
 

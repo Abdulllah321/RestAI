@@ -71,6 +71,7 @@ export interface UpdateBranchInput {
   phone?: string;
   taxRate?: number;
   currency?: string;
+  timezone?: string;
   /** Se FUSIONA con los ajustes guardados en el servidor, no los reemplaza. */
   settings?: Record<string, unknown>;
   inventoryEnabled?: boolean;

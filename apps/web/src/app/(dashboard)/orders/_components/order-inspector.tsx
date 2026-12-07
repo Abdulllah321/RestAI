@@ -2,7 +2,7 @@
 
 import { Banknote, CreditCard, Printer, Smartphone, Undo2, X } from "lucide-react";
 import { Button } from "@restai/ui/components/button";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getActiveTimezone } from "@/lib/utils";
 import { useOrder } from "@/hooks/use-orders";
 import {
   ACCION_AVANCE,
@@ -202,7 +202,7 @@ export function OrderInspector({
                         {new Date(p.created_at).toLocaleTimeString("en-US", {
                           hour: "2-digit",
                           minute: "2-digit",
-                          timeZone: "America/Lima",
+                          timeZone: getActiveTimezone(),
                         })}
                         {p.reference ? ` · ${p.reference}` : ""}
                       </span>

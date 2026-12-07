@@ -3,7 +3,7 @@ import { hash } from "@node-rs/argon2";
 import { eq } from "drizzle-orm";
 
 async function seed() {
-  console.log("🌱 Seeding database...");
+  console.log("🌱 Seeding database (USA Desi Restaurant Demo)...");
 
   const [existingOrg] = await db
     .select({ id: schema.organizations.id })
@@ -12,8 +12,8 @@ async function seed() {
     .limit(1);
 
   if (existingOrg) {
-    console.log("ℹ️ Seed ya fue ejecutado anteriormente (slug: demo).");
-    console.log("   No se realizaron cambios para evitar duplicados.");
+    console.log("ℹ️ Seed already executed previously (slug: demo).");
+    console.log("   No changes made to avoid duplicates.");
     process.exit(0);
   }
 
@@ -21,30 +21,29 @@ async function seed() {
   const [org] = await db
     .insert(schema.organizations)
     .values({
-      name: "Restaurante Demo",
+      name: "Spice & Charcoal Grill",
       slug: "demo",
+      legal_name: "Spice & Charcoal Grill LLC",
       plan: "pro",
-      settings: { theme: "default" },
+      settings: { theme: "default", sunat_enabled: false },
     })
     .returning();
 
   console.log(`✅ Organization: ${org.name} (${org.id})`);
 
-  // 2. Create branch
+  // 2. Create branch (USA defaults: USD, America/New_York, 8.25% sales tax)
   const [branch] = await db
     .insert(schema.branches)
     .values({
       organization_id: org.id,
-      name: "Sede Principal",
-      slug: "principal",
-      // Único global: la carta pública de sede se resuelve por aquí y no por el
-      // slug, que solo es único dentro de su organización.
-      public_code: "MIRAFL",
-      address: "Av. Javier Prado 1234, San Isidro, Lima",
-      phone: "+51 1 234 5678",
-      timezone: "America/Lima",
-      currency: "PEN",
-      tax_rate: 1800, // 18% IGV
+      name: "Main Branch",
+      slug: "main",
+      public_code: "SPICE1",
+      address: "1420 Oak Tree Rd, Iselin, NJ 08830",
+      phone: "+1 (732) 555-0194",
+      timezone: "America/New_York",
+      currency: "USD",
+      tax_rate: 825, // 8.25% US sales tax
       settings: {},
     })
     .returning();
@@ -60,12 +59,11 @@ async function seed() {
       organization_id: org.id,
       email: "admin@restai.pe",
       password_hash: passwordHash,
-      name: "Admin Demo",
+      name: "Tariq Mahmood",
       role: "org_admin",
     })
     .returning();
 
-  // Link admin to branch
   await db.insert(schema.userBranches).values({
     user_id: admin.id,
     branch_id: branch.id,
@@ -75,10 +73,10 @@ async function seed() {
 
   // 4. Create staff users
   const staffData = [
-    { email: "gerente@restai.pe", name: "Maria Garcia", role: "branch_manager" as const, password: "gerente123" },
-    { email: "cajero@restai.pe", name: "Carlos Lopez", role: "cashier" as const, password: "cajero1234" },
-    { email: "mesero@restai.pe", name: "Juan Perez", role: "waiter" as const, password: "mesero1234" },
-    { email: "cocina@restai.pe", name: "Rosa Martinez", role: "kitchen" as const, password: "cocina1234" },
+    { email: "gerente@restai.pe", name: "Ayesha Khan", role: "branch_manager" as const, password: "gerente123" },
+    { email: "cajero@restai.pe", name: "Hamza Ali", role: "cashier" as const, password: "cajero1234" },
+    { email: "mesero@restai.pe", name: "Bilal Ahmed", role: "waiter" as const, password: "mesero1234" },
+    { email: "cocina@restai.pe", name: "Chef Imran", role: "kitchen" as const, password: "cocina1234" },
   ];
 
   for (const s of staffData) {
@@ -104,11 +102,13 @@ async function seed() {
 
   // 5. Create menu categories
   const categories = [
-    { name: "Entradas", description: "Para compartir", sort_order: 1 },
-    { name: "Platos de Fondo", description: "Nuestras especialidades", sort_order: 2 },
-    { name: "Ceviches", description: "Frescos del día", sort_order: 3 },
-    { name: "Bebidas", description: "Refrescantes", sort_order: 4 },
-    { name: "Postres", description: "Para endulzar", sort_order: 5 },
+    { name: "Appetizers & Street Food", description: "Crispy starters and chaat favorites", sort_order: 1 },
+    { name: "Biryani & Rice", description: "Slow-cooked aromatic basmati classics", sort_order: 2 },
+    { name: "Qorma & Karahi", description: "Rich traditional curries and wok-seared specials", sort_order: 3 },
+    { name: "Charcoal BBQ", description: "Smoky skewers and tikka fresh off the grill", sort_order: 4 },
+    { name: "Tandoor Breads", description: "Hand-stretched clay oven naan and roti", sort_order: 5 },
+    { name: "Drinks & Chai", description: "Refreshing lassi, coolers, and brewed chai", sort_order: 6 },
+    { name: "Desserts", description: "Traditional South Asian sweets", sort_order: 7 },
   ];
 
   const createdCategories = [];
@@ -124,32 +124,40 @@ async function seed() {
     createdCategories.push(c);
   }
 
-  console.log(`✅ ${createdCategories.length} categorías creadas`);
+  console.log(`✅ ${createdCategories.length} categories created`);
 
-  // 6. Create menu items (prices in cents - Soles)
+  // 6. Create menu items (prices in cents - USD)
   const menuItems = [
-    // Entradas
-    { categoryIdx: 0, name: "Tequeños de Lomo Saltado", price: 2500, prep: 10, desc: "6 unidades con salsa criolla" },
-    { categoryIdx: 0, name: "Papa a la Huancaína", price: 1800, prep: 8, desc: "Clásica receta peruana" },
-    { categoryIdx: 0, name: "Causa Limeña", price: 2200, prep: 10, desc: "Rellena de pollo" },
-    // Platos de Fondo
-    { categoryIdx: 1, name: "Lomo Saltado", price: 3800, prep: 20, desc: "Con papas fritas y arroz" },
-    { categoryIdx: 1, name: "Ají de Gallina", price: 3200, prep: 18, desc: "Cremoso y tradicional" },
-    { categoryIdx: 1, name: "Arroz con Mariscos", price: 4200, prep: 25, desc: "Mixto de mariscos" },
-    { categoryIdx: 1, name: "Seco de Res", price: 3500, prep: 20, desc: "Con frejoles y arroz" },
-    // Ceviches
-    { categoryIdx: 2, name: "Ceviche Clásico", price: 3500, prep: 12, desc: "Pescado fresco del día" },
-    { categoryIdx: 2, name: "Ceviche Mixto", price: 4500, prep: 15, desc: "Pescado, pulpo, camarón y calamar" },
-    { categoryIdx: 2, name: "Tiradito Nikkei", price: 3800, prep: 10, desc: "En salsa de maracuyá" },
-    // Bebidas
-    { categoryIdx: 3, name: "Chicha Morada", price: 800, prep: 2, desc: "Vaso grande" },
-    { categoryIdx: 3, name: "Inca Kola 500ml", price: 600, prep: 1, desc: "" },
-    { categoryIdx: 3, name: "Limonada Frozen", price: 1200, prep: 5, desc: "Con hierbabuena" },
-    { categoryIdx: 3, name: "Pisco Sour", price: 2500, prep: 5, desc: "Clásico peruano" },
-    // Postres
-    { categoryIdx: 4, name: "Suspiro a la Limeña", price: 1500, prep: 5, desc: "Dulce tradición" },
-    { categoryIdx: 4, name: "Picarones", price: 1800, prep: 10, desc: "Con miel de chancaca" },
-    { categoryIdx: 4, name: "Tres Leches", price: 1600, prep: 5, desc: "Suave y esponjoso" },
+    // Appetizers & Street Food
+    { categoryIdx: 0, name: "Chicken Samosa (2 pcs)", price: 699, prep: 8, desc: "Crispy pastry stuffed with spiced minced chicken & herbs" },
+    { categoryIdx: 0, name: "Beef Seekh Kabab Roll", price: 1099, prep: 10, desc: "Paratha wrap with smoky beef kabab, red onions & mint chutney" },
+    { categoryIdx: 0, name: "Masala Fries", price: 599, prep: 7, desc: "Crispy fries tossed in tangy chaat masala" },
+    // Biryani & Rice
+    { categoryIdx: 1, name: "Chicken Dum Biryani", price: 1599, prep: 15, desc: "Layered saffron basmati rice & spiced chicken, served with raita" },
+    { categoryIdx: 1, name: "Goat Dum Biryani", price: 1999, prep: 18, desc: "Slow-steamed tender goat & aged basmati rice with whole spices" },
+    { categoryIdx: 1, name: "Chicken Tikka Biryani", price: 1749, prep: 16, desc: "Charcoal-grilled chicken tikka layered over fragrant biryani rice" },
+    // Qorma & Karahi
+    { categoryIdx: 2, name: "Chicken Qorma", price: 1699, prep: 15, desc: "Royal braised chicken in fried-onion, yogurt & cardamom gravy" },
+    { categoryIdx: 2, name: "Mutton Qorma", price: 2199, prep: 18, desc: "Slow-simmered goat curry in rich aromatic qorma masala" },
+    { categoryIdx: 2, name: "Chicken Karahi", price: 2499, prep: 22, desc: "Wok-tossed with fresh tomatoes, ginger, green chilies & crushed coriander" },
+    { categoryIdx: 2, name: "Slow-Cooked Beef Nihari", price: 1999, prep: 15, desc: "Overnight braised beef shank stew topped with ginger & cilantro" },
+    // Charcoal BBQ
+    { categoryIdx: 3, name: "Chicken Tikka (Quarter)", price: 1499, prep: 18, desc: "Bone-in smoky chargrilled chicken marinated in yogurt & spices" },
+    { categoryIdx: 3, name: "Beef Seekh Kabab (2 Skewers)", price: 1599, prep: 15, desc: "Hand-minced seasoned beef skewers grilled over live charcoal" },
+    { categoryIdx: 3, name: "Chicken Malai Boti", price: 1699, prep: 16, desc: "Creamy boneless chicken cubes marinated in cheese, cream & white pepper" },
+    { categoryIdx: 3, name: "Mixed Grill BBQ Platter", price: 3299, prep: 25, desc: "Chicken Tikka, Beef Seekh Kabab, Malai Boti & 2 Garlic Naans" },
+    // Tandoor Breads
+    { categoryIdx: 4, name: "Garlic Naan", price: 399, prep: 5, desc: "Tandoor-baked flatbread brushed with roasted garlic butter" },
+    { categoryIdx: 4, name: "Butter Naan", price: 349, prep: 5, desc: "Soft clay-oven flatbread finished with melted butter" },
+    { categoryIdx: 4, name: "Tandoori Roti", price: 299, prep: 4, desc: "Whole-wheat flatbread baked crisp in the clay tandoor" },
+    // Drinks & Chai
+    { categoryIdx: 5, name: "Mango Lassi", price: 549, prep: 3, desc: "Chilled sweet Alphonso mango & yogurt smoothie" },
+    { categoryIdx: 5, name: "Mint Margarita", price: 599, prep: 4, desc: "Fresh lime, crushed mint & sparkling cooler" },
+    { categoryIdx: 5, name: "Kashmiri Pink Chai", price: 449, prep: 5, desc: "Creamy slow-brewed pink tea topped with crushed pistachios" },
+    { categoryIdx: 5, name: "Masala Chai", price: 399, prep: 4, desc: "Traditional spiced milk tea brewed with cardamom & ginger" },
+    // Desserts
+    { categoryIdx: 6, name: "Gulab Jamun (2 pcs)", price: 599, prep: 5, desc: "Warm milk-solid dumplings in rose-cardamom syrup" },
+    { categoryIdx: 6, name: "Saffron Rice Kheer", price: 649, prep: 4, desc: "Chilled creamy rice pudding garnished with almonds & pistachios" },
   ];
 
   for (const item of menuItems) {
@@ -164,87 +172,82 @@ async function seed() {
     });
   }
 
-  console.log(`✅ ${menuItems.length} items de menú creados`);
+  console.log(`✅ ${menuItems.length} Desi menu items created`);
 
   // 6b. Create modifier groups and modifiers
   const modGroups = [
     {
-      name: "Punto de coccion",
+      name: "Spice Level",
       min_selections: 1,
       max_selections: 1,
       is_required: true,
       modifiers: [
-        { name: "Termino medio", price: 0 },
-        { name: "Tres cuartos", price: 0 },
-        { name: "Bien cocido", price: 0 },
+        { name: "Mild", price: 0 },
+        { name: "Medium", price: 0 },
+        { name: "Spicy", price: 0 },
+        { name: "Desi Hot", price: 0 },
       ],
-      // Link to: Lomo Saltado, Seco de Res
-      linkToItems: ["Lomo Saltado", "Seco de Res"],
+      linkToItems: [
+        "Chicken Dum Biryani",
+        "Goat Dum Biryani",
+        "Chicken Tikka Biryani",
+        "Chicken Qorma",
+        "Mutton Qorma",
+        "Chicken Karahi",
+        "Slow-Cooked Beef Nihari",
+        "Chicken Tikka (Quarter)",
+        "Beef Seekh Kabab (2 Skewers)",
+        "Mixed Grill BBQ Platter",
+      ],
     },
     {
-      name: "Proteina adicional",
-      min_selections: 0,
-      max_selections: 2,
-      is_required: false,
-      modifiers: [
-        { name: "Pollo extra", price: 500 },
-        { name: "Carne extra", price: 800 },
-        { name: "Camaron extra", price: 1200 },
-      ],
-      linkToItems: ["Arroz con Mariscos", "Ceviche Mixto", "Lomo Saltado"],
-    },
-    {
-      name: "Tamano de bebida",
+      name: "Portion Size",
       min_selections: 1,
       max_selections: 1,
       is_required: true,
       modifiers: [
-        { name: "Regular", price: 0 },
-        { name: "Grande", price: 400 },
+        { name: "Half", price: 0 },
+        { name: "Full (Family)", price: 1400 },
       ],
-      linkToItems: ["Chicha Morada", "Limonada Frozen"],
+      linkToItems: ["Chicken Karahi"],
     },
     {
-      name: "Extras",
+      name: "Add-ons",
       min_selections: 0,
-      max_selections: 3,
+      max_selections: 4,
       is_required: false,
       modifiers: [
-        { name: "Arroz extra", price: 300 },
-        { name: "Papas extra", price: 400 },
-        { name: "Salsa criolla", price: 200 },
-        { name: "Aji extra", price: 100 },
+        { name: "Extra Mint Raita", price: 199 },
+        { name: "Extra Garlic Naan", price: 399 },
+        { name: "Tamarind Chutney", price: 150 },
+        { name: "Extra Meat Portion", price: 599 },
       ],
-      linkToItems: ["Lomo Saltado", "Aji de Gallina", "Seco de Res", "Arroz con Mariscos"],
+      linkToItems: [
+        "Chicken Dum Biryani",
+        "Goat Dum Biryani",
+        "Chicken Qorma",
+        "Mutton Qorma",
+        "Chicken Karahi",
+        "Mixed Grill BBQ Platter",
+      ],
     },
     {
-      name: "Nivel de picante",
+      name: "Cut Preference",
       min_selections: 1,
       max_selections: 1,
       is_required: false,
       modifiers: [
-        { name: "Sin picante", price: 0 },
-        { name: "Poco picante", price: 0 },
-        { name: "Picante", price: 0 },
-        { name: "Muy picante", price: 0 },
+        { name: "Leg / Thigh", price: 0 },
+        { name: "Breast", price: 100 },
       ],
-      linkToItems: ["Ceviche Clasico", "Ceviche Mixto", "Tiradito Nikkei", "Lomo Saltado"],
-    },
-    {
-      name: "Tipo de leche",
-      min_selections: 1,
-      max_selections: 1,
-      is_required: false,
-      modifiers: [
-        { name: "Leche entera", price: 0 },
-        { name: "Leche deslactosada", price: 200 },
-      ],
-      linkToItems: ["Tres Leches"],
+      linkToItems: ["Chicken Tikka (Quarter)"],
     },
   ];
 
-  // Build a map of item names to IDs for linking
-  const allCreatedItems = await db.select().from(schema.menuItems).where(eq(schema.menuItems.branch_id, branch.id));
+  const allCreatedItems = await db
+    .select()
+    .from(schema.menuItems)
+    .where(eq(schema.menuItems.branch_id, branch.id));
   const itemNameMap = new Map(allCreatedItems.map((i) => [i.name, i.id]));
 
   let modGroupCount = 0;
@@ -286,47 +289,42 @@ async function seed() {
     }
   }
 
-  console.log(`✅ ${modGroupCount} grupos de modificadores, ${modCount} modificadores, ${linkCount} vinculos`);
+  console.log(`✅ ${modGroupCount} modifier groups, ${modCount} modifiers, ${linkCount} links`);
 
   // 6c. Create spaces
-  const [salon] = await db
+  const [mainDining] = await db
     .insert(schema.spaces)
-    .values({ branch_id: branch.id, organization_id: org.id, name: "Salon", floor_number: 1, sort_order: 1 })
+    .values({ branch_id: branch.id, organization_id: org.id, name: "Main Dining", floor_number: 1, sort_order: 1 })
     .returning();
-  const [terraza] = await db
+  const [patio] = await db
     .insert(schema.spaces)
-    .values({ branch_id: branch.id, organization_id: org.id, name: "Terraza", floor_number: 1, sort_order: 2 })
+    .values({ branch_id: branch.id, organization_id: org.id, name: "Patio", floor_number: 1, sort_order: 2 })
     .returning();
-  const [barra] = await db
+  const [booths] = await db
     .insert(schema.spaces)
-    .values({ branch_id: branch.id, organization_id: org.id, name: "Barra", floor_number: 1, sort_order: 3 })
+    .values({ branch_id: branch.id, organization_id: org.id, name: "Family Booths", floor_number: 1, sort_order: 3 })
     .returning();
 
-  console.log("✅ 3 espacios creados (Salon, Terraza, Barra)");
+  console.log("✅ 3 spaces created (Main Dining, Patio, Family Booths)");
 
   // 7. Create tables (assigned to spaces)
   const tableConfigs = [
-    // Salon: mesas 1-6
-    { number: 1, capacity: 2, space_id: salon.id },
-    { number: 2, capacity: 2, space_id: salon.id },
-    { number: 3, capacity: 4, space_id: salon.id },
-    { number: 4, capacity: 4, space_id: salon.id },
-    { number: 5, capacity: 6, space_id: salon.id },
-    { number: 6, capacity: 6, space_id: salon.id },
-    // Terraza: mesas 7-10
-    { number: 7, capacity: 4, space_id: terraza.id },
-    { number: 8, capacity: 4, space_id: terraza.id },
-    { number: 9, capacity: 8, space_id: terraza.id },
-    { number: 10, capacity: 8, space_id: terraza.id },
-    // Barra: mesas 11-14
-    { number: 11, capacity: 1, space_id: barra.id },
-    { number: 12, capacity: 1, space_id: barra.id },
-    { number: 13, capacity: 2, space_id: barra.id },
-    { number: 14, capacity: 2, space_id: barra.id },
+    { number: 1, capacity: 2, space_id: mainDining.id },
+    { number: 2, capacity: 2, space_id: mainDining.id },
+    { number: 3, capacity: 4, space_id: mainDining.id },
+    { number: 4, capacity: 4, space_id: mainDining.id },
+    { number: 5, capacity: 6, space_id: mainDining.id },
+    { number: 6, capacity: 6, space_id: mainDining.id },
+    { number: 7, capacity: 4, space_id: patio.id },
+    { number: 8, capacity: 4, space_id: patio.id },
+    { number: 9, capacity: 8, space_id: patio.id },
+    { number: 10, capacity: 8, space_id: patio.id },
+    { number: 11, capacity: 4, space_id: booths.id },
+    { number: 12, capacity: 4, space_id: booths.id },
+    { number: 13, capacity: 6, space_id: booths.id },
+    { number: 14, capacity: 8, space_id: booths.id },
   ];
 
-  // Alfabeto sin caracteres ambiguos (ver generateShortCode en la API): el
-  // código va impreso en la mesa y el mozo lo dicta por teléfono.
   const SHORT_CODE_ALPHABET = "23456789ABCDEFGHJKMNPQRSTVWXYZ";
   const usedShortCodes = new Set<string>();
   const nextShortCode = () => {
@@ -349,47 +347,48 @@ async function seed() {
       number: t.number,
       capacity: t.capacity,
       space_id: t.space_id,
-      qr_code: `demo-principal-T${t.number}-${Date.now().toString(36)}${t.number}`,
+      qr_code: `demo-main-T${t.number}-${Date.now().toString(36)}${t.number}`,
       short_code: nextShortCode(),
       status: "available",
     });
   }
 
-  console.log(`✅ ${tableConfigs.length} mesas creadas (Salon: 6, Terraza: 4, Barra: 4)`);
+  console.log(`✅ ${tableConfigs.length} tables created (Main Dining: 6, Patio: 4, Family Booths: 4)`);
 
   // 8. Create loyalty program
   const [program] = await db
     .insert(schema.loyaltyPrograms)
     .values({
       organization_id: org.id,
-      name: "Puntos RestAI",
+      name: "Spice Rewards",
       points_per_currency_unit: 1,
       currency_per_point: 100,
     })
     .returning();
 
   await db.insert(schema.loyaltyTiers).values([
-    { program_id: program.id, name: "Bronce", min_points: 0, multiplier: 100, benefits: {} },
-    { program_id: program.id, name: "Plata", min_points: 500, multiplier: 150, benefits: { freeDelivery: true } },
-    { program_id: program.id, name: "Oro", min_points: 2000, multiplier: 200, benefits: { freeDelivery: true, prioritySeating: true } },
+    { program_id: program.id, name: "Bronze", min_points: 0, multiplier: 100, benefits: {} },
+    { program_id: program.id, name: "Silver", min_points: 500, multiplier: 150, benefits: { freeDelivery: true } },
+    { program_id: program.id, name: "Gold", min_points: 2000, multiplier: 200, benefits: { freeDelivery: true, prioritySeating: true } },
   ]);
 
-  console.log("✅ Programa de fidelización creado con 3 tiers");
+  console.log("✅ Loyalty program created with 3 tiers");
 
-  // 9. Create some inventory categories and items
+  // 9. Create inventory categories and items
   const [invCat] = await db
     .insert(schema.inventoryCategories)
-    .values({ branch_id: branch.id, organization_id: org.id, name: "Insumos Principales" })
+    .values({ branch_id: branch.id, organization_id: org.id, name: "Core Kitchen Ingredients" })
     .returning();
 
   const inventoryItemsData = [
-    { name: "Pescado fresco", unit: "kg", current_stock: "25.000", min_stock: "5.000", cost_per_unit: 3500 },
-    { name: "Papas", unit: "kg", current_stock: "50.000", min_stock: "10.000", cost_per_unit: 300 },
-    { name: "Arroz", unit: "kg", current_stock: "40.000", min_stock: "8.000", cost_per_unit: 400 },
-    { name: "Limones", unit: "kg", current_stock: "15.000", min_stock: "3.000", cost_per_unit: 500 },
-    { name: "Cebolla roja", unit: "kg", current_stock: "20.000", min_stock: "5.000", cost_per_unit: 250 },
-    { name: "Ají amarillo", unit: "kg", current_stock: "8.000", min_stock: "2.000", cost_per_unit: 800 },
-    { name: "Pisco", unit: "lt", current_stock: "12.000", min_stock: "3.000", cost_per_unit: 4500 },
+    { name: "Aged Basmati Rice", unit: "lb", current_stock: "120.000", min_stock: "25.000", cost_per_unit: 185 },
+    { name: "Halal Chicken (Bone-in & Boneless)", unit: "lb", current_stock: "95.000", min_stock: "20.000", cost_per_unit: 325 },
+    { name: "Goat / Mutton", unit: "lb", current_stock: "55.000", min_stock: "15.000", cost_per_unit: 750 },
+    { name: "Ground Beef (Seekh Mix)", unit: "lb", current_stock: "40.000", min_stock: "10.000", cost_per_unit: 490 },
+    { name: "Clarified Butter (Ghee)", unit: "lb", current_stock: "25.000", min_stock: "6.000", cost_per_unit: 650 },
+    { name: "Whole Yogurt & Cream", unit: "lb", current_stock: "35.000", min_stock: "8.000", cost_per_unit: 220 },
+    { name: "Tandoor All-Purpose Flour", unit: "lb", current_stock: "100.000", min_stock: "20.000", cost_per_unit: 95 },
+    { name: "Whole Spices & Saffron Mix", unit: "lb", current_stock: "12.000", min_stock: "3.000", cost_per_unit: 1400 },
   ];
 
   for (const item of inventoryItemsData) {
@@ -401,29 +400,19 @@ async function seed() {
     });
   }
 
-  console.log(`✅ ${inventoryItemsData.length} items de inventario creados`);
+  console.log(`✅ ${inventoryItemsData.length} inventory items created`);
 
-  console.log("\n🎉 Seed completado!");
-  console.log("\n📋 Credenciales de acceso:");
+  console.log("\n🎉 Seed completed!");
+  console.log("\n📋 Login credentials:");
   console.log("   Admin:    admin@restai.pe / admin12345");
-  console.log("   Gerente:  gerente@restai.pe / gerente123");
-  console.log("   Cajero:   cajero@restai.pe / cajero1234");
-  console.log("   Mesero:   mesero@restai.pe / mesero1234");
-  console.log("   Cocina:   cocina@restai.pe / cocina1234");
+  console.log("   Manager:  gerente@restai.pe / gerente123");
+  console.log("   Cashier:  cajero@restai.pe / cajero1234");
+  console.log("   Waiter:   mesero@restai.pe / mesero1234");
+  console.log("   Kitchen:  cocina@restai.pe / cocina1234");
 
   process.exit(0);
 }
 
-/*
- * `whenDbReady()` antes de tocar `db`, y no es opcional.
- *
- * La conexión de módulo se construye con `.then` y NO con top-level await, a
- * propósito: un TLA en este paquete hace que Cloudflare rechace el Worker con
- * "Top-level await in module is unsettled". El precio es que cualquier script
- * suelto que importe `db` y consulte de inmediato revienta con "La conexión de DB
- * aún no está lista" — que es justo lo que le pasaba a `bun run db:seed` desde
- * ese cambio, en cualquier máquina.
- */
 whenDbReady()
   .then(seed)
   .catch((err) => {

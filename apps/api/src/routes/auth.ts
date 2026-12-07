@@ -72,13 +72,16 @@ auth.post("/register", zValidator("json", registerOrgSchema), async (c) => {
       })
       .returning({ id: schema.users.id, email: schema.users.email, name: schema.users.name, role: schema.users.role });
 
-    // Create default branch
+    // Create default branch (USA defaults: USD, Eastern Time, 8.25% sales tax)
     const [branch] = await tx
       .insert(schema.branches)
       .values({
         organization_id: org.id,
-        name: "Sede Principal",
+        name: "Main Location",
         slug: body.slug,
+        timezone: "America/New_York",
+        currency: "USD",
+        tax_rate: 825,
         public_code: await generarCodigoPublicoDeSede(tx),
       })
       .returning({ id: schema.branches.id });
@@ -143,7 +146,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
 
   if (!user || !user.is_active) {
     return c.json(
-      { success: false, error: { code: "UNAUTHORIZED", message: "Credenciales inválidas" } },
+      { success: false, error: { code: "UNAUTHORIZED", message: "Invalid email or password" } },
       401,
     );
   }
@@ -151,7 +154,7 @@ auth.post("/login", zValidator("json", loginSchema), async (c) => {
   const valid = await verifyPassword(user.password_hash, password);
   if (!valid) {
     return c.json(
-      { success: false, error: { code: "UNAUTHORIZED", message: "Credenciales inválidas" } },
+      { success: false, error: { code: "UNAUTHORIZED", message: "Invalid email or password" } },
       401,
     );
   }

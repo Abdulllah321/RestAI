@@ -20,7 +20,7 @@ export type { VoiceState } from "@/lib/voice-transport/types";
  * encima de esta línea nada la nota.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 export interface VoiceCatalogEntry {
   ref: string;

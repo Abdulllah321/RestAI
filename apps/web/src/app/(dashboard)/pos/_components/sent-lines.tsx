@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 import { apiFetch } from "@/lib/fetcher";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, getActiveTimezone } from "@/lib/utils";
 import { useTableActiveSession } from "@/hooks/use-tables";
 import type { CuentaAbierta } from "./pos-accounts";
 
@@ -75,11 +75,10 @@ function instanteDe(iso: string | undefined): number {
 export function horaDeLima(iso: string): string {
   const t = new Date(iso);
   if (!Number.isFinite(t.getTime())) return "";
-  return new Intl.DateTimeFormat("en-GB", {
+  return new Intl.DateTimeFormat("en-US", {
     hour: "2-digit",
     minute: "2-digit",
-    hour12: false,
-    timeZone: "America/Lima",
+    timeZone: getActiveTimezone(),
   }).format(t);
 }
 

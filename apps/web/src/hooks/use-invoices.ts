@@ -14,7 +14,7 @@ import { useAuthStore } from "@/stores/auth-store";
  * Todo el dinero en CÉNTIMOS enteros.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 export type InvoiceType = "boleta" | "factura" | "nota_credito" | "nota_debito";
 

@@ -5,36 +5,48 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
-/**
- * Formatea céntimos como importe.
- *
- * La moneda es configurable por sede (branches.currency) desde hace tiempo, pero
- * esto devolvía "S/" a fuego, así que cambiarla en Ajustes decía "Guardado
- * correctamente" y no cambiaba nada. Con `Intl` el símbolo, el separador de
- * miles y la posición del signo salen correctos para cualquier moneda.
- *
- * El valor por defecto sigue siendo PEN: es el mercado principal y la inmensa
- * mayoría de las llamadas no pasan moneda.
- */
-export function formatCurrency(cents: number, currency: string = "PEN"): string {
+export function getActiveCurrency(): string {
+  if (typeof window !== "undefined") {
+    const stored = localStorage.getItem("branch_currency");
+    if (stored) return stored;
+  }
+  return "USD";
+}
+
+export function getActiveTimezone(): string {
+  if (typeof window !== "undefined") {
+    const stored = localStorage.getItem("branch_timezone");
+    if (stored) return stored;
+  }
+  return "America/New_York";
+}
+
+function localeForCurrency(currency: string): string {
+  if (currency === "PEN") return "es-PE";
+  if (currency === "EUR") return "en-IE";
+  return "en-US";
+}
+
+export function formatCurrency(cents: number, currency?: string): string {
+  const activeCurrency = currency || getActiveCurrency();
   const amount = (cents ?? 0) / 100;
   try {
-    return new Intl.NumberFormat("es-PE", {
+    return new Intl.NumberFormat(localeForCurrency(activeCurrency), {
       style: "currency",
-      currency,
+      currency: activeCurrency,
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(amount);
   } catch {
-    // Código de moneda inválido guardado en la sede: no rompas la pantalla.
-    return `${currency} ${amount.toFixed(2)}`;
+    return `${activeCurrency} ${amount.toFixed(2)}`;
   }
 }
 
-export function formatDate(date: string | Date): string {
+export function formatDate(date: string | Date, timeZone?: string): string {
+  const tz = timeZone || getActiveTimezone();
   return new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
-    timeZone: "America/Lima",
+    timeZone: tz,
   }).format(new Date(date));
 }

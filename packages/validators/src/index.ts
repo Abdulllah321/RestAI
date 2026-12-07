@@ -2,16 +2,16 @@ import { z } from "zod";
 
 // Auth validators
 export const loginSchema = z.object({
-  email: z.string().email("Email inválido"),
-  password: z.string().min(8, "La contraseña debe tener al menos 8 caracteres"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
 });
 
 export const registerOrgSchema = z.object({
-  organizationName: z.string().min(2, "Nombre muy corto").max(255),
-  slug: z.string().min(2).max(100).regex(/^[a-z0-9-]+$/, "Solo letras minúsculas, números y guiones"),
-  email: z.string().email("Email inválido"),
-  password: z.string().min(8, "Mínimo 8 caracteres"),
-  name: z.string().min(2, "Nombre muy corto").max(255),
+  organizationName: z.string().min(2, "Name is too short").max(255),
+  slug: z.string().min(2).max(100).regex(/^[a-z0-9-]+$/, "Only lowercase letters, numbers, and hyphens"),
+  email: z.string().email("Invalid email address"),
+  password: z.string().min(8, "Minimum 8 characters"),
+  name: z.string().min(2, "Name is too short").max(255),
 });
 
 export const createUserSchema = z.object({
@@ -19,7 +19,7 @@ export const createUserSchema = z.object({
   password: z.string().min(8),
   name: z.string().min(2).max(255),
   role: z.enum(["org_admin", "branch_manager", "cashier", "waiter", "kitchen"]),
-  branchIds: z.array(z.string().uuid()).min(1, "Debe asignar al menos una sede"),
+  branchIds: z.array(z.string().uuid()).min(1, "Must assign at least one branch"),
 });
 
 // Branch validators
@@ -28,9 +28,9 @@ export const createBranchSchema = z.object({
   slug: z.string().min(2).max(100).regex(/^[a-z0-9-]+$/),
   address: z.string().max(500).optional(),
   phone: z.string().max(20).optional(),
-  timezone: z.string().default("America/Lima"),
-  currency: z.string().length(3).default("PEN"),
-  taxRate: z.number().int().min(0).max(10000).default(1800),
+  timezone: z.string().default("America/New_York"),
+  currency: z.string().length(3).default("USD"),
+  taxRate: z.number().int().min(0).max(10000).default(825),
 });
 
 export const updateBranchSchema = createBranchSchema.partial();

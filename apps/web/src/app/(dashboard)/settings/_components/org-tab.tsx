@@ -38,6 +38,7 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
     logoUrl: "",
     ruc: "",
     legalName: "",
+    sunatEnabled: false,
   });
 
   useEffect(() => {
@@ -47,12 +48,13 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
         logoUrl: orgData.logo_url || "",
         ruc: orgData.ruc || "",
         legalName: orgData.legal_name || "",
+        sunatEnabled: Boolean(orgData.settings?.sunat_enabled),
       });
     }
   }, [orgData]);
 
   const rucLimpio = orgForm.ruc.trim();
-  const rucInvalido = rucLimpio.length > 0 && !RUC_RE.test(rucLimpio);
+  const rucInvalido = orgForm.sunatEnabled && rucLimpio.length > 0 && !RUC_RE.test(rucLimpio);
 
   const handleOrgSave = async () => {
     if (rucInvalido) {
@@ -67,8 +69,9 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
       await updateOrg.mutateAsync({
         name: orgForm.name.trim(),
         logoUrl: orgForm.logoUrl || null,
-        ruc: rucLimpio || null,
+        ruc: orgForm.sunatEnabled ? rucLimpio || null : null,
         legalName: orgForm.legalName.trim() || null,
+        settings: { sunat_enabled: orgForm.sunatEnabled },
       });
       toast.success("Organization details saved");
     } catch (err: any) {
@@ -81,8 +84,8 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
       <CardHeader>
         <CardTitle>Organization</CardTitle>
         <CardDescription>
-          Business name, logo, and tax details. RUC and legal name are printed on
-          receipts and are required to issue electronic invoices.
+          Business trade name, legal entity name, and logo displayed on menus,
+          customer QR pages, and receipts.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -127,71 +130,94 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
               </p>
             </div>
 
+            <div className="space-y-2">
+              <Label htmlFor="orgLegalName">Legal business name (optional)</Label>
+              <Input
+                id="orgLegalName"
+                className="h-10"
+                disabled={!canWrite}
+                placeholder="Spice & Charcoal Grill LLC"
+                maxLength={255}
+                value={orgForm.legalName}
+                onChange={(e) => setOrgForm({ ...orgForm, legalName: e.target.value })}
+              />
+              <p className="text-xs text-muted-foreground">
+                Registered LLC or corporate name printed on customer receipts. May differ from trade name.
+              </p>
+            </div>
+
             <div className="rounded-lg border p-4 space-y-4">
-              <div>
-                <p className="text-sm font-medium">Issuer details</p>
-                <p className="text-xs text-muted-foreground">
-                  Identify your business to SUNAT and to customers.
-                </p>
-              </div>
-
-              {!orgData?.ruc && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3"
-                >
-                  <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
-                  <p className="text-xs">
-                    You have not registered a RUC yet. Receipts print without the tax ID
-                    identifying your business, and you will not be able to issue electronic
-                    invoices.
-                  </p>
-                </div>
-              )}
-
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-2">
-                  <Label htmlFor="orgRuc">RUC (Tax ID)</Label>
-                  <Input
-                    id="orgRuc"
-                    className="h-10 font-mono"
-                    disabled={!canWrite}
-                    inputMode="numeric"
-                    maxLength={11}
-                    placeholder="20123456789"
-                    value={orgForm.ruc}
-                    aria-invalid={rucInvalido}
-                    aria-describedby="orgRucHelp"
-                    onChange={(e) =>
-                      setOrgForm({ ...orgForm, ruc: e.target.value.replace(/\D/g, "").slice(0, 11) })
-                    }
-                  />
-                  {rucInvalido ? (
-                    <p id="orgRucHelp" role="alert" className="text-xs text-destructive">
-                      RUC must be 11 digits and start with 10, 15, 17, or 20.
-                    </p>
-                  ) : (
-                    <p id="orgRucHelp" className="text-xs text-muted-foreground">
-                      11 digits. Leave blank only if you are not yet registered.
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="orgLegalName">Legal name</Label>
-                  <Input
-                    id="orgLegalName"
-                    className="h-10"
-                    disabled={!canWrite}
-                    placeholder="INVERSIONES EL SABOR S.A.C."
-                    maxLength={255}
-                    value={orgForm.legalName}
-                    onChange={(e) => setOrgForm({ ...orgForm, legalName: e.target.value })}
-                  />
+              <div className="flex items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium">Peru electronic invoicing (SUNAT / RUC)</p>
                   <p className="text-xs text-muted-foreground">
-                    Exactly as it appears on your SUNAT RUC record. May differ from trade name.
+                    Enable only if operating in Peru and issuing SUNAT Boletas/Facturas.
                   </p>
                 </div>
+                <button
+                  type="button"
+                  role="switch"
+                  aria-checked={orgForm.sunatEnabled}
+                  aria-label="Enable Peru electronic invoicing (SUNAT / RUC)"
+                  disabled={!canWrite}
+                  onClick={() =>
+                    setOrgForm((prev) => ({ ...prev, sunatEnabled: !prev.sunatEnabled }))
+                  }
+                  className={`relative inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors ${
+                    orgForm.sunatEnabled ? "bg-primary" : "bg-muted-foreground/30"
+                  } ${!canWrite ? "cursor-not-allowed opacity-60" : ""}`}
+                >
+                  <span
+                    className={`pointer-events-none block h-5 w-5 rounded-full bg-background shadow-lg ring-0 transition-transform ${
+                      orgForm.sunatEnabled ? "translate-x-5" : "translate-x-0"
+                    }`}
+                  />
+                </button>
               </div>
+
+              {orgForm.sunatEnabled && (
+                <>
+                  {!orgData?.ruc && (
+                    <div
+                      role="alert"
+                      className="flex items-start gap-2 rounded-md border border-amber-500/40 bg-amber-500/10 p-3"
+                    >
+                      <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
+                      <p className="text-xs">
+                        You have not registered a RUC yet. Receipts print without the Peru tax ID
+                        and electronic invoicing cannot be issued.
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="space-y-2">
+                    <Label htmlFor="orgRuc">RUC (Peru Tax ID)</Label>
+                    <Input
+                      id="orgRuc"
+                      className="h-10 font-mono"
+                      disabled={!canWrite}
+                      inputMode="numeric"
+                      maxLength={11}
+                      placeholder="20123456789"
+                      value={orgForm.ruc}
+                      aria-invalid={rucInvalido}
+                      aria-describedby="orgRucHelp"
+                      onChange={(e) =>
+                        setOrgForm({ ...orgForm, ruc: e.target.value.replace(/\D/g, "").slice(0, 11) })
+                      }
+                    />
+                    {rucInvalido ? (
+                      <p id="orgRucHelp" role="alert" className="text-xs text-destructive">
+                        RUC must be 11 digits and start with 10, 15, 17, or 20.
+                      </p>
+                    ) : (
+                      <p id="orgRucHelp" className="text-xs text-muted-foreground">
+                        11 digits. Required for SUNAT electronic billing.
+                      </p>
+                    )}
+                  </div>
+                </>
+              )}
             </div>
 
             <div className="space-y-2">

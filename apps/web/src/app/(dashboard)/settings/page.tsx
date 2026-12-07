@@ -6,7 +6,7 @@ import { Building2, MapPin, Store, ReceiptText, Mic } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { useAuthStore } from "@/stores/auth-store";
 import { hasPermission } from "@/lib/permissions";
-import { useSunatConfig } from "@/hooks/use-settings";
+import { useOrgSettings, useSunatConfig } from "@/hooks/use-settings";
 import { OrgTab } from "./_components/org-tab";
 import { BranchTab } from "./_components/branch-tab";
 import { SedesTab } from "./_components/sedes-tab";
@@ -19,17 +19,18 @@ export default function SettingsPage() {
   const role = useAuthStore((s) => s.user?.role);
   const [activeTab, setActiveTab] = useState<TabId>("org");
 
-  const puedeVerSunat = hasPermission(role, "sunat:read");
-  const puedeEditarSunat = hasPermission(role, "sunat:*");
+  const { data: orgData } = useOrgSettings();
+  const sunatEnabled = Boolean(orgData?.settings?.sunat_enabled);
+
+  const puedeVerSunat = sunatEnabled && hasPermission(role, "sunat:read");
+  const puedeEditarSunat = sunatEnabled && hasPermission(role, "sunat:*");
   const puedeEditarOrg = hasPermission(role, "org:update");
   const puedeEditarSede = hasPermission(role, "branch:update");
   const puedeCrearSedes = hasPermission(role, "branch:create");
   const puedeVerVoz = hasPermission(role, "settings:read");
   const puedeEditarVoz = hasPermission(role, "settings:*");
 
-  // Se consulta también fuera de la pestaña para poder señalarla cuando la
-  // facturación no está lista: el dueño no puede descubrirlo el día que un
-  // cliente le pide factura.
+  // Only query SUNAT config when Peru e-invoicing is explicitly enabled.
   const { data: sunatConfig } = useSunatConfig(puedeVerSunat);
   const sunatIncompleta =
     puedeVerSunat && !!sunatConfig && (!sunatConfig.configurado || !sunatConfig.enabled);
@@ -38,7 +39,11 @@ export default function SettingsPage() {
     <div className="space-y-6 max-w-4xl">
       <PageHeader
         title="Settings"
-        description="Business details, branch settings, and electronic invoicing."
+        description={
+          sunatEnabled
+            ? "Business details, branch settings, and electronic invoicing."
+            : "Business details, branch configuration, and voice waiter."
+        }
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)}>

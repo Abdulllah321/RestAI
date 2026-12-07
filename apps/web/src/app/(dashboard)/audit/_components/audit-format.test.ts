@@ -8,11 +8,11 @@ import { buildChanges, formatValue, labelFor, wasTruncated } from "./audit-forma
  */
 
 describe("formatValue", () => {
-  test("los importes en céntimos salen como soles", () => {
-    expect(formatValue("forgiven_amount", 2596)).toBe("S/ 25.96");
-    expect(formatValue("amount", 0)).toBe("S/ 0.00");
-    expect(formatValue("difference", -450)).toBe("-S/ 4.50");
-    expect(formatValue("total", 100000)).toBe("S/ 1000.00");
+  test("los importes en céntimos salen en la moneda activa", () => {
+    expect(formatValue("forgiven_amount", 2596)).toBe("$25.96");
+    expect(formatValue("amount", 0)).toBe("$0.00");
+    expect(formatValue("difference", -450)).toBe("-$4.50");
+    expect(formatValue("total", 100000)).toBe("$1,000.00");
   });
 
   test("los contadores NO se confunden con dinero", () => {
@@ -83,9 +83,9 @@ describe("buildChanges", () => {
       completed_orders: 0,
     });
     const porEtiqueta = Object.fromEntries(rows.map((r) => [r.label, r.after]));
-    expect(porEtiqueta["Forgiven amount"]).toBe("S/ 0.00");
-    expect(porEtiqueta["Paid"]).toBe("S/ 0.00");
-    expect(porEtiqueta["Billed"]).toBe("S/ 0.00");
+    expect(porEtiqueta["Forgiven amount"]).toBe("$0.00");
+    expect(porEtiqueta["Paid"]).toBe("$0.00");
+    expect(porEtiqueta["Billed"]).toBe("$0.00");
     expect(porEtiqueta["Completed orders"]).toBe("0");
   });
 
@@ -143,7 +143,7 @@ describe("buildChanges", () => {
     );
     const cambiados = rows.filter((r) => r.changed);
     expect(cambiados).toHaveLength(1);
-    expect(cambiados[0]!.label).toBe("Settings › IGV / VAT rate");
+    expect(cambiados[0]!.label).toBe("Settings › Tax rate");
     expect(cambiados[0]!.before).toBe("18 %");
     expect(cambiados[0]!.after).toBe("10 %");
   });

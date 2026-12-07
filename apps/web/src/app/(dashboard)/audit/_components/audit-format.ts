@@ -15,7 +15,7 @@
  * presentación vive en `change-list.tsx`.
  */
 
-import { formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate } from "@/lib/utils";
 
 // ── Diccionarios ────────────────────────────────────────────────────────────
 
@@ -25,7 +25,7 @@ export const FIELD_LABELS: Record<string, string> = {
   amount: "Amount",
   subtotal: "Subtotal",
   total: "Total",
-  tax: "IGV / VAT",
+  tax: "Sales tax",
   discount: "Discount",
   delivery_fee: "Delivery fee",
   tip: "Tip",
@@ -86,7 +86,7 @@ export const FIELD_LABELS: Record<string, string> = {
   nota_id: "Credit note",
   ruc: "RUC",
   legal_name: "Legal name",
-  tax_rate: "IGV / VAT rate",
+  tax_rate: "Tax rate",
   currency: "Currency",
   // Organization / branch
   name: "Name",
@@ -188,8 +188,7 @@ const VALUE_LABELS: Record<string, string> = {
 // ── Formateo ────────────────────────────────────────────────────────────────
 
 function soles(cents: number): string {
-  const sign = cents < 0 ? "-" : "";
-  return `${sign}S/ ${(Math.abs(cents) / 100).toFixed(2)}`;
+  return formatCurrency(cents);
 }
 
 /** "forgiven_amount" -> "Forgiven amount". Último recurso si no hay etiqueta. */

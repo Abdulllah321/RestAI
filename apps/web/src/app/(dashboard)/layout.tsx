@@ -37,7 +37,7 @@ import { Button } from "@restai/ui/components/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
 import { cn } from "@/lib/utils";
 import { canAccessRoute, landingRouteForRole, roleLabel } from "@/lib/permissions";
-import { useOrgSettings, useBranches } from "@/hooks/use-settings";
+import { useOrgSettings, useBranches, useBranchSettings } from "@/hooks/use-settings";
 import { NotificationBell } from "@/components/notification-bell";
 
 interface NavGroup {
@@ -107,11 +107,13 @@ const navGroups: NavGroup[] = [
  * Un rol desconocido ahora no ve NADA, en vez de heredar el menú completo de
  * administrador como ocurría con el antiguo `|| roleNavAccess.org_admin`.
  */
-function getFilteredNavGroups(role: string | undefined): NavGroup[] {
+function getFilteredNavGroups(role: string | undefined, sunatEnabled: boolean): NavGroup[] {
   return navGroups
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => canAccessRoute(role, item.href)),
+      items: group.items.filter(
+        (item) => canAccessRoute(role, item.href) && (item.href !== "/invoices" || sunatEnabled),
+      ),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -140,7 +142,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, logout, selectedBranchId, setSelectedBranch } =
+  const { user, isAuthenticated, logout, selectedBranchId, setSelectedBranch, setBranchMeta } =
     useAuthStore();
   const router = useRouter();
   const pathname = usePathname();
@@ -151,8 +153,16 @@ export default function DashboardLayout({
 
   const { data: org } = useOrgSettings();
   const { data: branches } = useBranches();
+  const { data: branchSettings } = useBranchSettings();
   const availableBranches = branches ?? [];
   const canSwitchBranch = availableBranches.length > 1;
+  const sunatEnabled = Boolean(org?.settings?.sunat_enabled);
+
+  useEffect(() => {
+    if (branchSettings) {
+      setBranchMeta(branchSettings.currency, branchSettings.timezone);
+    }
+  }, [branchSettings, setBranchMeta]);
 
   const currentBranch = availableBranches.find((branch: Branch) => branch.id === selectedBranchId);
 
@@ -221,7 +231,7 @@ export default function DashboardLayout({
 
   const orgName = org?.name || "RestAI";
 
-  const filteredNavGroups = getFilteredNavGroups(user.role);
+  const filteredNavGroups = getFilteredNavGroups(user.role, sunatEnabled);
   const allFilteredItems = filteredNavGroups.flatMap((g) => g.items);
 
   // Barra inferior del móvil: los 5 destinos que ese rol usa de verdad, no los 5

@@ -15,10 +15,13 @@ interface AuthState {
   accessToken: string | null;
   refreshToken: string | null;
   selectedBranchId: string | null;
+  branchCurrency: string;
+  branchTimezone: string;
   setAuth: (user: User, accessToken: string, refreshToken: string) => void;
   setAccessToken: (token: string) => void;
   setTokens: (accessToken: string, refreshToken: string) => void;
   setSelectedBranch: (branchId: string) => void;
+  setBranchMeta: (currency?: string | null, timezone?: string | null) => void;
   logout: () => void;
   isAuthenticated: () => boolean;
 }
@@ -30,6 +33,8 @@ export const useAuthStore = create<AuthState>()(
       accessToken: null,
       refreshToken: null,
       selectedBranchId: null,
+      branchCurrency: "USD",
+      branchTimezone: "America/New_York",
       setAuth: (user, accessToken, refreshToken) => {
         const branchId = user.branches?.[0] || null;
         set({ user, accessToken, refreshToken, selectedBranchId: branchId });
@@ -56,6 +61,15 @@ export const useAuthStore = create<AuthState>()(
         set({ selectedBranchId: branchId });
         if (typeof window !== "undefined") {
           localStorage.setItem("selected_branch_id", branchId);
+        }
+      },
+      setBranchMeta: (currency, timezone) => {
+        const nextCurrency = currency || "USD";
+        const nextTimezone = timezone || "America/New_York";
+        set({ branchCurrency: nextCurrency, branchTimezone: nextTimezone });
+        if (typeof window !== "undefined") {
+          localStorage.setItem("branch_currency", nextCurrency);
+          localStorage.setItem("branch_timezone", nextTimezone);
         }
       },
       logout: () => {

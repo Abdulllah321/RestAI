@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
+import { formatCurrency, getActiveTimezone } from "@/lib/utils";
 
 interface OrderItem {
   name: string;
@@ -63,10 +64,6 @@ function esc(value: unknown): string {
     .replace(/'/g, "&#39;");
 }
 
-function formatCents(cents: number): string {
-  return (cents / 100).toFixed(2);
-}
-
 /** 1800 -> "18", 1850 -> "18.5" */
 function formatTaxRate(rate: number): string {
   const pct = rate / 100;
@@ -76,7 +73,7 @@ function formatTaxRate(rate: number): string {
 function formatDateTime(dateStr: string): string {
   const d = new Date(dateStr);
   return d.toLocaleString("en-US", {
-    timeZone: "America/Lima",
+    timeZone: getActiveTimezone(),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
@@ -184,43 +181,39 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
       (item) =>
         `<tr>
           <td style="text-align:left;padding:1px 0;">${esc(item.quantity)}x ${esc(item.name)}</td>
-          <td style="text-align:right;padding:1px 0;white-space:nowrap;">S/ ${esc(formatCents(item.total))}</td>
+          <td style="text-align:right;padding:1px 0;white-space:nowrap;">${esc(formatCurrency(item.total))}</td>
         </tr>`,
     )
     .join("");
 
   // Determine document title and customer info based on docType
-  let docTitle = "SALES RECEIPT (BOLETA)";
+  let docTitle = "SALES RECEIPT";
   let docInfoHtml = "";
   if (data.docType === "boleta_electronica") {
-    docTitle = "ELECTRONIC RECEIPT (BOLETA)";
+    docTitle = "ELECTRONIC RECEIPT";
     if (data.docNumber) {
-      docInfoHtml = `<div>DNI: ${esc(data.docNumber)}</div>`;
+      docInfoHtml = `<div>ID: ${esc(data.docNumber)}</div>`;
     }
     if (data.customerName) {
       docInfoHtml += `<div>Customer: ${esc(data.customerName)}</div>`;
     }
   } else if (data.docType === "factura") {
-    docTitle = "INVOICE (FACTURA)";
+    docTitle = "INVOICE";
     if (data.docNumber) {
-      docInfoHtml = `<div>RUC: ${esc(data.docNumber)}</div>`;
+      docInfoHtml = `<div>Tax ID: ${esc(data.docNumber)}</div>`;
     }
     if (data.docHolderName) {
       docInfoHtml += `<div>Business Name: ${esc(data.docHolderName)}</div>`;
     }
   } else {
-    // boleta_simple or default
     if (data.customerName) {
       docInfoHtml = `<div>Customer: ${esc(data.customerName)}</div>`;
     }
   }
 
-  // El servidor calcula total = (subtotal - discount) + tax + deliveryFee.
-  // El ticket debe reflejar TODAS esas líneas o la suma impresa no cuadra y el
-  // comensal desconfía del cobro.
   const discount = data.discount ?? 0;
   const deliveryFee = data.deliveryFee ?? 0;
-  const taxRate = data.taxRate ?? 1800;
+  const taxRate = data.taxRate ?? 825;
 
   return `<!DOCTYPE html>
 <html>
@@ -234,7 +227,7 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
 </head>
 <body>
   <div class="center bold" style="font-size:14px;">${esc(data.businessName)}</div>
-  ${data.ruc ? `<div class="center" style="font-size:10px;">RUC: ${esc(data.ruc)}</div>` : ""}
+  ${data.ruc ? `<div class="center" style="font-size:10px;">Tax ID: ${esc(data.ruc)}</div>` : ""}
   ${data.address ? `<div class="center" style="font-size:10px;">${esc(data.address)}</div>` : ""}
   <div class="divider"></div>
   <div class="center bold">${esc(docTitle)}</div>
@@ -247,31 +240,31 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
   <table class="totals">
     <tr>
       <td>Subtotal:</td>
-      <td style="text-align:right;">S/ ${esc(formatCents(data.subtotal))}</td>
+      <td style="text-align:right;">${esc(formatCurrency(data.subtotal))}</td>
     </tr>
     ${
       discount > 0
         ? `<tr>
       <td>Discount:</td>
-      <td style="text-align:right;">- S/ ${esc(formatCents(discount))}</td>
+      <td style="text-align:right;">- ${esc(formatCurrency(discount))}</td>
     </tr>`
         : ""
     }
     <tr>
-      <td>IGV (${esc(formatTaxRate(taxRate))}%):</td>
-      <td style="text-align:right;">S/ ${esc(formatCents(data.tax))}</td>
+      <td>Tax (${esc(formatTaxRate(taxRate))}%):</td>
+      <td style="text-align:right;">${esc(formatCurrency(data.tax))}</td>
     </tr>
     ${
       deliveryFee > 0
         ? `<tr>
       <td>Delivery:</td>
-      <td style="text-align:right;">S/ ${esc(formatCents(deliveryFee))}</td>
+      <td style="text-align:right;">${esc(formatCurrency(deliveryFee))}</td>
     </tr>`
         : ""
     }
     <tr class="bold">
       <td style="font-size:13px;padding-top:2px;">TOTAL:</td>
-      <td style="text-align:right;font-size:13px;font-weight:bold;padding-top:2px;">S/ ${esc(formatCents(data.total))}</td>
+      <td style="text-align:right;font-size:13px;font-weight:bold;padding-top:2px;">${esc(formatCurrency(data.total))}</td>
     </tr>
   </table>
   <div class="divider"></div>

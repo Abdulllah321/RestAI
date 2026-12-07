@@ -6,9 +6,10 @@ import { Input } from "@restai/ui/components/input";
 import { Label } from "@restai/ui/components/label";
 import { Button } from "@restai/ui/components/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
-import { Clock, ExternalLink, Info, RefreshCw } from "lucide-react";
+import { ExternalLink, Info, RefreshCw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useBranchSettings, useUpdateBranch } from "@/hooks/use-settings";
+import { useAuthStore } from "@/stores/auth-store";
 import { toast } from "sonner";
 
 function Skeleton({ className }: { className?: string }) {
@@ -94,14 +95,12 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
     name: "",
     address: "",
     phone: "",
-    taxRate: "18.00",
-    currency: "PEN",
+    taxRate: "8.25",
+    currency: "USD",
+    timezone: "America/New_York",
     inventoryEnabled: false,
     waiterTableAssignmentEnabled: false,
     autoApproveSessions: false,
-    // Se hidrata desde el servidor en el efecto de abajo. Si se olvidara, el
-    // formulario mandaría "dynamic" al guardar CUALQUIER otro campo y apagaría
-    // el modo estático sin que nadie lo tocara: este formulario se envía entero.
     menuMode: "dynamic" as "dynamic" | "static",
   });
 
@@ -111,8 +110,9 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         name: branchData.name || "",
         address: branchData.address || "",
         phone: branchData.phone || "",
-        taxRate: ((branchData.tax_rate ?? 1800) / 100).toFixed(2),
-        currency: branchData.currency || "PEN",
+        taxRate: ((branchData.tax_rate ?? 825) / 100).toFixed(2),
+        currency: branchData.currency || "USD",
+        timezone: branchData.timezone || "America/New_York",
         inventoryEnabled: branchData.settings?.inventory_enabled ?? false,
         waiterTableAssignmentEnabled: branchData.settings?.waiter_table_assignment_enabled ?? false,
         autoApproveSessions: branchData.settings?.auto_approve_sessions ?? false,
@@ -130,7 +130,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
       return;
     }
     if (taxRateInvalido) {
-      toast.error("IGV / VAT must be a percentage between 0 and 100");
+      toast.error("Sales tax must be a percentage between 0 and 100");
       return;
     }
     try {
@@ -140,13 +140,13 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         phone: branchForm.phone.trim(),
         taxRate: taxRateNum,
         currency: branchForm.currency,
+        timezone: branchForm.timezone,
         inventoryEnabled: branchForm.inventoryEnabled,
         waiterTableAssignmentEnabled: branchForm.waiterTableAssignmentEnabled,
         menuMode: branchForm.menuMode,
-        // Los ajustes se FUSIONAN en el servidor: enviar solo esta clave no pisa
-        // el resto (series de SUNAT, otros interruptores).
         settings: { auto_approve_sessions: branchForm.autoApproveSessions },
       });
+      useAuthStore.getState().setBranchMeta(branchForm.currency, branchForm.timezone);
       toast.success("Branch settings saved");
     } catch (err: any) {
       toast.error(err.message || "Could not save branch settings");
@@ -207,7 +207,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                   className="h-10"
                   disabled={!canWrite}
                   inputMode="tel"
-                  placeholder="+51 999 999 999"
+                  placeholder="+1 (555) 123-4567"
                   value={branchForm.phone}
                   onChange={(e) => setBranchForm({ ...branchForm, phone: e.target.value })}
                 />
@@ -237,9 +237,13 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="USD">USD — US Dollars ($)</SelectItem>
+                    <SelectItem value="CAD">CAD — Canadian Dollars</SelectItem>
+                    <SelectItem value="GBP">GBP — British Pounds (£)</SelectItem>
+                    <SelectItem value="EUR">EUR — Euros (€)</SelectItem>
+                    <SelectItem value="AED">AED — UAE Dirhams</SelectItem>
+                    <SelectItem value="PKR">PKR — Pakistani Rupees</SelectItem>
                     <SelectItem value="PEN">PEN — Peruvian Soles</SelectItem>
-                    <SelectItem value="USD">USD — US Dollars</SelectItem>
-                    <SelectItem value="EUR">EUR — Euros</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
@@ -248,7 +252,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="branchTaxRate">IGV / VAT (%)</Label>
+                <Label htmlFor="branchTaxRate">Sales Tax (%)</Label>
                 <Input
                   id="branchTaxRate"
                   className="h-10"
@@ -265,36 +269,38 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 />
                 {taxRateInvalido ? (
                   <p id="branchTaxRateHelp" role="alert" className="text-xs text-destructive">
-                    Enter a percentage between 0 and 100 (e.g. 18.00).
+                    Enter a percentage between 0 and 100 (e.g. 8.25).
                   </p>
                 ) : (
                   <p id="branchTaxRateHelp" className="text-xs text-muted-foreground">
-                    In Peru this is 18.00. Applies to all new receipts and invoices.
+                    Applied to all new orders and receipts (e.g. 8.25 for 8.25% US sales tax).
                   </p>
                 )}
               </div>
             </div>
 
-            {/*
-              Zona horaria: el sistema calcula el DÍA OPERATIVO en hora de Lima
-              (UTC-5, sin horario de verano) en todo el backend — arqueo de caja,
-              reportes, resumen diario de SUNAT. Ofrecer siete zonas horarias y
-              responder "Guardado correctamente" era mentir: el valor se guardaba
-              y no cambiaba absolutamente nada. Se muestra el dato real y se dice
-              qué falta.
-            */}
-            <div className="rounded-lg border border-dashed p-4">
-              <div className="flex items-start gap-3">
-                <Clock className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
-                <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium">Time zone: Peru Time (UTC-5)</p>
-                  <p className="text-xs text-muted-foreground">
-                    Cash register closings, reports, and SUNAT daily summaries use the
-                    Peruvian civil day. It is not yet configurable per branch: if you
-                    operate outside Peru, contact us before opening.
-                  </p>
-                </div>
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="branchTimezone">Time zone</Label>
+              <Select
+                value={branchForm.timezone}
+                disabled={!canWrite}
+                onValueChange={(v) => setBranchForm({ ...branchForm, timezone: v })}
+              >
+                <SelectTrigger id="branchTimezone" className="h-10">
+                  <SelectValue placeholder="Select time zone" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="America/New_York">Eastern Time (America/New_York)</SelectItem>
+                  <SelectItem value="America/Chicago">Central Time (America/Chicago)</SelectItem>
+                  <SelectItem value="America/Denver">Mountain Time (America/Denver)</SelectItem>
+                  <SelectItem value="America/Phoenix">Arizona (America/Phoenix)</SelectItem>
+                  <SelectItem value="America/Los_Angeles">Pacific Time (America/Los_Angeles)</SelectItem>
+                  <SelectItem value="America/Lima">Peru Time (America/Lima)</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">
+                Used to display timestamps on orders, kitchen tickets, and receipts.
+              </p>
             </div>
 
             <div className="space-y-3">
