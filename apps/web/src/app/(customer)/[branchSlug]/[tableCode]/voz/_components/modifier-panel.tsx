@@ -76,7 +76,7 @@ export function ModifierPanel({
                 </h3>
                 {group.is_required && (
                   <span className="text-[0.6rem] uppercase tracking-[0.2em] text-[var(--aji)]">
-                    Hay que elegir
+                    Required
                   </span>
                 )}
               </div>

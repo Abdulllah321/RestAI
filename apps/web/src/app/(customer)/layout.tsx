@@ -70,7 +70,7 @@ export default function CustomerLayout({
     }
 
     clearSession();
-    toast.info("La sesión de esta mesa terminó.");
+    toast.info("This table session has ended.");
     router.replace(redirectUrl);
   }, [branchSlug, tableCode, clearSession, router]);
 

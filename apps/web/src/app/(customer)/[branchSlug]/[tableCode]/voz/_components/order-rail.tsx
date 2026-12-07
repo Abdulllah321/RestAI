@@ -42,7 +42,7 @@ export function OrderRail({ items, total, imageById, idleHint }: OrderRailProps)
         >
           <header className="flex items-baseline justify-between px-5 pb-3 pt-5">
             <h3 className="text-[0.62rem] uppercase tracking-[0.32em] text-[var(--hueso)]/55">
-              Tu pedido
+              Your order
             </h3>
             <span className="text-[0.62rem] tabular-nums text-[var(--hueso)]/35">
               {items.reduce((sum, i) => sum + i.quantity, 0)}
@@ -118,7 +118,7 @@ export function OrderRail({ items, total, imageById, idleHint }: OrderRailProps)
                 la revalida al confirmar: prometer un total exacto aquí es
                 prometer lo que esta pantalla no decide. */}
             <span className="text-[0.62rem] uppercase tracking-[0.3em] text-[var(--hueso)]/45">
-              Total estimado
+              Estimated total
             </span>
             {/* La cifra se sustituye en el sitio, sin empujar nada: un total que
                 salta al sumarse un plato se lee como un error de cálculo. */}

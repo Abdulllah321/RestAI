@@ -80,12 +80,12 @@ export default function VoiceOrderPage({
       .then((res) => res.json())
       .then((result) => {
         if (!result.success) {
-          setLoadError(result.error?.message || "No pudimos cargar la carta.");
+          setLoadError(result.error?.message || "Couldn't load the menu.");
           return;
         }
         setMenu(result.data);
       })
-      .catch(() => setLoadError("No hay conexión con el restaurante."));
+      .catch(() => setLoadError("No connection to the restaurant."));
   }, [branchSlug, tableCode]);
 
   const itemById = useMemo(
@@ -140,7 +140,7 @@ export default function VoiceOrderPage({
 
   const handleToolCall = useCallback(
     async (name: string, args: Record<string, unknown>) => {
-      if (!executeTool) return { error: "La carta todavía no terminó de cargar." };
+      if (!executeTool) return { error: "The menu hasn't finished loading yet." };
       return executeTool(name, args);
     },
     [executeTool],
@@ -227,14 +227,14 @@ export default function VoiceOrderPage({
         <Centered>
           <AlertCircle className="mx-auto h-10 w-10 text-[var(--hueso)]/25" />
           <p className="mt-5 text-xl text-[var(--hueso)]/70">
-            Escanea el QR de tu mesa para empezar
+            Scan your table&apos;s QR code to start
           </p>
           <button
             type="button"
             onClick={() => router.push(`/${branchSlug}/${tableCode}`)}
             className="mt-7 rounded-full border border-[var(--hueso)]/25 px-8 py-3 text-[var(--hueso)] transition-colors hover:bg-[var(--hueso)]/10"
           >
-            Ir al inicio
+            Go to start
           </button>
         </Centered>
       </Shell>
@@ -306,7 +306,7 @@ export default function VoiceOrderPage({
                 style={glassChip}
               >
                 <ArrowLeft className="h-4 w-4" />
-                Ver la carta
+                View menu
               </button>
 
               {cartItems.length > 0 && (
@@ -314,7 +314,7 @@ export default function VoiceOrderPage({
                   items={cartItems}
                   total={getTotal(taxRate)}
                   imageById={imageById}
-                  idleHint="Se cuelga sola tras 3 min en silencio"
+                  idleHint="Ends automatically after 3 min of silence"
                   onReview={() => router.push(`/${branchSlug}/${tableCode}/cart`)}
                 />
               )}
@@ -332,7 +332,7 @@ export default function VoiceOrderPage({
                   onClick={() => void connect()}
                   className="rounded-full border border-[var(--hueso)]/25 px-8 py-3 text-[var(--hueso)] transition-colors hover:bg-[var(--hueso)]/10"
                 >
-                  Reintentar
+                  Retry
                 </button>
               </motion.div>
             )}
@@ -397,7 +397,7 @@ function EmptyStage({ branchName }: { branchName?: string }) {
           className="font-display max-w-[12ch] text-[clamp(2.5rem,6.5vw,5.5rem)] font-light leading-[0.95] text-[var(--hueso)]/25"
           style={{ fontVariationSettings: "'SOFT' 40, 'WONK' 1, 'opsz' 144" }}
         >
-          {branchName ?? "La carta"}
+          {branchName ?? "The menu"}
         </h2>
       </div>
     </div>
@@ -455,7 +455,7 @@ function WelcomeGate({
           transition={{ delay: 0.15, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
           className="text-[0.7rem] uppercase tracking-[0.42em] text-[var(--aji)]"
         >
-          {branchName ?? "Bienvenido"}
+          {branchName ?? "Welcome"}
         </motion.p>
 
         {/* El orbe ES el botón. El anillo late despacio alrededor: una
@@ -463,7 +463,7 @@ function WelcomeGate({
         <motion.button
           type="button"
           onClick={onStart}
-          aria-label="Empezar a pedir por voz"
+          aria-label="Start ordering by voice"
           initial={{ opacity: 0, scale: 0.92 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ delay: 0.3, duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
@@ -488,7 +488,7 @@ function WelcomeGate({
           className="font-display max-w-[13ch] text-[clamp(2.6rem,8vw,6.5rem)] font-light leading-[0.94] tracking-[-0.02em] text-[var(--hueso)]"
           style={{ fontVariationSettings: "'SOFT' 40, 'WONK' 1, 'opsz' 144" }}
         >
-          {resumedAfterIdle ? "¿Seguimos?" : "Pide hablando"}
+          {resumedAfterIdle ? "Continue?" : "Order by voice"}
         </motion.h1>
 
         <motion.p
@@ -499,8 +499,8 @@ function WelcomeGate({
           className="mt-5 max-w-[32ch] text-[1rem] leading-snug text-[var(--hueso)]/55"
         >
           {resumedAfterIdle
-            ? "La llamada se cortó tras unos minutos en silencio. Lo que ya pediste sigue guardado."
-            : "Toca la esfera y pide como con el mozo."}
+            ? "The call ended after a few minutes of silence. Everything you ordered is still saved."
+            : "Tap the orb and order just like with a waiter."}
         </motion.p>
       </div>
     </motion.div>

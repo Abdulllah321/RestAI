@@ -74,16 +74,16 @@ export function OrderSentOverlay({
         // fallo técnico, es que ya no llega a tiempo.
         toast.error(
           res.status === 409
-            ? "La cocina ya empezó tu pedido. Llama a un mozo si necesitas cambiarlo."
-            : payload?.error?.message || "No se pudo anular el pedido",
+            ? "The kitchen has already started your order. Call a waiter if you need to change it."
+            : payload?.error?.message || "Couldn't cancel order",
         );
         setCancelling(false);
         return;
       }
-      toast.success("Pedido anulado");
+      toast.success("Order cancelled");
       onCancelled();
     } catch {
-      toast.error("No se pudo anular el pedido");
+      toast.error("Couldn't cancel order");
       setCancelling(false);
     }
   }
@@ -113,8 +113,8 @@ export function OrderSentOverlay({
               <Check className="h-10 w-10 text-[var(--aji)]" strokeWidth={2.5} />
             </motion.div>
 
-            <h2 className="font-display mt-7 text-[clamp(2.25rem,5vw,3.5rem)] font-light leading-tight text-[var(--hueso)]">Pedido enviado</h2>
-            <p className="mt-3 text-sm uppercase tracking-[0.3em] text-[var(--hueso)]/40">Comanda {order.orderNumber}</p>
+            <h2 className="font-display mt-7 text-[clamp(2.25rem,5vw,3.5rem)] font-light leading-tight text-[var(--hueso)]">Order sent</h2>
+            <p className="mt-3 text-sm uppercase tracking-[0.3em] text-[var(--hueso)]/40">Order #{order.orderNumber}</p>
 
             <button
               type="button"
@@ -135,7 +135,7 @@ export function OrderSentOverlay({
                 ) : (
                   <X className="h-5 w-5" />
                 )}
-                {cancelling ? "Anulando…" : `Me equivoqué, anular (${remaining})`}
+                {cancelling ? "Cancelling…" : `Mistake, cancel (${remaining})`}
               </span>
             </button>
 
@@ -144,7 +144,7 @@ export function OrderSentOverlay({
               onClick={onDismiss}
               className="mt-5 text-sm text-[var(--hueso)]/40 transition-colors hover:text-[var(--hueso)]/75"
             >
-              Todo bien, gracias
+              All good, thanks
             </button>
           </motion.div>
         </motion.div>

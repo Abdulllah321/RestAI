@@ -107,13 +107,13 @@ export default function ProductDetailPage({
       .then((r) => r.json())
       .then((result) => {
         if (!result.success) {
-          setError(result.error?.message || "No pudimos cargar la carta");
+          setError(result.error?.message || "Couldn't load the menu");
           return;
         }
         setMenuData(result.data);
       })
       .catch(() =>
-        setError("No hay conexión con el restaurante. Revisa tu red e inténtalo de nuevo."),
+        setError("No connection to the restaurant. Check your network and try again."),
       )
       .finally(() => setLoading(false));
   }, [branchSlug, tableCode]);
@@ -125,7 +125,7 @@ export default function ProductDetailPage({
       .then((result) => {
         if (!result.success) {
           setGroupsError(
-            "No pudimos cargar las opciones de este plato. Vuelve a intentarlo antes de agregarlo.",
+            "Couldn't load options for this dish. Please try again before adding it.",
           );
           return;
         }
@@ -133,7 +133,7 @@ export default function ProductDetailPage({
       })
       .catch(() =>
         setGroupsError(
-          "No pudimos cargar las opciones de este plato. Revisa tu conexión e inténtalo de nuevo.",
+          "Couldn't load options for this dish. Check your connection and try again.",
         ),
       );
   }, [branchSlug, itemId]);
@@ -207,10 +207,10 @@ export default function ProductDetailPage({
     return (
       <div className="mt-12 p-6 text-center">
         <p role="alert" className="mb-3 font-medium text-destructive">
-          {error || "No encontramos este plato"}
+          {error || "We couldn't find this dish"}
         </p>
         <Button variant="outline" className="h-11" onClick={() => router.back()}>
-          Volver a la carta
+          Back to menu
         </Button>
       </div>
     );
@@ -297,7 +297,7 @@ export default function ProductDetailPage({
         <button
           type="button"
           onClick={() => router.back()}
-          aria-label="Volver a la carta"
+          aria-label="Back to menu"
           className="absolute left-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-background/90 backdrop-blur"
         >
           <ChevronLeft className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -374,7 +374,7 @@ export default function ProductDetailPage({
               </span>
             </span>
             {!firstIssue.blocked && (
-              <span className="shrink-0 text-[13px] font-semibold text-primary">Ir</span>
+              <span className="shrink-0 text-[13px] font-semibold text-primary">Go</span>
             )}
           </button>
         )}
@@ -386,7 +386,7 @@ export default function ProductDetailPage({
           >
             <p className="text-[13px] text-destructive">{groupsError}</p>
             <Button variant="outline" className="h-9" onClick={loadGroups}>
-              Reintentar
+              Retry
             </Button>
           </div>
         )}
@@ -425,19 +425,19 @@ export default function ProductDetailPage({
                 >
                   {min > 0
                     ? min === 1
-                      ? "Elige 1"
-                      : `Elige ${min}`
+                      ? "Choose 1"
+                      : `Choose ${min}`
                     : max
-                      ? `Hasta ${max} · opcional`
-                      : "Opcional"}
-                  {max && max > 1 ? ` · ${chosen.length} de ${max}` : ""}
+                      ? `Up to ${max} · optional`
+                      : "Optional"}
+                  {max && max > 1 ? ` · ${chosen.length} of ${max}` : ""}
                 </span>
               </div>
 
               {isUnsatisfiable(group) ? (
                 <p className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-[13px] text-destructive">
-                  Se acabaron todas las opciones de {group.name.toLowerCase()}. Llama al mozo
-                  para que te ayude con este plato.
+                  All options for {group.name.toLowerCase()} are sold out. Please call a waiter
+                  for help with this dish.
                 </p>
               ) : (
                 <div className="flex flex-col gap-2">
@@ -479,8 +479,8 @@ export default function ProductDetailPage({
                           {option.price > 0
                             ? `+ ${formatCurrency(option.price, currency)}`
                             : blockedByLimit
-                              ? "Quita uno para añadirlo"
-                              : "Incluido"}
+                              ? "Remove one to add"
+                              : "Included"}
                         </span>
                       </button>
                     );
@@ -490,7 +490,7 @@ export default function ProductDetailPage({
 
               {atLimitGroup === group.id && (
                 <p role="status" className="mt-2 text-[12px] text-muted-foreground">
-                  Ya elegiste el máximo. Quita uno para añadir otro.
+                  Maximum reached. Remove one to add another.
                 </p>
               )}
             </section>
@@ -501,14 +501,14 @@ export default function ProductDetailPage({
         <div className="mt-6">
           {showNotes ? (
             <label className="block">
-              <span className="mb-2 block text-[15px] font-semibold">Nota para la cocina</span>
+              <span className="mb-2 block text-[15px] font-semibold">Note for the kitchen</span>
               <textarea
                 value={notes}
                 autoFocus
                 maxLength={500}
                 rows={3}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Sin cebolla, ají aparte…"
+                placeholder="No onion, sauce on the side…"
                 className="w-full rounded-xl border border-border bg-card px-4 py-3 text-[14px] outline-none focus:ring-2 focus:ring-ring"
               />
             </label>
@@ -520,7 +520,7 @@ export default function ProductDetailPage({
             >
               <NotebookPen className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
               <span className="text-[14px] text-muted-foreground">
-                {notes.trim() ? notes.trim() : "Nota para la cocina"}
+                {notes.trim() ? notes.trim() : "Note for the kitchen"}
               </span>
             </button>
           )}
@@ -543,7 +543,7 @@ export default function ProductDetailPage({
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
             disabled={quantity <= 1}
-            aria-label="Quitar una unidad"
+            aria-label="Remove one"
             className="flex h-11 w-11 items-center justify-center rounded-full disabled:opacity-40"
           >
             <Minus className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -554,7 +554,7 @@ export default function ProductDetailPage({
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.min(99, q + 1))}
-            aria-label="Añadir una unidad"
+            aria-label="Add one"
             className="flex h-11 w-11 items-center justify-center rounded-full"
           >
             <Plus className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -579,9 +579,9 @@ export default function ProductDetailPage({
           )}
         >
           {agotado ? (
-            <span className="font-medium">Agotado</span>
+            <span className="font-medium">Sold out</span>
           ) : blocked ? (
-            <span className="font-medium">No disponible ahora</span>
+            <span className="font-medium">Currently unavailable</span>
           ) : issues.length > 0 ? (
             <>
               <span className="font-medium">{firstIssue?.message}</span>
@@ -591,10 +591,10 @@ export default function ProductDetailPage({
             <>
               <span className="font-medium">
                 {yaEnCarrito > 0
-                  ? `Agregar ${quantity} más`
+                  ? `Add ${quantity} more`
                   : quantity > 1
-                    ? `Agregar ${quantity}`
-                    : "Agregar"}
+                    ? `Add ${quantity}`
+                    : "Add"}
               </span>
               <span className="opacity-50">·</span>
               <span className="font-semibold tabular-nums">

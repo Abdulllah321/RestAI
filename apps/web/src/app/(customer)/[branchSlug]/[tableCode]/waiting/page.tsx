@@ -79,7 +79,7 @@ export default function WaitingPage({
     tableCode,
     {
       inactiveSessionMessage:
-        "Tu mesa ya figura en la pantalla del personal. Si nadie llega, muéstrale esta pantalla al mozo.",
+        "Your table is already on our staff's screen. If no one arrives, show this screen to a waiter.",
     },
   );
 
@@ -94,7 +94,7 @@ export default function WaitingPage({
       if (!result?.success) {
         setPollError(
           result?.error?.message ||
-            "No pudimos consultar el estado de tu mesa. Reintenta en un momento.",
+            "We couldn't check your table status. Please try again in a moment.",
         );
         return;
       }
@@ -112,7 +112,7 @@ export default function WaitingPage({
         router.replace(`/${branchSlug}/${tableCode}/menu`);
       }
     } catch {
-      setPollError("Sin conexión con el restaurante. Revisa tu red.");
+      setPollError("No connection to the restaurant. Check your network.");
     }
   }, [sessionId, branchSlug, tableCode, router]);
 
@@ -153,16 +153,16 @@ export default function WaitingPage({
         <Card>
           <CardContent className="py-10 text-center">
             <AlertCircle className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-            <h2 className="mb-2 text-lg font-bold">No encontramos tu solicitud</h2>
+            <h2 className="mb-2 text-lg font-bold">We couldn&apos;t find your request</h2>
             <p className="mb-6 text-sm text-muted-foreground">
-              Es posible que hayas cerrado la pestaña o que la sesión se haya reiniciado.
-              Vuelve a empezar desde la mesa.
+              You may have closed the tab or the session was reset.
+              Please start again from your table.
             </p>
             <Button
               className="h-11 w-full"
               onClick={() => router.replace(`/${branchSlug}/${tableCode}`)}
             >
-              Volver al inicio
+              Back to start
             </Button>
           </CardContent>
         </Card>
@@ -200,19 +200,19 @@ export default function WaitingPage({
               <XCircle className="mx-auto mb-4 h-14 w-14 text-destructive" />
             )}
             <h2 className="mb-2 text-xl font-bold">
-              {expiredByTimeout ? "Se agotó el tiempo de espera" : "No pudimos abrir tu mesa"}
+              {expiredByTimeout ? "Wait time expired" : "We couldn't open your table"}
             </h2>
             <p className="mb-6 text-sm text-muted-foreground">
               {expiredByTimeout ? (
                 <>
-                  Nadie del personal llegó a confirmar tu mesa dentro del plazo, así que la
-                  solicitud se cerró sola. No has hecho nada mal: vuelve a intentarlo y, si el
-                  local está muy lleno, avisa a un mozo para que la confirme al momento.
+                  No staff member confirmed your table in time, so the request closed
+                  automatically. You didn&apos;t do anything wrong—please try again, and if it&apos;s
+                  busy, let a waiter know so they can confirm it right away.
                 </>
               ) : (
                 <>
-                  El personal no confirmó esta mesa. Puede que esté reservada o que prefieran
-                  tomarte el pedido en persona. Avisa a un mozo y lo resuelven en un momento.
+                  Staff didn&apos;t confirm this table. It may be reserved or they may prefer to
+                  take your order in person. Let a waiter know and they&apos;ll sort it out right away.
                 </>
               )}
             </p>
@@ -222,7 +222,7 @@ export default function WaitingPage({
                 onClick={() => router.replace(`/${branchSlug}/${tableCode}`)}
               >
                 <RefreshCcw className="mr-2 h-4 w-4" />
-                Volver a intentarlo
+                Try again
               </Button>
             </div>
           </CardContent>
@@ -237,16 +237,15 @@ export default function WaitingPage({
         <Card>
           <CardContent className="py-10 text-center">
             <CheckCircle2 className="mx-auto mb-4 h-14 w-14 text-muted-foreground" />
-            <h2 className="mb-2 text-xl font-bold">El servicio de esta mesa terminó</h2>
+            <h2 className="mb-2 text-xl font-bold">Service for this table has ended</h2>
             <p className="mb-6 text-sm text-muted-foreground">
-              Esta visita ya se cerró. Si vas a pedir otra vez, vuelve a escanear el código de
-              la mesa.
+              This visit is closed. If you&apos;d like to order again, scan the table code again.
             </p>
             <Button
               className="h-11 w-full"
               onClick={() => router.replace(`/${branchSlug}/${tableCode}`)}
             >
-              Empezar de nuevo
+              Start over
             </Button>
           </CardContent>
         </Card>
@@ -275,14 +274,14 @@ export default function WaitingPage({
             <Loader2 className="absolute left-5 top-5 h-10 w-10 animate-spin text-primary" />
           </div>
 
-          <h2 className="mb-1 text-xl font-bold">Esperando confirmación</h2>
+          <h2 className="mb-1 text-xl font-bold">Waiting for confirmation</h2>
           {/*
             No se pinta `tableCode`: ese segmento de la URL es el qr_code interno
             ("mi-sede-T7-lx8k2a") y en pantalla se leía "la mesa mi-sede-T7-...".
             El número real solo lo sirve la carta, que aquí todavía no se carga.
           */}
           <p className="mb-5 text-sm text-muted-foreground">
-            El mozo tiene que confirmar tu mesa antes de que puedas pedir.
+            A waiter needs to confirm your table before you can order.
           </p>
 
           {waitedSeconds !== null ? (
@@ -291,7 +290,7 @@ export default function WaitingPage({
                 <p className="text-3xl font-bold tabular-nums text-foreground">
                   {formatDuration(waitedSeconds)}
                 </p>
-                <p className="text-xs text-muted-foreground">esperando</p>
+                <p className="text-xs text-muted-foreground">waiting</p>
               </div>
 
               {progressPercent !== null && remainingTtlSeconds !== null && (
@@ -302,7 +301,7 @@ export default function WaitingPage({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={Math.round(progressPercent)}
-                    aria-label="Tiempo restante para que caduque la solicitud"
+                    aria-label="Time remaining before request expires"
                   >
                     <div
                       className={cn(
@@ -313,7 +312,7 @@ export default function WaitingPage({
                     />
                   </div>
                   <p className="text-xs text-muted-foreground">
-                    La solicitud caduca en{" "}
+                    Request expires in{" "}
                     <span className="font-medium tabular-nums text-foreground">
                       {formatDuration(remainingTtlSeconds)}
                     </span>
@@ -340,7 +339,7 @@ export default function WaitingPage({
               className="mt-2 h-10"
               onClick={() => void pollSessionStatus()}
             >
-              Reintentar
+              Retry
             </Button>
           </div>
         </div>
@@ -352,8 +351,8 @@ export default function WaitingPage({
         disabled={pendingAction !== null || callWaiterWait > 0}
         aria-label={
           callWaiterWait > 0
-            ? `Avisar al mozo. Disponible en ${callWaiterWait} segundos`
-            : "Avisar al mozo"
+            ? `Notify waiter. Available in ${callWaiterWait} seconds`
+            : "Notify waiter"
         }
         onClick={() => void send("call_waiter")}
       >
@@ -363,10 +362,10 @@ export default function WaitingPage({
           <Bell className="h-4 w-4" />
         )}
         {pendingAction === "call_waiter"
-          ? "Avisando..."
+          ? "Notifying..."
           : callWaiterWait > 0
-            ? `Espera ${callWaiterWait} s`
-            : "Avisar al mozo"}
+            ? `Wait ${callWaiterWait}s`
+            : "Notify waiter"}
       </Button>
 
       {notice && (
@@ -385,7 +384,7 @@ export default function WaitingPage({
       )}
 
       <p className="px-2 text-center text-xs text-muted-foreground">
-        Deja esta pantalla abierta: entrarás a la carta en cuanto el mozo confirme.
+        Keep this screen open: you&apos;ll enter the menu as soon as the waiter confirms.
       </p>
     </div>
   );

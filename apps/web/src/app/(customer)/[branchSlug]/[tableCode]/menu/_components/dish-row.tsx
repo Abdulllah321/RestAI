@@ -28,20 +28,20 @@ export interface DishRowItem {
 /** Alérgenos en castellano; sin traducir, el chip dice "shellfish" a un comensal peruano. */
 const ALERGENOS: Record<string, string> = {
   gluten: "gluten",
-  crustaceans: "crustáceos",
-  eggs: "huevo",
-  fish: "pescado",
-  peanuts: "maní",
-  soy: "soya",
-  milk: "lácteos",
-  nuts: "frutos secos",
-  celery: "apio",
-  mustard: "mostaza",
-  sesame: "ajonjolí",
-  sulphites: "sulfitos",
-  lupin: "altramuces",
-  molluscs: "moluscos",
-  shellfish: "mariscos",
+  crustaceans: "crustaceans",
+  eggs: "eggs",
+  fish: "fish",
+  peanuts: "peanuts",
+  soy: "soy",
+  milk: "dairy",
+  nuts: "tree nuts",
+  celery: "celery",
+  mustard: "mustard",
+  sesame: "sesame",
+  sulphites: "sulphites",
+  lupin: "lupin",
+  molluscs: "molluscs",
+  shellfish: "shellfish",
 };
 
 export function DishRow({
@@ -79,7 +79,7 @@ export function DishRow({
         type="button"
         onClick={onOpen}
         disabled={agotado}
-        aria-label={`Ver ${item.name}`}
+        aria-label={`View ${item.name}`}
         className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-2xl bg-muted"
       >
         {item.image_url ? (
@@ -115,7 +115,7 @@ export function DishRow({
         {units > 0 ? (
           <span className="mt-1.5 block">
             <span className="block text-[11px] font-medium text-foreground">
-              {units} en tu pedido
+              {units} in your order
             </span>
             {variantSummary && (
               <span className="mt-0.5 block truncate text-[11px] text-muted-foreground">
@@ -127,12 +127,12 @@ export function DishRow({
           <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
             {agotado && (
               <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                Se acabó hoy
+                Sold out today
               </span>
             )}
             {!agotado && alergenos.length > 0 && (
               <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
-                Contiene {alergenos.slice(0, 2).join(", ")}
+                Contains {alergenos.slice(0, 2).join(", ")}
               </span>
             )}
             {!agotado && item.preparation_time_min ? (
@@ -155,7 +155,7 @@ export function DishRow({
         </span>
 
         {agotado ? (
-          <span className="text-[12px] text-muted-foreground">Agotado</span>
+          <span className="text-[12px] text-muted-foreground">Sold out</span>
         ) : units > 0 ? (
           /* Con algo ya pedido, el botón deja de añadir a ciegas y abre las
              configuraciones: un "+" aquí crearía una línea nueva sin que el
@@ -163,7 +163,7 @@ export function DishRow({
           <button
             type="button"
             onClick={onOpenVariants}
-            aria-label={`Ver lo que pediste de ${item.name}`}
+            aria-label={`View your ordered ${item.name}`}
             className="flex h-10 items-center gap-2 rounded-full border border-border bg-muted/60 pl-2.5 pr-3"
           >
             <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-[12px] font-semibold text-primary-foreground tabular-nums">
@@ -176,7 +176,7 @@ export function DishRow({
             type="button"
             onClick={onAdd}
             aria-label={
-              item.has_modifiers ? `Elegir opciones de ${item.name}` : `Añadir ${item.name}`
+              item.has_modifiers ? `Choose options for ${item.name}` : `Add ${item.name}`
             }
             className={cn(
               "flex h-10 w-10 items-center justify-center rounded-full",

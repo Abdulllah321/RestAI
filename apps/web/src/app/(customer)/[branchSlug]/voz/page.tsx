@@ -73,7 +73,7 @@ export default function WallTabletPage({
       .then((result) => {
         const qrCode = result?.data?.table?.qr_code;
         if (!result.success || !qrCode) {
-          setError(result.error?.message ?? "No encontramos esa mesa. Revisa el código.");
+          setError(result.error?.message ?? "We couldn't find that table. Check the code.");
           setCode("");
           setLoading(false);
           return;
@@ -85,7 +85,7 @@ export default function WallTabletPage({
         router.replace(`/${branchSlug}/${qrCode}`);
       })
       .catch(() => {
-        setError("No pudimos conectar. Avisa al personal.");
+        setError("Couldn't connect. Please let our staff know.");
         setLoading(false);
       });
   }
@@ -101,16 +101,16 @@ export default function WallTabletPage({
         <div className="flex flex-col items-center gap-8">
           <div className="text-center">
             <p className="mb-4 text-[0.7rem] uppercase tracking-[0.4em] text-[var(--aji)]">
-              Pedir hablando
+              Order by voice
             </p>
             <h1
               className="font-display text-[clamp(2.5rem,7vw,5rem)] font-light leading-[0.95] tracking-[-0.02em] text-[var(--hueso)]"
               style={{ fontVariationSettings: "'SOFT' 40, 'WONK' 1, 'opsz' 144" }}
             >
-              ¿En qué mesa estás?
+              Which table are you at?
             </h1>
             <p className="mt-4 text-lg font-light text-[var(--hueso)]/45">
-              El código está en el cartel de tu mesa
+              The code is on your table sign
             </p>
           </div>
 
@@ -173,12 +173,12 @@ export default function WallTabletPage({
               setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8));
               setError(null);
             }}
-            placeholder="¿Tu código tiene letras? Escríbelo aquí"
+            placeholder="Code has letters? Type it here"
             autoCapitalize="characters"
             autoComplete="off"
             autoCorrect="off"
             spellCheck={false}
-            aria-label="Código de mesa"
+            aria-label="Table code"
             className="w-80 rounded-full border border-[var(--hueso)]/12 bg-transparent px-5 py-3 text-center text-[var(--hueso)] placeholder:text-[var(--hueso)]/25 outline-none focus:border-[var(--aji)]/60"
           />
 
@@ -189,7 +189,7 @@ export default function WallTabletPage({
             className="flex items-center gap-3 rounded-full bg-[var(--aji)] px-14 py-5 text-xl font-medium text-[#14100E] transition-transform enabled:hover:scale-[1.02] disabled:opacity-25"
           >
             {loading && <Loader2 className="h-5 w-5 animate-spin" />}
-            {loading ? "Buscando tu mesa…" : "Continuar"}
+            {loading ? "Finding your table…" : "Continue"}
           </button>
         </div>
       </div>

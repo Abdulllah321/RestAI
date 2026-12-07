@@ -25,9 +25,9 @@ import { useCustomerStore } from "@/stores/customer-store";
 const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
 const registerSchema = z.object({
-  customerName: z.string().min(1, "Ingresa tu nombre").max(255),
+  customerName: z.string().min(1, "Enter your name").max(255),
   customerPhone: z.string().max(20).optional(),
-  email: z.string().email("Email inválido").optional().or(z.literal("")),
+  email: z.string().email("Invalid email").optional().or(z.literal("")),
   birthDate: z.string().optional(),
 });
 
@@ -213,7 +213,7 @@ function CustomerEntryPageContent({
             setLoading(false);
             return;
           }
-          setError(result.error?.message || "Error al iniciar sesión");
+          setError(result.error?.message || "Error starting session");
           setLoading(false);
           return;
         }
@@ -238,7 +238,7 @@ function CustomerEntryPageContent({
         router.push(`/${branchSlug}/${tableCode}/waiting`);
       })
       .catch(() => {
-        setError("Error inesperado");
+        setError("Unexpected error");
         setLoading(false);
       });
   };
@@ -246,7 +246,7 @@ function CustomerEntryPageContent({
   if (checkingSession) {
     return (
       <div className="p-4 mt-8 flex items-center justify-center">
-        <div className="animate-pulse text-muted-foreground">Verificando mesa...</div>
+        <div className="animate-pulse text-muted-foreground">Checking table...</div>
       </div>
     );
   }
@@ -262,18 +262,18 @@ function CustomerEntryPageContent({
               <RefreshCw className="h-8 w-8 text-green-600" />
             </div>
             <CardTitle className="text-2xl">
-              {canReconnect ? "Sesión activa" : "Mesa ocupada"}
+              {canReconnect ? "Active session" : "Table occupied"}
             </CardTitle>
             <CardDescription>
               {canReconnect
-                ? "Tienes una sesion activa en esta mesa."
-                : "Esta mesa ya tiene una sesion activa. Si crees que es un error, pide ayuda al personal."}
+                ? "You have an active session at this table."
+                : "This table already has an active session. If you think this is an error, ask our staff for help."}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {canReconnect && (
               <Button className="w-full" onClick={handleReconnect}>
-                Continuar mi sesion
+                Continue my session
               </Button>
             )}
             <Button
@@ -285,7 +285,7 @@ function CustomerEntryPageContent({
                 void checkExistingSession();
               }}
             >
-              Verificar de nuevo
+              Check again
             </Button>
           </CardContent>
         </Card>
@@ -302,9 +302,9 @@ function CustomerEntryPageContent({
             <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10">
               <UtensilsCrossed className="h-8 w-8 text-amber-600" />
             </div>
-            <CardTitle className="text-2xl">Mesa en espera</CardTitle>
+            <CardTitle className="text-2xl">Table waiting</CardTitle>
             <CardDescription>
-              Esta mesa está esperando la aprobación del personal. Intenta de nuevo en unos momentos.
+              This table is waiting for staff approval. Please try again in a moment.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -317,7 +317,7 @@ function CustomerEntryPageContent({
                 void checkExistingSession();
               }}
             >
-              Verificar de nuevo
+              Check again
             </Button>
           </CardContent>
         </Card>
@@ -332,14 +332,14 @@ function CustomerEntryPageContent({
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <UtensilsCrossed className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl">Bienvenido</CardTitle>
+          <CardTitle className="text-2xl">Welcome</CardTitle>
           <CardDescription>
             {/*
               Nunca el identificador del QR: "Mesa demo-principal-T5-m3k9x2a" es
               lo primero que veía el comensal y no significa nada para nadie.
             */}
-            {tableNumber !== null ? `Mesa ${tableNumber} · ` : ""}
-            Ingresa tus datos para empezar a ordenar
+            {tableNumber !== null ? `Table ${tableNumber} · ` : ""}
+            Enter your details to start ordering
           </CardDescription>
         </CardHeader>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -350,10 +350,10 @@ function CustomerEntryPageContent({
               </div>
             )}
             <div className="space-y-2">
-              <Label htmlFor="customerName">Tu nombre *</Label>
+              <Label htmlFor="customerName">Your name *</Label>
               <Input
                 id="customerName"
-                placeholder="Ingresa tu nombre"
+                placeholder="Enter your name"
                 {...register("customerName")}
               />
               {errors.customerName && (
@@ -363,7 +363,7 @@ function CustomerEntryPageContent({
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="customerPhone">Teléfono (opcional)</Label>
+              <Label htmlFor="customerPhone">Phone (optional)</Label>
               <Input
                 id="customerPhone"
                 placeholder="987 654 321"
@@ -395,10 +395,10 @@ function CustomerEntryPageContent({
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-sm font-medium text-foreground">
-                    Quieres acumular puntos?
+                    Want to earn points?
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    Regístrate y gana puntos con cada pedido
+                    Sign up and earn points with every order
                   </p>
                 </div>
                 <div className={`h-5 w-9 rounded-full transition-colors relative ${
@@ -418,7 +418,7 @@ function CustomerEntryPageContent({
                   <Input
                     id="email"
                     type="email"
-                    placeholder="tu@email.com"
+                    placeholder="you@email.com"
                     {...register("email")}
                   />
                   {errors.email && (
@@ -428,7 +428,7 @@ function CustomerEntryPageContent({
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="birthDate">Fecha de nacimiento (opcional)</Label>
+                  <Label htmlFor="birthDate">Date of birth (optional)</Label>
                   <Controller
                     control={control}
                     name="birthDate"
@@ -459,22 +459,22 @@ function CustomerEntryPageContent({
                     {marketingOptIn && <Check className="h-3.5 w-3.5" />}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    Quiero recibir <span className="font-medium text-foreground">cupones y novedades</span> por correo.
-                    Necesitas tu email para iniciar sesión y recibir tus recompensas.
+                    I want to receive <span className="font-medium text-foreground">coupons and updates</span> by email.
+                    Your email is needed to sign in and claim your rewards.
                   </span>
                 </button>
               </div>
             )}
 
             <Button type="submit" className="w-full" disabled={loading}>
-              {loading ? "Iniciando..." : "Empezar a ordenar"}
+              {loading ? "Starting..." : "Start ordering"}
             </Button>
 
             {/* Existing members: log in with an email code to see points/rewards. */}
             <div className="flex items-center gap-3 pt-1">
               <div className="h-px flex-1 bg-border" />
               <span className="text-[11px] uppercase tracking-wide text-muted-foreground">
-                ¿Ya eres miembro?
+                Already a member?
               </span>
               <div className="h-px flex-1 bg-border" />
             </div>
@@ -483,7 +483,7 @@ function CustomerEntryPageContent({
               className="flex w-full items-center justify-center gap-2 rounded-md border border-border bg-background py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-muted/50"
             >
               <LogIn className="h-4 w-4" />
-              Iniciar sesión con mi correo
+              Sign in with email
             </Link>
           </CardContent>
         </form>

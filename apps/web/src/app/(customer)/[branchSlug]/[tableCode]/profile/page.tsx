@@ -108,20 +108,20 @@ interface TransactionData {
 }
 
 const txTypeLabels: Record<string, string> = {
-  earned: "Ganados",
-  redeemed: "Canjeados",
-  adjusted: "Ajuste",
-  expired: "Expirados",
+  earned: "Earned",
+  redeemed: "Redeemed",
+  adjusted: "Adjusted",
+  expired: "Expired",
 };
 
 const orderStatusLabels: Record<string, string> = {
-  pending: "Pendiente",
-  confirmed: "Confirmado",
-  preparing: "Preparando",
-  ready: "Listo",
-  served: "Servido",
-  completed: "Completado",
-  cancelled: "Cancelado",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 const orderStatusVariants: Record<string, string> = {
@@ -201,7 +201,7 @@ export default function ProfilePage({
   const fetchAll = useCallback(async () => {
     const token = getToken();
     if (!token) {
-      setLoadError("Tu sesión no está activa. Vuelve a escanear el código de la mesa.");
+      setLoadError("Your session is not active. Please scan the table code again.");
       setLoading(false);
       return;
     }
@@ -232,7 +232,7 @@ export default function ProfilePage({
       // creer al comensal que ha perdido sus puntos.
       if (loyaltyRes.status === 401 || loyaltyRes.status === 403) {
         setLoadError(
-          "Tu sesión ha caducado. Vuelve a escanear el código de la mesa para ver tus puntos.",
+          "Your session has expired. Scan the table code again to view your points.",
         );
         return;
       }
@@ -254,7 +254,7 @@ export default function ProfilePage({
     } catch {
       // El silencio ante un fallo hace concluir "la app no funciona": se explica
       // y se ofrece reintentar.
-      setLoadError("No pudimos cargar tu perfil. Revisa tu conexión e inténtalo de nuevo.");
+      setLoadError("Couldn't load your profile. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
@@ -291,7 +291,7 @@ export default function ProfilePage({
       const result = await res.json();
 
       if (!result.success) {
-        throw new Error(result.error?.message || "No pudimos canjear la recompensa");
+        throw new Error(result.error?.message || "Couldn't redeem reward");
       }
 
       setRedeemResult({
@@ -319,7 +319,7 @@ export default function ProfilePage({
     } catch (err) {
       // Un canje que falla en silencio es puntos que el comensal cree perdidos.
       toast.error(
-        err instanceof Error ? err.message : "No pudimos canjear la recompensa",
+        err instanceof Error ? err.message : "Couldn't redeem reward",
       );
     } finally {
       setRedeeming(false);
@@ -339,7 +339,7 @@ export default function ProfilePage({
     : "";
 
   const referralMessage = referralCode
-    ? `Te invito a ${branchName || "mi restaurante favorito"}. Usa mi código ${referralCode} y ganamos puntos los dos: ${referralUrl}`
+    ? `Join me at ${branchName || "my favorite restaurant"}! Use my code ${referralCode} and we both earn points: ${referralUrl}`
     : "";
 
   const handleCopyReferral = async () => {
@@ -360,7 +360,7 @@ export default function ProfilePage({
     if (typeof navigator !== "undefined" && navigator.share) {
       try {
         await navigator.share({
-          title: "Invita y gana",
+          title: "Invite & earn",
           text: referralMessage,
           url: referralUrl,
         });
@@ -398,11 +398,11 @@ export default function ProfilePage({
           }}
         >
           <RefreshCcw className="mr-2 h-4 w-4" />
-          Reintentar
+          Retry
         </Button>
         <Link href={`/${branchSlug}/${tableCode}/menu`} className="block">
           <Button variant="outline" className="h-11 w-full">
-            Volver a la carta
+            Back to menu
           </Button>
         </Link>
       </div>
@@ -416,14 +416,14 @@ export default function ProfilePage({
         <Link href={`/${branchSlug}/${tableCode}/menu`}>
           <Button variant="ghost" className="h-10 gap-1.5 px-2">
             <ArrowLeft className="h-4 w-4" />
-            Carta
+            Menu
           </Button>
         </Link>
-        <h1 className="min-w-0 flex-1 truncate text-xl font-bold">Mi perfil</h1>
+        <h1 className="min-w-0 flex-1 truncate text-xl font-bold">My profile</h1>
         <Link href={`/${branchSlug}/${tableCode}/status`}>
           <Button variant="ghost" className="h-10 gap-1.5 px-2 text-xs">
             <ShoppingBag className="h-4 w-4" />
-            Mis pedidos
+            My orders
           </Button>
         </Link>
       </div>
@@ -436,9 +436,9 @@ export default function ProfilePage({
               <User className="h-6 w-6 text-primary" />
             </div>
             <div>
-              <p className="font-semibold text-lg">{customerName || "Cliente"}</p>
+              <p className="font-semibold text-lg">{customerName || "Guest"}</p>
               {tableNumber !== null && (
-                <p className="text-sm text-muted-foreground">Mesa {tableNumber}</p>
+                <p className="text-sm text-muted-foreground">Table {tableNumber}</p>
               )}
             </div>
           </div>
@@ -463,13 +463,13 @@ export default function ProfilePage({
               <span className="text-3xl font-bold text-primary">
                 {loyalty.points_balance.toLocaleString()}
               </span>
-              <span className="text-sm text-muted-foreground">puntos disponibles</span>
+              <span className="text-sm text-muted-foreground">available points</span>
             </div>
 
             {loyalty.next_tier && (
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-muted-foreground">
-                  <span>Progreso a {loyalty.next_tier.name}</span>
+                  <span>Progress to {loyalty.next_tier.name}</span>
                   <span>
                     {loyalty.total_points_earned.toLocaleString()} / {loyalty.next_tier.min_points.toLocaleString()}
                   </span>
@@ -487,7 +487,7 @@ export default function ProfilePage({
 
             <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
               <TrendingUp className="h-3 w-3" />
-              <span>Ganas puntos con cada pedido</span>
+              <span>You earn points with every order</span>
             </div>
           </CardContent>
         </Card>
@@ -499,12 +499,12 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Users className="h-4 w-4 text-primary" />
-              Invita y gana
+              Invite &amp; earn
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
             <p className="text-xs text-muted-foreground">
-              Comparte tu código. Cuando un amigo lo use y haga su primer pedido, ambos ganan puntos.
+              Share your code. When a friend uses it and places their first order, you both earn points.
             </p>
             <div className="flex items-center gap-2">
               <div className="flex-1 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2.5 text-center">
@@ -517,8 +517,8 @@ export default function ProfilePage({
                 size="icon"
                 className="h-10 w-10 shrink-0"
                 onClick={handleCopyReferral}
-                title="Copiar código"
-                aria-label="Copiar código de invitación"
+                title="Copy code"
+                aria-label="Copy invite code"
               >
                 {copied ? (
                   <Check className="h-4 w-4 text-green-600" />
@@ -529,7 +529,7 @@ export default function ProfilePage({
             </div>
             <Button className="h-11 w-full gap-2" onClick={handleShareReferral}>
               <Share2 className="h-4 w-4" />
-              {copied ? "Código copiado" : "Compartir código"}
+              {copied ? "Code copied" : "Share code"}
             </Button>
           </CardContent>
         </Card>
@@ -541,7 +541,7 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <History className="h-4 w-4 text-primary" />
-              Historial de puntos
+              Points history
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -565,15 +565,15 @@ export default function ProfilePage({
                       )}
                     </div>
                     <p className="text-[10px] text-muted-foreground mt-1">
-                      {created && new Date(created).toLocaleDateString("es-PE", {
+                      {created && new Date(created).toLocaleDateString("en-US", {
                         day: "2-digit",
                         month: "short",
                         year: "numeric",
                       })}
                       {showExpiry && (
-                        <> · Vence {new Date(expires!).toLocaleDateString("es-PE")}</>
+                        <> · Expires {new Date(expires!).toLocaleDateString("en-US")}</>
                       )}
-                      {tx.expired && <> · Expirado</>}
+                      {tx.expired && <> · Expired</>}
                     </p>
                   </div>
                   <span
@@ -600,7 +600,7 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Gift className="h-4 w-4 text-primary" />
-              Recompensas disponibles
+              Available rewards
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -634,7 +634,7 @@ export default function ProfilePage({
                     )}
                     {soldOut && (
                       <p className="text-[11px] font-medium text-amber-600 dark:text-amber-400 mt-0.5">
-                        Agotada por hoy
+                        Sold out for today
                       </p>
                     )}
                   </div>
@@ -652,13 +652,13 @@ export default function ProfilePage({
                         className="h-10 px-4 text-sm"
                         onClick={() => handleRedeemClick(reward)}
                       >
-                        Canjear
+                        Redeem
                       </Button>
                     ) : (
                       <p className="text-[10px] text-muted-foreground text-right">
                         {soldOut
-                          ? "No disponible"
-                          : `Faltan ${(reward.points_cost - loyalty.points_balance).toLocaleString()} pts`}
+                          ? "Unavailable"
+                          : `Need ${(reward.points_cost - loyalty.points_balance).toLocaleString()} more pts`}
                       </p>
                     )}
                   </div>
@@ -675,7 +675,7 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <CheckCircle className="h-4 w-4 text-green-600" />
-              Canjes pendientes
+              Pending redemptions
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -691,12 +691,12 @@ export default function ProfilePage({
                   </p>
                 </div>
                 <Badge variant="secondary" className="text-[10px] bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20 shrink-0">
-                  Pendiente
+                  Pending
                 </Badge>
               </div>
             ))}
             <p className="text-[11px] text-muted-foreground text-center">
-              Aplícala desde el carrito en tu próximo pedido.
+              Apply it from the cart on your next order.
             </p>
           </CardContent>
         </Card>
@@ -708,7 +708,7 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <Ticket className="h-4 w-4 text-primary" />
-              Mis cupones
+              My coupons
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -726,10 +726,10 @@ export default function ProfilePage({
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
                     {coupon.type === "percentage"
-                      ? `${coupon.discount_value}% de descuento`
-                      : `${formatCurrency(coupon.discount_value)} de descuento`}
+                      ? `${coupon.discount_value}% off`
+                      : `${formatCurrency(coupon.discount_value)} off`}
                     {coupon.expires_at && (
-                      <> · Vence {new Date(coupon.expires_at).toLocaleDateString("es-PE")}</>
+                      <> · Expires {new Date(coupon.expires_at).toLocaleDateString("en-US")}</>
                     )}
                   </p>
                 </div>
@@ -745,7 +745,7 @@ export default function ProfilePage({
           <CardHeader className="pb-3">
             <CardTitle className="text-base flex items-center gap-2">
               <ShoppingBag className="h-4 w-4 text-primary" />
-              Mis pedidos
+              My orders
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-2">
@@ -771,7 +771,7 @@ export default function ProfilePage({
                       </span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5">
-                      {order.items.length} {order.items.length === 1 ? "producto" : "productos"}
+                      {order.items.length} {order.items.length === 1 ? "item" : "items"}
                     </p>
                   </div>
                   {order.total != null && (
@@ -792,7 +792,7 @@ export default function ProfilePage({
           <CardContent className="p-6 text-center">
             <Star className="h-10 w-10 text-muted-foreground/30 mx-auto mb-3" />
             <p className="text-sm text-muted-foreground">
-              Aún no tienes actividad. Haz tu primer pedido para empezar a acumular puntos.
+              No activity yet. Place your first order to start earning points.
             </p>
           </CardContent>
         </Card>
@@ -802,15 +802,15 @@ export default function ProfilePage({
       <Dialog open={redeemDialogOpen} onOpenChange={setRedeemDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Canjear recompensa</DialogTitle>
+            <DialogTitle>Redeem reward</DialogTitle>
             <DialogDescription>
               {selectedReward && loyalty && (
                 <>
-                  ¿Canjear <strong>{selectedReward.name}</strong> (
-                  {describeReward(selectedReward, menuItemNames)}) por{" "}
+                  Redeem <strong>{selectedReward.name}</strong> (
+                  {describeReward(selectedReward, menuItemNames)}) for{" "}
                   <strong>{selectedReward.points_cost.toLocaleString()} pts</strong>?
                   <br />
-                  Tu saldo quedará en{" "}
+                  Your new balance will be{" "}
                   <strong>
                     {(loyalty.points_balance - selectedReward.points_cost).toLocaleString()} pts
                   </strong>
@@ -825,16 +825,16 @@ export default function ProfilePage({
               onClick={() => setRedeemDialogOpen(false)}
               disabled={redeeming}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button className="h-11" onClick={handleConfirmRedeem} disabled={redeeming}>
               {redeeming ? (
                 <>
                   <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                  Canjeando...
+                  Redeeming...
                 </>
               ) : (
-                "Confirmar canje"
+                "Confirm redemption"
               )}
             </Button>
           </DialogFooter>
@@ -847,7 +847,7 @@ export default function ProfilePage({
           <DialogHeader>
             <DialogTitle className="text-center">
               <CheckCircle className="h-12 w-12 text-green-600 mx-auto mb-3" />
-              Recompensa canjeada
+              Reward redeemed
             </DialogTitle>
             <DialogDescription className="text-center">
               {redeemResult && (
@@ -857,26 +857,26 @@ export default function ProfilePage({
                   {describeReward(redeemResult.reward, menuItemNames)}
                   <br />
                   <span className="text-xs">
-                    Saldo actual: {redeemResult.newBalance.toLocaleString()} pts
+                    Current balance: {redeemResult.newBalance.toLocaleString()} pts
                   </span>
                 </>
               )}
               <br />
               <strong className="text-foreground text-sm mt-2 block">
-                Ve al carrito para aplicarla en tu próximo pedido.
+                Go to your cart to apply it on your next order.
               </strong>
             </DialogDescription>
           </DialogHeader>
           <DialogFooter>
             <Link href={`/${branchSlug}/${tableCode}/cart`} className="w-full">
-              <Button className="h-11 w-full">Ir al carrito</Button>
+              <Button className="h-11 w-full">Go to cart</Button>
             </Link>
             <Button
               variant="outline"
               className="h-11 w-full"
               onClick={() => setSuccessDialogOpen(false)}
             >
-              Seguir aquí
+              Stay here
             </Button>
           </DialogFooter>
         </DialogContent>

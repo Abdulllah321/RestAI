@@ -89,7 +89,7 @@ export function OrderDock({ items, total, imageById, idleHint, onReview }: Order
           >
             <header className="flex items-baseline justify-between px-5 pb-2 pt-4">
               <h3 className="text-[0.62rem] uppercase tracking-[0.32em] text-[var(--hueso)]/55">
-                Tu pedido
+                Your order
               </h3>
               <span className="text-[0.62rem] tabular-nums text-[var(--hueso)]/35">{count}</span>
             </header>
@@ -161,7 +161,7 @@ export function OrderDock({ items, total, imageById, idleHint, onReview }: Order
             >
               {/* "Estimado": esta cuenta la revalida el servidor al confirmar. */}
               <span className="text-[0.62rem] uppercase tracking-[0.3em] text-[var(--hueso)]/45">
-                Total estimado
+                Estimated total
               </span>
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.span
@@ -182,7 +182,7 @@ export function OrderDock({ items, total, imageById, idleHint, onReview }: Order
               onClick={onReview}
               className="flex w-full items-center justify-between border-t border-[var(--hueso)]/10 px-5 py-3.5 text-left text-sm text-[var(--aji)] transition-colors active:bg-[var(--aji)]/10"
             >
-              Revisar y pagar
+              Review &amp; pay
               <ArrowRight className="h-4 w-4" />
             </button>
 

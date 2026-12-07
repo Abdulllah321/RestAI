@@ -59,11 +59,11 @@ interface WsOrderIdPayload {
 }
 
 const steps = [
-  { key: "pending", label: "Recibido", icon: Clock },
-  { key: "confirmed", label: "Confirmado", icon: CheckCircle },
-  { key: "preparing", label: "Preparando", icon: ChefHat },
-  { key: "ready", label: "Listo", icon: UtensilsCrossed },
-  { key: "served", label: "Servido", icon: CheckCircle },
+  { key: "pending", label: "Received", icon: Clock },
+  { key: "confirmed", label: "Confirmed", icon: CheckCircle },
+  { key: "preparing", label: "Preparing", icon: ChefHat },
+  { key: "ready", label: "Ready", icon: UtensilsCrossed },
+  { key: "served", label: "Served", icon: CheckCircle },
 ];
 
 const stepIndex: Record<string, number> = {
@@ -76,11 +76,11 @@ const stepIndex: Record<string, number> = {
 };
 
 const itemStatusLabels: Record<string, string> = {
-  pending: "En cola",
-  preparing: "Preparando",
-  ready: "Listo",
-  served: "Servido",
-  cancelled: "Anulado",
+  pending: "Queued",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  cancelled: "Cancelled",
 };
 
 const itemStatusVariants: Record<string, string> = {
@@ -92,13 +92,13 @@ const itemStatusVariants: Record<string, string> = {
 };
 
 const orderStatusLabels: Record<string, string> = {
-  pending: "Recibido",
-  confirmed: "Confirmado",
-  preparing: "Preparando",
-  ready: "Listo",
-  served: "Servido",
-  completed: "Completado",
-  cancelled: "Anulado",
+  pending: "Received",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 // La insignia por línea lee order_items.status, que puede ir por detrás del
@@ -129,7 +129,7 @@ function formatTime(iso: string): string {
   if (Number.isNaN(date.getTime())) return "";
   // Zona horaria de Lima explícita: un móvil con el reloj en otro huso (o un
   // turista) veía la hora de su pedido desplazada varias horas.
-  return date.toLocaleTimeString("es-PE", {
+  return date.toLocaleTimeString("en-US", {
     hour: "2-digit",
     minute: "2-digit",
     timeZone: "America/Lima",
@@ -206,7 +206,7 @@ function OrderStatusView({
   const fetchOrders = useCallback(async () => {
     const token = getToken();
     if (!token) {
-      setError("Tu sesión de mesa no está activa. Vuelve a escanear el código QR.");
+      setError("Your table session is not active. Please scan the QR code again.");
       setLoading(false);
       return;
     }
@@ -217,7 +217,7 @@ function OrderStatusView({
       });
       const result = await res.json();
       if (!result?.success) {
-        throw new Error(result?.error?.message || "No pudimos cargar tus pedidos");
+        throw new Error(result?.error?.message || "Couldn't load your orders");
       }
       setOrders(Array.isArray(result.data) ? (result.data as VisitOrder[]) : []);
       setError(null);
@@ -225,7 +225,7 @@ function OrderStatusView({
       // El error NO borra lo ya cargado: un corte de red de un segundo durante
       // un refresco automático hacía desaparecer la lista entera de pedidos y
       // dejaba una pantalla de error donde había información válida.
-      setError(err instanceof Error ? err.message : "No pudimos cargar tus pedidos");
+      setError(err instanceof Error ? err.message : "Couldn't load your orders");
     } finally {
       setLoading(false);
     }
@@ -358,7 +358,7 @@ function OrderStatusView({
         // 409 = la cocina se adelantó mientras mirábamos la pantalla. Es un
         // resultado normal: se explica y se refresca, no se reintenta.
         const message =
-          result?.error?.message || "No pudimos anular el pedido. Avisa al mozo.";
+          result?.error?.message || "Couldn't cancel order. Please let a waiter know.";
         if (result?.error?.code === "CONFLICT") {
           toast.info(message);
         } else {
@@ -368,10 +368,10 @@ function OrderStatusView({
         return;
       }
 
-      toast.success("Pedido anulado");
+      toast.success("Order cancelled");
       await refreshAll();
     } catch {
-      toast.error("No hay conexión. No pudimos anular el pedido.");
+      toast.error("No connection. Couldn't cancel order.");
     } finally {
       setCancelling(false);
       setCancelDialogOpen(false);
@@ -404,14 +404,14 @@ function OrderStatusView({
             }}
           >
             <RefreshCcw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
           <Button
             variant="outline"
             className="h-11 w-full"
             onClick={() => router.push(`/${branchSlug}/${tableCode}/menu`)}
           >
-            Volver a la carta
+            Back to menu
           </Button>
         </div>
       </div>
@@ -424,15 +424,15 @@ function OrderStatusView({
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-muted">
           <ShoppingBag className="h-10 w-10 text-muted-foreground" />
         </div>
-        <h1 className="text-xl font-bold">Todavía no has pedido nada</h1>
+        <h1 className="text-xl font-bold">You haven&apos;t ordered anything yet</h1>
         <p className="text-sm text-muted-foreground">
-          Cuando envíes tu primer pedido aparecerá aquí con su estado en tiempo real.
+          Once you send your first order, it will appear here with live status updates.
         </p>
         <Button
           className="h-12 w-full"
           onClick={() => router.push(`/${branchSlug}/${tableCode}/menu`)}
         >
-          Ver la carta
+          View menu
         </Button>
       </div>
     );
@@ -445,10 +445,10 @@ function OrderStatusView({
   return (
     <div className="space-y-5 p-4 pb-8">
       <div className="pt-2 text-center">
-        <h1 className="text-2xl font-bold">Tus pedidos</h1>
+        <h1 className="text-2xl font-bold">Your orders</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          {tableNumber !== null ? `Mesa ${tableNumber}` : "Tu visita"} ·{" "}
-          {liveOrders.length} {liveOrders.length === 1 ? "pedido" : "pedidos"}
+          {tableNumber !== null ? `Table ${tableNumber}` : "Your visit"} ·{" "}
+          {liveOrders.length} {liveOrders.length === 1 ? "order" : "orders"}
         </p>
       </div>
 
@@ -462,10 +462,10 @@ function OrderStatusView({
           <div className="flex-1">
             <p>{error}</p>
             <p className="mt-0.5 text-xs opacity-80">
-              Lo que ves puede estar desactualizado.
+              What you see may be outdated.
             </p>
             <Button variant="outline" className="mt-2 h-10" onClick={() => void refreshAll()}>
-              Reintentar
+              Retry
             </Button>
           </div>
         </div>
@@ -478,7 +478,7 @@ function OrderStatusView({
             <Receipt className="h-6 w-6 text-primary" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-xs text-muted-foreground">Total acumulado de la mesa</p>
+            <p className="text-xs text-muted-foreground">Running table total</p>
             <p className="text-2xl font-bold tabular-nums text-primary">
               {formatCurrency(tableTotal)}
             </p>
@@ -489,7 +489,7 @@ function OrderStatusView({
       {/* Listado de todos los pedidos de la visita */}
       <Card>
         <CardHeader className="pb-3">
-          <CardTitle className="text-base">Pedidos de esta visita</CardTitle>
+          <CardTitle className="text-base">Orders this visit</CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {orders.map((order) => {
@@ -524,7 +524,7 @@ function OrderStatusView({
                   </div>
                   <p className="mt-0.5 text-xs text-muted-foreground">
                     {formatTime(order.created_at)} · {liveItems.length}{" "}
-                    {liveItems.length === 1 ? "producto" : "productos"}
+                    {liveItems.length === 1 ? "item" : "items"}
                   </p>
                 </div>
                 <span
@@ -549,10 +549,10 @@ function OrderStatusView({
               <CardContent className="p-5 text-center">
                 <XCircle className="mx-auto mb-3 h-12 w-12 text-red-500" />
                 <p className="text-lg font-semibold text-red-600 dark:text-red-400">
-                  Pedido #{selected.order_number} anulado
+                  Order #{selected.order_number} cancelled
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Este pedido no se preparará y no suma al total de la mesa.
+                  This order will not be prepared and is not included in the table total.
                 </p>
               </CardContent>
             </Card>
@@ -560,7 +560,7 @@ function OrderStatusView({
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-base">
-                  Pedido #{selected.order_number}
+                  Order #{selected.order_number}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-5 pt-0">
@@ -595,7 +595,7 @@ function OrderStatusView({
                             </p>
                             {isCurrent && (
                               <p className="mt-0.5 text-xs font-medium text-primary">
-                                Estado actual
+                                Current status
                               </p>
                             )}
                           </div>
@@ -616,7 +616,7 @@ function OrderStatusView({
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">
-                Detalle del pedido #{selected.order_number}
+                Order #{selected.order_number} details
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2">
@@ -657,7 +657,7 @@ function OrderStatusView({
                 )}
                 {detail?.id === selected.id && (detail.discount ?? 0) > 0 && (
                   <div className="flex justify-between text-sm text-green-600 dark:text-green-400">
-                    <span>Descuento</span>
+                    <span>Discount</span>
                     <span className="tabular-nums">
                       -{formatCurrency(detail.discount ?? 0)}
                     </span>
@@ -670,7 +670,7 @@ function OrderStatusView({
                   </div>
                 )}
                 <div className="flex justify-between pt-1 text-sm font-bold">
-                  <span>Total del pedido</span>
+                  <span>Order total</span>
                   <span className="tabular-nums">
                     {formatCurrency(selected.total ?? 0)}
                   </span>
@@ -687,7 +687,7 @@ function OrderStatusView({
               onClick={() => setCancelDialogOpen(true)}
             >
               <XCircle className="h-4 w-4" />
-              Anular pedido #{selected.order_number}
+              Cancel order #{selected.order_number}
             </Button>
           )}
         </>
@@ -710,10 +710,10 @@ function OrderStatusView({
           ) : (
             <RefreshCcw className="h-4 w-4" />
           )}
-          {refreshing ? "Actualizando..." : "Actualizar"}
+          {refreshing ? "Refreshing..." : "Refresh"}
         </Button>
         <Link href={`/${branchSlug}/${tableCode}/menu`} className="flex-1">
-          <Button className="h-12 w-full">Pedir más</Button>
+          <Button className="h-12 w-full">Order more</Button>
         </Link>
       </div>
 
@@ -723,7 +723,7 @@ function OrderStatusView({
         <Card className="cursor-pointer border-primary/20 bg-primary/5 transition-colors hover:bg-primary/10">
           <CardContent className="flex min-h-12 items-center gap-3 p-4">
             <Star className="h-5 w-5 shrink-0 text-primary" />
-            <p className="flex-1 text-sm font-medium">Ver mis puntos y recompensas</p>
+            <p className="flex-1 text-sm font-medium">View my points &amp; rewards</p>
             <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </CardContent>
         </Card>
@@ -732,10 +732,10 @@ function OrderStatusView({
       <ConfirmDialog
         open={cancelDialogOpen}
         onOpenChange={setCancelDialogOpen}
-        title={`Anular el pedido #${selected?.order_number ?? ""}`}
-        description="Solo se puede anular mientras la cocina no lo haya empezado. Si ya está en preparación, te lo diremos y tendrás que avisar al mozo."
-        confirmLabel="Sí, anular pedido"
-        cancelLabel="No, mantenerlo"
+        title={`Cancel order #${selected?.order_number ?? ""}`}
+        description="Orders can only be cancelled before the kitchen starts preparing them. If it's already being prepared, we'll let you know and you'll need to talk to a waiter."
+        confirmLabel="Yes, cancel order"
+        cancelLabel="No, keep it"
         loading={cancelling}
         onConfirm={handleCancelOrder}
       />

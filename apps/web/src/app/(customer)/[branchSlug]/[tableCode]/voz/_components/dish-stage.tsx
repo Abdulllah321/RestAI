@@ -99,7 +99,7 @@ export function DishStage({ items, focusedId, title, onSelect }: DishStageProps)
               </span>
               {!hero.is_available && (
                 <span className="rounded-full bg-[var(--rocoto)]/20 px-3 py-1 text-xs uppercase tracking-widest text-[var(--rocoto)] ring-1 ring-[var(--rocoto)]/40">
-                  Hoy no queda
+                  Sold out today
                 </span>
               )}
               {hero.dietary_tags?.slice(0, 2).map((tag) => (

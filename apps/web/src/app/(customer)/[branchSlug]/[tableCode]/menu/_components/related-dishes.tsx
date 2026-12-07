@@ -41,7 +41,7 @@ export function RelatedDishes({
   return (
     <section className="mt-8">
       <h2 className="mb-3 text-[15px] font-semibold">
-        {categoryName ? `Más de ${categoryName.toLowerCase()}` : "Más de la carta"}
+        {categoryName ? `More in ${categoryName.toLowerCase()}` : "More from the menu"}
       </h2>
 
       {/* Carrusel horizontal: en vertical competiría con el plato que se está

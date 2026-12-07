@@ -38,7 +38,7 @@ export default function CustomerLoginPage({
   const requestCode = async () => {
     const trimmed = email.trim();
     if (!trimmed) {
-      setError("Ingresa tu correo");
+      setError("Enter your email");
       return;
     }
     setLoading(true);
@@ -54,14 +54,14 @@ export default function CustomerLoginPage({
       );
       const result = await res.json();
       if (!res.ok || !result.success) {
-        throw new Error(result.error?.message || "No se pudo enviar el código");
+        throw new Error(result.error?.message || "Could not send code");
       }
       // The API responds generically (it never reveals whether the email exists),
       // so we always move to the code step.
       setStep("code");
-      toast.success("Si tu correo está registrado, te enviamos un código.");
+      toast.success("If your email is registered, we sent you a code.");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setLoading(false);
     }
@@ -70,7 +70,7 @@ export default function CustomerLoginPage({
   const verifyCode = async () => {
     const trimmedCode = code.trim();
     if (!/^\d{6}$/.test(trimmedCode)) {
-      setError("El código tiene 6 dígitos");
+      setError("Code must be 6 digits");
       return;
     }
     setLoading(true);
@@ -87,15 +87,15 @@ export default function CustomerLoginPage({
       const result = await res.json();
       if (!res.ok || !result.success) {
         if (result.error?.code === "SESSION_PENDING") {
-          setError("Esta mesa ya está esperando aprobación del personal.");
+          setError("This table is already waiting for staff approval.");
           return;
         }
-        throw new Error(result.error?.message || "Código inválido o expirado");
+        throw new Error(result.error?.message || "Invalid or expired code");
       }
 
       // The table already has an active session → no token issued.
       if (result.data.status === "active" || !result.data.token) {
-        setError("Esta mesa ya está ocupada. Pide ayuda al personal.");
+        setError("This table is already occupied. Please ask our staff for help.");
         return;
       }
 
@@ -107,10 +107,10 @@ export default function CustomerLoginPage({
         tableCode,
         customerName: result.data.customer?.name,
       });
-      toast.success(`Hola ${result.data.customer?.name || ""}, solicitamos tu ingreso`);
+      toast.success(`Hi ${result.data.customer?.name || ""}, we've requested your entry`);
       router.push(`/${branchSlug}/${tableCode}/waiting`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error inesperado");
+      setError(err instanceof Error ? err.message : "Unexpected error");
     } finally {
       setLoading(false);
     }
@@ -127,11 +127,11 @@ export default function CustomerLoginPage({
               <KeyRound className="h-8 w-8 text-primary" />
             )}
           </div>
-          <CardTitle className="text-2xl">Iniciar sesión</CardTitle>
+          <CardTitle className="text-2xl">Sign in</CardTitle>
           <CardDescription>
             {step === "email"
-              ? "Ingresa tu correo y te enviaremos un código de acceso."
-              : `Ingresa el código de 6 dígitos que enviamos a ${email}.`}
+              ? "Enter your email and we'll send you an access code."
+              : `Enter the 6-digit code we sent to ${email}.`}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -144,13 +144,13 @@ export default function CustomerLoginPage({
           {step === "email" ? (
             <>
               <div className="space-y-2">
-                <Label htmlFor="login-email">Correo electrónico</Label>
+                <Label htmlFor="login-email">Email</Label>
                 <Input
                   id="login-email"
                   type="email"
                   inputMode="email"
                   autoComplete="email"
-                  placeholder="tu@email.com"
+                  placeholder="you@email.com"
                   value={email}
                   onChange={(e) => {
                     setEmail(e.target.value);
@@ -163,14 +163,14 @@ export default function CustomerLoginPage({
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Enviar código"
+                  "Send code"
                 )}
               </Button>
             </>
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="login-code">Código</Label>
+                <Label htmlFor="login-code">Code</Label>
                 <Input
                   id="login-code"
                   inputMode="numeric"
@@ -190,7 +190,7 @@ export default function CustomerLoginPage({
                 {loading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  "Verificar e ingresar"
+                  "Verify and sign in"
                 )}
               </Button>
               <button
@@ -202,7 +202,7 @@ export default function CustomerLoginPage({
                   setError(null);
                 }}
               >
-                Usar otro correo
+                Use another email
               </button>
             </>
           )}
@@ -212,7 +212,7 @@ export default function CustomerLoginPage({
             className="flex items-center justify-center gap-1 text-sm text-muted-foreground hover:text-foreground pt-2"
           >
             <ArrowLeft className="h-4 w-4" />
-            Volver
+            Back
           </Link>
         </CardContent>
       </Card>

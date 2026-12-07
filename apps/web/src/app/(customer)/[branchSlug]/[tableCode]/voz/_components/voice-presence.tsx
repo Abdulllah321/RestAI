@@ -35,8 +35,8 @@ interface VoicePresenceProps {
 
 const STATE_LABEL: Record<VoiceState, string | null> = {
   idle: null,
-  connecting: "Conectando",
-  listening: "Te escucho",
+  connecting: "Connecting",
+  listening: "Listening",
   thinking: null,
   speaking: null,
   error: null,

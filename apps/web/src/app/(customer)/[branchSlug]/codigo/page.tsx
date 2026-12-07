@@ -58,7 +58,7 @@ export default function TableCodeEntryPage({
         if (!result.success || !qrCode) {
           setError(
             result.error?.message ??
-              "No encontramos esa mesa. Revisa el código con el personal.",
+              "We couldn't find that table. Check the code with our staff.",
           );
           setLoading(false);
           return;
@@ -68,7 +68,7 @@ export default function TableCodeEntryPage({
         router.replace(`/${branchSlug}/${qrCode}`);
       })
       .catch(() => {
-        setError("No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.");
+        setError("Couldn't connect. Check your connection and try again.");
         setLoading(false);
       });
   };
@@ -80,15 +80,15 @@ export default function TableCodeEntryPage({
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
             <KeyRound className="h-8 w-8 text-primary" />
           </div>
-          <CardTitle className="text-2xl">Ingresa el código de tu mesa</CardTitle>
+          <CardTitle className="text-2xl">Enter your table code</CardTitle>
           <CardDescription>
-            Lo encuentras en el cartel de la mesa, debajo del código QR.
+            You&apos;ll find it on the table sign, below the QR code.
           </CardDescription>
         </CardHeader>
         <form onSubmit={onSubmit}>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="table-code">Código de mesa</Label>
+              <Label htmlFor="table-code">Table code</Label>
               <Input
                 id="table-code"
                 value={code}
@@ -96,7 +96,7 @@ export default function TableCodeEntryPage({
                   setCode(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="Ej. NXNV2"
+                placeholder="e.g. NXNV2"
                 // `characters` evita el autocorrector del móvil, que "arregla"
                 // el código y lo vuelve inservible.
                 autoCapitalize="characters"
@@ -127,15 +127,15 @@ export default function TableCodeEntryPage({
               {loading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Buscando tu mesa...
+                  Finding your table...
                 </>
               ) : (
-                "Continuar"
+                "Continue"
               )}
             </Button>
 
             <p className="text-center text-xs text-muted-foreground">
-              ¿No ves el código? Pídeselo al personal y te sentamos en un momento.
+              Don&apos;t see the code? Ask a staff member and we&apos;ll seat you right away.
             </p>
           </CardContent>
         </form>

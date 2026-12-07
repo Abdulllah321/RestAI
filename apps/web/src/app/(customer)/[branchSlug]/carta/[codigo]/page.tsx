@@ -45,7 +45,7 @@ export default function CartaDeSedePage({
       .then((res) => {
         if (!vivo) return;
         if (!res.success) {
-          setError(res.error?.message || "No encontramos esta carta.");
+          setError(res.error?.message || "We couldn't find this menu.");
         } else {
           setDatos(res.data);
         }
@@ -53,7 +53,7 @@ export default function CartaDeSedePage({
       })
       .catch(() => {
         if (!vivo) return;
-        setError("No hay conexión. Revisa tu red e inténtalo de nuevo.");
+        setError("No connection. Check your network and try again.");
         setCargando(false);
       });
 
@@ -65,7 +65,7 @@ export default function CartaDeSedePage({
   if (cargando) {
     return (
       <div className="flex min-h-dvh items-center justify-center">
-        <p className="text-sm text-muted-foreground">Cargando la carta…</p>
+        <p className="text-sm text-muted-foreground">Loading menu…</p>
       </div>
     );
   }
@@ -74,9 +74,9 @@ export default function CartaDeSedePage({
     return (
       <div className="flex min-h-dvh flex-col items-center justify-center gap-3 px-6 text-center">
         <UtensilsCrossed className="h-8 w-8 text-muted-foreground/40" aria-hidden="true" />
-        <p className="text-[15px] font-medium">{error ?? "No encontramos esta carta."}</p>
+        <p className="text-[15px] font-medium">{error ?? "We couldn't find this menu."}</p>
         <p className="text-[13px] text-muted-foreground">
-          Comprueba el código del cartel o pídeselo al personal.
+          Check the code on the sign or ask a staff member.
         </p>
       </div>
     );
@@ -88,7 +88,7 @@ export default function CartaDeSedePage({
       currency={datos.branch.currency}
       categories={datos.categories}
       items={datos.items}
-      comoPedir="Cuando quieras pedir, llama a un mozo."
+      comoPedir="When you're ready to order, call a waiter."
     />
   );
 }

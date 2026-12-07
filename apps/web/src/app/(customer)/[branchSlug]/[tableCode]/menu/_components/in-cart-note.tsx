@@ -55,7 +55,7 @@ export function InCartNote({
   return (
     <div className="mt-3 text-[13px] leading-relaxed">
       <p>
-        Ya llevas <span className="font-semibold">{units}</span> en tu carrito ·{" "}
+        You have <span className="font-semibold">{units}</span> in your cart ·{" "}
         <span className="font-semibold tabular-nums">{formatCurrency(amount, currency)}</span>
         {" · "}
         <button
@@ -63,12 +63,12 @@ export function InCartNote({
           onClick={onOpenCart}
           className="text-primary underline-offset-2 hover:underline"
         >
-          Ver carrito
+          View cart
         </button>
       </p>
       {detalle && <p className="mt-0.5 text-muted-foreground">{detalle}</p>}
       <p className="mt-0.5 text-[12px] text-muted-foreground">
-        Todavía no se envía a la cocina.
+        Not sent to the kitchen yet.
       </p>
     </div>
   );

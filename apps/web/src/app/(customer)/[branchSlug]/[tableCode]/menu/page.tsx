@@ -117,7 +117,7 @@ export default function CustomerMenuPage({
       .then((res) => res.json())
       .then((result) => {
         if (!result.success) {
-          setError(result.error?.message || "No pudimos cargar la carta.");
+          setError(result.error?.message || "Couldn't load the menu.");
           setLoading(false);
           return;
         }
@@ -138,7 +138,7 @@ export default function CustomerMenuPage({
         setLoading(false);
       })
       .catch(() => {
-        setError("No hay conexión con el restaurante. Revisa tu red e inténtalo de nuevo.");
+        setError("No connection to the restaurant. Check your network and try again.");
         setLoading(false);
       });
   }, [branchSlug, tableCode, setSession]);
@@ -229,7 +229,7 @@ export default function CustomerMenuPage({
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center gap-3">
         <Loader2 className="h-8 w-8 animate-spin text-primary" aria-hidden="true" />
-        <p className="text-sm text-muted-foreground">Cargando la carta…</p>
+        <p className="text-sm text-muted-foreground">Loading menu…</p>
       </div>
     );
   }
@@ -241,13 +241,13 @@ export default function CustomerMenuPage({
           <UtensilsCrossed className="h-8 w-8 text-destructive" aria-hidden="true" />
         </div>
         <p role="alert" className="mb-2 font-medium text-destructive">
-          No pudimos cargar la carta
+          Couldn&apos;t load the menu
         </p>
         <p className="mb-4 text-sm text-muted-foreground">
-          {error || "Vuelve a intentarlo en un momento."}
+          {error || "Please try again in a moment."}
         </p>
         <Button variant="outline" className="h-11 w-full max-w-xs" onClick={loadMenu}>
-          Reintentar
+          Retry
         </Button>
       </div>
     );
@@ -260,8 +260,8 @@ export default function CustomerMenuPage({
         currency={menuData.branch.currency}
         categories={menuData.categories}
         items={menuData.items}
-        subtitulo={menuData.table?.number ? `Mesa ${menuData.table.number}` : null}
-        comoPedir="Cuando quieras pedir, llama a un mozo."
+        subtitulo={menuData.table?.number ? `Table ${menuData.table.number}` : null}
+        comoPedir="When you're ready to order, call a waiter."
       />
     );
   }
@@ -300,15 +300,15 @@ export default function CustomerMenuPage({
               {menuData.branch.name}
             </p>
             <p className="truncate text-[12px] text-muted-foreground">
-              {menuData.table?.number ? `Mesa ${menuData.table.number}` : "Tu mesa"}
-              {itemCount > 0 ? " · pedido abierto" : ""}
+              {menuData.table?.number ? `Table ${menuData.table.number}` : "Your table"}
+              {itemCount > 0 ? " · open order" : ""}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">
             <button
               type="button"
               onClick={() => setTableSheet(true)}
-              aria-label="Llamar al mozo o pedir la cuenta"
+              aria-label="Call waiter or request bill"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-border"
             >
               <Bell className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -316,7 +316,7 @@ export default function CustomerMenuPage({
             <button
               type="button"
               onClick={() => router.push(`/${branchSlug}/${tableCode}/profile`)}
-              aria-label="Tu perfil"
+              aria-label="Your profile"
               className="flex h-11 w-11 items-center justify-center rounded-full border border-border"
             >
               <User className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -334,15 +334,15 @@ export default function CustomerMenuPage({
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar en la carta"
-              aria-label="Buscar platos en la carta"
+              placeholder="Search menu"
+              aria-label="Search dishes on the menu"
               className="h-11 w-full rounded-full border border-border bg-card pl-10 pr-10 text-[14px] outline-none focus:ring-2 focus:ring-ring"
             />
             {search && (
               <button
                 type="button"
                 onClick={() => setSearch("")}
-                aria-label="Borrar la búsqueda"
+                aria-label="Clear search"
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -389,13 +389,13 @@ export default function CustomerMenuPage({
         {query ? (
           searchResults.length === 0 ? (
             <p className="py-16 text-center text-[13.5px] text-muted-foreground">
-              No encontramos nada con «{search.trim()}».
+              Nothing found for &ldquo;{search.trim()}&rdquo;.
             </p>
           ) : (
             <>
               <p className="pb-1 pt-4 text-[12px] text-muted-foreground">
                 {searchResults.length}{" "}
-                {searchResults.length === 1 ? "resultado" : "resultados"}
+                {searchResults.length === 1 ? "result" : "results"}
               </p>
               {searchResults.map(renderRow)}
             </>
@@ -417,7 +417,7 @@ export default function CustomerMenuPage({
                   <h2 className="text-[22px] font-medium">{cat.name}</h2>
                   <span className="h-px flex-1 bg-border" />
                   <span className="text-[12px] text-muted-foreground">
-                    {items.length} {items.length === 1 ? "plato" : "platos"}
+                    {items.length} {items.length === 1 ? "dish" : "dishes"}
                   </span>
                 </div>
                 {items.map(renderRow)}
@@ -439,7 +439,7 @@ export default function CustomerMenuPage({
               <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-primary-foreground/20 px-1 text-[13px] font-semibold tabular-nums">
                 {itemCount}
               </span>
-              <span className="text-[15px] font-medium">Ver mi pedido</span>
+              <span className="text-[15px] font-medium">View my order</span>
             </span>
             <span className="flex h-10 items-center gap-2 rounded-full bg-primary-foreground px-4 text-primary">
               <span className="text-[15px] font-semibold tabular-nums">
@@ -457,7 +457,7 @@ export default function CustomerMenuPage({
         branchSlug={branchSlug}
         tableCode={tableCode}
         tableNumber={menuData.table?.number}
-        orderSummary={itemCount > 0 ? `${itemCount} en tu pedido` : null}
+        orderSummary={itemCount > 0 ? `${itemCount} in your order` : null}
         voiceEnabled
       />
 

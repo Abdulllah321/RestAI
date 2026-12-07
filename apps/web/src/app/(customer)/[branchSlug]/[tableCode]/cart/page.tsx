@@ -218,7 +218,7 @@ function SlideToConfirm({ onConfirm, label }: { onConfirm: () => void; label: st
           ref={labelRef}
           className="text-sm font-semibold text-background/70 tracking-wide"
         >
-          {confirmed ? "Pedido confirmado" : label}
+          {confirmed ? "Order confirmed" : label}
         </span>
       </div>
 
@@ -229,8 +229,8 @@ function SlideToConfirm({ onConfirm, label }: { onConfirm: () => void; label: st
         tabIndex={confirmed ? -1 : 0}
         aria-label={
           confirmed
-            ? "Pedido confirmado"
-            : `${label}. Desliza hacia la derecha, o pulsa Enter para confirmar.`
+            ? "Order confirmed"
+            : `${label}. Slide right, or press Enter to confirm.`
         }
         aria-disabled={confirmed}
         className="absolute top-1 left-1 w-[60px] h-[56px] rounded-xl flex items-center justify-center cursor-grab active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
@@ -444,7 +444,7 @@ export default function CartPage({
       .then((res) => res.json())
       .then((data) => {
         if (!data.success) {
-          setCouponError(data.error?.message || "Cupón inválido");
+          setCouponError(data.error?.message || "Invalid coupon");
           setCouponLoading(false);
           return;
         }
@@ -461,7 +461,7 @@ export default function CartPage({
         setCouponLoading(false);
       })
       .catch(() => {
-        setCouponError("No pudimos validar el cupón. Inténtalo de nuevo.");
+        setCouponError("Couldn't validate coupon. Please try again.");
         setCouponLoading(false);
       });
   };
@@ -536,7 +536,7 @@ export default function CartPage({
       .then((res) => res.json())
       .then((data) => {
         if (!data.success) {
-          setError(data.error?.message || "No pudimos registrar tu pedido. Inténtalo de nuevo.");
+          setError(data.error?.message || "Couldn't place your order. Please try again.");
           setLoading(false);
           return;
         }
@@ -546,14 +546,14 @@ export default function CartPage({
         }
 
         clearCart();
-        toast.success("Pedido enviado a cocina", {
-          description: `Orden #${data.data?.order_number || ""} recibida`,
+        toast.success("Order sent to kitchen", {
+          description: `Order #${data.data?.order_number || ""} received`,
         });
         setLoading(false);
         router.push(`/${branchSlug}/${tableCode}/status`);
       })
       .catch(() => {
-        setError("No hay conexión con el restaurante. Revisa tu red e inténtalo de nuevo.");
+        setError("No connection to the restaurant. Check your network and try again.");
         setLoading(false);
       });
   };
@@ -564,9 +564,9 @@ export default function CartPage({
         <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
           <ShoppingBag className="h-10 w-10 text-muted-foreground" />
         </div>
-        <h2 className="text-xl font-bold mb-2">Tu carrito está vacío</h2>
+        <h2 className="text-xl font-bold mb-2">Your cart is empty</h2>
         <p className="text-muted-foreground mb-6">
-          Elige algo de la carta y aparecerá aquí.
+          Pick something from the menu and it will appear here.
         </p>
         <div className="mx-auto max-w-xs space-y-2">
           <Button
@@ -574,7 +574,7 @@ export default function CartPage({
             onClick={() => router.push(`/${branchSlug}/${tableCode}/menu`)}
           >
             <ArrowLeft className="h-4 w-4 mr-2" />
-            Volver a la carta
+            Back to menu
           </Button>
           <Button
             variant="outline"
@@ -582,7 +582,7 @@ export default function CartPage({
             onClick={() => router.push(`/${branchSlug}/${tableCode}/status`)}
           >
             <ClipboardList className="h-4 w-4 mr-2" />
-            Ver mis pedidos
+            View my orders
           </Button>
         </div>
       </div>
@@ -597,16 +597,16 @@ export default function CartPage({
           variant="ghost"
           size="icon"
           className="h-10 w-10"
-          aria-label="Volver a la carta"
+          aria-label="Back to menu"
           onClick={() => router.push(`/${branchSlug}/${tableCode}/menu`)}
         >
           <ArrowLeft className="h-5 w-5" />
         </Button>
         <div className="min-w-0 flex-1">
-          <h1 className="truncate text-xl font-bold">Tu pedido</h1>
+          <h1 className="truncate text-xl font-bold">Your order</h1>
           {/* Unidades, no líneas: dos ceviches y un lomo son 3 platos, no 2. */}
           <p className="text-xs text-muted-foreground">
-            {unitCount} {unitCount === 1 ? "plato" : "platos"}
+            {unitCount} {unitCount === 1 ? "item" : "items"}
           </p>
         </div>
         <Button
@@ -615,7 +615,7 @@ export default function CartPage({
           onClick={() => router.push(`/${branchSlug}/${tableCode}/status`)}
         >
           <ClipboardList className="h-4 w-4" />
-          Mis pedidos
+          My orders
         </Button>
       </div>
 
@@ -639,7 +639,7 @@ export default function CartPage({
               onClick={() => setOrderType("dine_in")}
             >
               <UtensilsCrossed className="h-4 w-4 mr-2" />
-              En local
+              Dine-in
             </Button>
             <Button
               type="button"
@@ -648,7 +648,7 @@ export default function CartPage({
               onClick={() => setOrderType("takeout")}
             >
               <ShoppingBag className="h-4 w-4 mr-2" />
-              Para llevar
+              Takeout
             </Button>
           </div>
         </CardContent>
@@ -663,7 +663,7 @@ export default function CartPage({
                 <div className="flex-1 min-w-0">
                   <h3 className="font-medium">{item.name}</h3>
                   <p className="text-sm text-muted-foreground">
-                    {formatCurrency(effectiveUnitPrice(item))} c/u
+                    {formatCurrency(effectiveUnitPrice(item))} each
                   </p>
                   {item.modifiers.length > 0 && (
                     <ul className="mt-1 space-y-0.5">
@@ -694,8 +694,8 @@ export default function CartPage({
                     */
                     aria-label={
                       item.quantity === 1
-                        ? `Quitar ${item.name} del pedido`
-                        : `Quitar una unidad de ${item.name}`
+                        ? `Remove ${item.name} from order`
+                        : `Remove one ${item.name}`
                     }
                     onClick={() => updateLineQuantity(item.lineId, item.quantity - 1)}
                   >
@@ -711,7 +711,7 @@ export default function CartPage({
                   <Button
                     size="icon"
                     className="h-10 w-10 rounded-full"
-                    aria-label={`Añadir una unidad de ${item.name}`}
+                    aria-label={`Add one ${item.name}`}
                     onClick={() => updateLineQuantity(item.lineId, item.quantity + 1)}
                   >
                     <Plus className="h-4 w-4" />
@@ -725,8 +725,8 @@ export default function CartPage({
               </div>
               <div className="mt-3">
                 <Input
-                  placeholder="Notas (ej: sin cebolla)"
-                  aria-label={`Notas para ${item.name}`}
+                  placeholder="Notes (e.g. no onion)"
+                  aria-label={`Notes for ${item.name}`}
                   className="text-sm h-10"
                   value={notes[item.lineId] ?? item.notes ?? ""}
                   onChange={(e) =>
@@ -756,15 +756,15 @@ export default function CartPage({
             className="flex min-h-11 w-full items-center gap-2 text-sm font-medium text-foreground"
           >
             <Ticket className="h-4 w-4 text-primary" />
-            Tengo un cupón
+            I have a coupon
             {appliedCoupon && !couponBlockedReason && (
               <span className="text-[10px] font-medium text-green-600 dark:text-green-400 bg-green-500/10 px-1.5 py-0.5 rounded">
-                Aplicado
+                Applied
               </span>
             )}
             {appliedCoupon && couponBlockedReason && (
               <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                No aplicable aún
+                Not applicable yet
               </span>
             )}
             <ChevronDown
@@ -782,7 +782,7 @@ export default function CartPage({
             <div className="pt-3 space-y-2">
               {availableCoupons.length > 0 && !appliedCoupon && (
                 <div className="space-y-2 mb-3">
-                  <p className="text-xs font-medium text-muted-foreground">Cupones disponibles:</p>
+                  <p className="text-xs font-medium text-muted-foreground">Available coupons:</p>
                   {availableCoupons.map((coupon: any) => (
                     <button
                       key={coupon.id}
@@ -807,7 +807,7 @@ export default function CartPage({
                         {coupon.type === "percentage" || coupon.type === "item_discount"
                           ? `${coupon.discount_value}%`
                           : coupon.type === "item_free"
-                            ? "Gratis"
+                            ? "Free"
                             : coupon.type === "buy_x_get_y"
                               ? "Promo"
                               : formatCurrency(coupon.discount_value || 0)}
@@ -828,7 +828,7 @@ export default function CartPage({
                   <button
                     type="button"
                     onClick={() => setAppliedCoupon(null)}
-                    aria-label="Quitar el cupón"
+                    aria-label="Remove coupon"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                   >
                     <X className="h-4 w-4 text-amber-600 dark:text-amber-400" />
@@ -843,15 +843,15 @@ export default function CartPage({
                       <p className="text-xs text-green-600 dark:text-green-400">
                         {appliedCoupon.name}
                         {couponServerOnly
-                          ? " · el descuento se calcula al confirmar el pedido"
-                          : ` - ${formatCurrency(couponDiscount)} descuento`}
+                          ? " · discount calculated at confirmation"
+                          : ` - ${formatCurrency(couponDiscount)} off`}
                       </p>
                     </div>
                   </div>
                   <button
                     type="button"
                     onClick={() => setAppliedCoupon(null)}
-                    aria-label="Quitar el cupón"
+                    aria-label="Remove coupon"
                     className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                   >
                     <X className="h-4 w-4 text-green-600 dark:text-green-400" />
@@ -861,10 +861,10 @@ export default function CartPage({
                 <>
                   <div className="flex gap-2">
                     <Input
-                      placeholder="Ingresa tu código"
+                      placeholder="Enter your code"
                       value={couponCode}
                       onChange={(e) => { setCouponCode(e.target.value.toUpperCase()); setCouponError(null); }}
-                      aria-label="Código de cupón"
+                      aria-label="Coupon code"
                       className="text-sm h-10 font-mono"
                     />
                     <Button
@@ -872,7 +872,7 @@ export default function CartPage({
                       disabled={couponLoading || !couponCode.trim()}
                       className="h-10 px-4"
                     >
-                      {couponLoading ? "..." : "Aplicar"}
+                      {couponLoading ? "..." : "Apply"}
                     </Button>
                   </div>
                   {couponError && (
@@ -892,15 +892,15 @@ export default function CartPage({
           <CardContent className="p-4">
             <div className="flex items-center gap-2 text-sm font-medium text-foreground mb-3">
               <Gift className="h-4 w-4 text-primary" />
-              Recompensas canjeadas
+              Redeemed rewards
               {appliedRedemption && !redemptionBlockedReason && (
                 <span className="text-[10px] font-medium text-green-600 dark:text-green-400 bg-green-500/10 px-1.5 py-0.5 rounded">
-                  Aplicada
+                  Applied
                 </span>
               )}
               {appliedRedemption && redemptionBlockedReason && (
                 <span className="text-[10px] font-medium text-amber-600 dark:text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded">
-                  Falta un producto
+                  Missing item
                 </span>
               )}
             </div>
@@ -951,7 +951,7 @@ export default function CartPage({
                 <button
                   type="button"
                   onClick={() => setAppliedRedemption(null)}
-                  aria-label={`Quitar la recompensa ${appliedRedemption.reward_name}`}
+                  aria-label={`Remove reward ${appliedRedemption.reward_name}`}
                   className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg"
                 >
                   <X
@@ -979,7 +979,7 @@ export default function CartPage({
                         {describeReward(r, menuItemNames)}
                       </p>
                     </div>
-                    <span className="text-xs font-bold text-primary shrink-0">Aplicar</span>
+                    <span className="text-xs font-bold text-primary shrink-0">Apply</span>
                   </button>
                 ))}
               </div>
@@ -997,24 +997,24 @@ export default function CartPage({
           </div>
           {couponDiscount > 0 && (
             <div className="flex justify-between text-sm">
-              <span className="text-green-600 dark:text-green-400">Cupón ({appliedCoupon?.code})</span>
+              <span className="text-green-600 dark:text-green-400">Coupon ({appliedCoupon?.code})</span>
               <span className="font-medium text-green-600 dark:text-green-400">-{formatCurrency(couponDiscount)}</span>
             </div>
           )}
           {appliedCoupon && couponServerOnly && (
             <div className="flex justify-between gap-3 text-sm">
-              <span className="text-green-600 dark:text-green-400">Cupón ({appliedCoupon.code})</span>
+              <span className="text-green-600 dark:text-green-400">Coupon ({appliedCoupon.code})</span>
               {/* El total de abajo NO incluye este descuento: el importe lo
                   calcula el servidor con las reglas de la promoción. */}
               <span className="shrink-0 text-xs font-medium text-green-600 dark:text-green-400">
-                Se aplica al confirmar
+                Applied on confirmation
               </span>
             </div>
           )}
           {redemptionDiscount > 0 && (
             <div className="flex justify-between text-sm">
               <span className="text-green-600 dark:text-green-400">
-                Recompensa ({appliedRedemption?.reward_name})
+                Reward ({appliedRedemption?.reward_name})
               </span>
               <span className="font-medium text-green-600 dark:text-green-400">-{formatCurrency(redemptionDiscount)}</span>
             </div>
@@ -1022,10 +1022,10 @@ export default function CartPage({
           {appliedRedemption && redemptionBlockedReason && (
             <div className="flex justify-between gap-3 text-sm">
               <span className="text-amber-600 dark:text-amber-400">
-                Recompensa ({appliedRedemption.reward_name})
+                Reward ({appliedRedemption.reward_name})
               </span>
               <span className="shrink-0 text-xs font-medium text-amber-600 dark:text-amber-400">
-                Sin aplicar
+                Not applied
               </span>
             </div>
           )}
@@ -1033,7 +1033,7 @@ export default function CartPage({
             {/* El porcentaje sale de branch.tax_rate (centésimas de punto) y se
                 escribe con coma decimal, como en el Perú. */}
             <span className="text-muted-foreground">
-              IGV ({(taxRate / 100).toLocaleString("es-PE", { maximumFractionDigits: 2 })}%)
+              IGV ({(taxRate / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}%)
             </span>
             <span className="font-medium">{formatCurrency(totalDiscount > 0 ? adjustedTax : tax)}</span>
           </div>
@@ -1043,7 +1043,7 @@ export default function CartPage({
               <span className="text-primary">{formatCurrency(adjustedTotal)}</span>
             </div>
             <p className="text-[10px] text-muted-foreground mt-1">
-              Total estimado. El monto final se confirma al registrar el pedido.
+              Estimated total. Final amount is confirmed when placing the order.
             </p>
           </div>
         </CardContent>
@@ -1070,12 +1070,12 @@ export default function CartPage({
           {loading ? (
             <div className="h-14 rounded-2xl bg-foreground flex items-center justify-center gap-2">
               <div className="h-4 w-4 border-2 border-background/30 border-t-background rounded-full animate-spin" />
-              <span className="text-background font-semibold">Enviando pedido...</span>
+              <span className="text-background font-semibold">Sending order...</span>
             </div>
           ) : (
             <SlideToConfirm
               onConfirm={handleConfirmOrder}
-              label={`Desliza para confirmar · ${formatCurrency(adjustedTotal)}`}
+              label={`Slide to confirm · ${formatCurrency(adjustedTotal)}`}
             />
           )}
         </div>
