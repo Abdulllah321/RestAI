@@ -258,7 +258,7 @@ export function VoidPaymentDialog({
                     maxLength={500}
                     aria-invalid={touched && !reasonIsValid}
                     aria-describedby="void-reason-help"
-                    placeholder="e.g., entered S/ 120 instead of S/ 12 by mistake"
+                    placeholder="e.g., entered $120 instead of $12 by mistake"
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <p id="void-reason-help" className="text-xs text-muted-foreground">

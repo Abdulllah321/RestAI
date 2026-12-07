@@ -8,13 +8,13 @@
  * dispositivo. La API los interpreta con `peruCivilDayStart`.
  */
 
-const PERU_TIME_ZONE = "America/Lima";
+import { getActiveTimezone } from "./utils";
 
-/** Formatea un instante como fecha civil peruana "YYYY-MM-DD". */
+/** Formats an instant as "YYYY-MM-DD" in the active branch timezone. */
 export function toLimaDateString(date: Date = new Date()): string {
-  // en-CA produce exactamente YYYY-MM-DD.
+  // en-CA produces exact YYYY-MM-DD.
   return new Intl.DateTimeFormat("en-CA", {
-    timeZone: PERU_TIME_ZONE,
+    timeZone: getActiveTimezone(),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

@@ -16,3 +16,16 @@
 [6588] 07 Dec 16:58:33.165 # Memurai QID = F84D1F7D2391F96E;4C3058ED1FD7712A;9C1020F3282E3C1;7A09B558EBC6CBC3;4C3057ED1FD76F77;4C3053ED1FD768AB
 [6588] 07 Dec 16:58:33.165 * Server initialized
 [6588] 07 Dec 16:58:33.165 * Ready to accept connections tcp
+[11268] 07 Dec 17:03:10.708 # --- Memurai is starting ---
+[11268] 07 Dec 17:03:10.708 # Memurai Developer version=4.1.7, API=7.2.11, instance-name=, pid=11268, just started
+[11268] 07 Dec 17:03:10.708 # Usage of Memurai Developer Edition in a production environment is prohibited; it also automatically shuts down after 10 days. For more details see: https://www.memurai.com/faq
+[11268] 07 Dec 17:03:10.708 * Configuration loaded
+[11268] 07 Dec 17:03:10.708 * monotonic clock: Windows QueryPerformanceCounter
+[11268] 07 Dec 17:03:10.708 * Running mode=standalone, port=6379.
+[11268] 07 Dec 17:03:10.727 # Memurai QID = F84D1F7D2391F96E;4C3058ED1FD7712A;9C1020F3282E3C1;7A09B558EBC6CBC3;4C3057ED1FD76F77;4C3053ED1FD768AB
+[11268] 07 Dec 17:03:10.727 * Server initialized
+[11268] 07 Dec 17:03:10.727 * Ready to accept connections tcp
+[11268] 07 Dec 17:11:46.196 * 100 changes in 300 seconds. Saving...
+[11268] 07 Dec 17:11:46.293 * Background saving started by pid 12168
+[12168] 07 Dec 17:11:46.499 * DB saved on disk
+[11268] 07 Dec 17:11:46.530 * Background saving terminated with success

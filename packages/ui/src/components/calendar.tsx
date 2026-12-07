@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { DayPicker } from "react-day-picker";
-import { es } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "../utils";
 import { buttonVariants } from "./button";
@@ -12,7 +12,7 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker>;
 function Calendar({ className, classNames, ...props }: CalendarProps) {
   return (
     <DayPicker
-      locale={es}
+      locale={enUS}
       showOutsideDays
       className={cn("p-4", className)}
       classNames={{

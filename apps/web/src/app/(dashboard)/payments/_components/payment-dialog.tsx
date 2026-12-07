@@ -174,7 +174,7 @@ export function PaymentDialog({
           <DialogTitle>Record payment</DialogTitle>
           <DialogDescription>
             Only orders with a remaining balance are shown. Amounts are in
-            soles (S/).
+            USD ($).
           </DialogDescription>
         </DialogHeader>
 

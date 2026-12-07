@@ -2,6 +2,7 @@
 
 import { useCartStore } from "@/stores/cart-store";
 import { useCustomerStore } from "@/stores/customer-store";
+import { formatCurrency } from "@/lib/utils";
 import type { CartItem } from "@restai/types";
 import type { VoiceCatalogEntry } from "@/hooks/use-voice-agent";
 import {
@@ -89,7 +90,7 @@ function normalize(text: string): string {
 }
 
 function money(cents: number): string {
-  return `S/ ${(cents / 100).toFixed(2)}`;
+  return formatCurrency(cents);
 }
 
 export type VoiceToolExecutor = (
