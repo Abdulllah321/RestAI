@@ -34,6 +34,8 @@ export type WsMessageType =
   | "session:moved"
   /** Varias mesas se juntaron en una. */
   | "session:merged"
+  /** Collaborative table QR cart updated by a diner. */
+  | "cart:updated"
   // ── Avisos de mesa (bandeja del mozo) ──
   | "service_request:created"
   | "service_request:acknowledged"

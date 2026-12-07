@@ -25,7 +25,7 @@ import { fraunces } from "../[tableCode]/voz/_components/fonts";
  * sesión. Esta ruta no duplica nada de la lógica de sesión.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 const KEYS = [
   ["1", "2", "3"],

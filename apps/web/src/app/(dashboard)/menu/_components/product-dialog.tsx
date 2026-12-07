@@ -13,8 +13,9 @@ import {
   DialogTitle,
   DialogFooter,
 } from "@restai/ui/components/dialog";
-import { Link2, Unlink } from "lucide-react";
+import { Link2, Unlink, Plus, Trash2, Layers } from "lucide-react";
 import {
+  useMenuItems,
   useCreateMenuItem,
   useUpdateMenuItem,
   useItemModifierGroups,
@@ -70,8 +71,21 @@ export function ProductDialog({
   const [stationId, setStationId] = useState<string>(
     initial?.station_id ?? initial?.stationId ?? ""
   );
+  const [isCombo, setIsCombo] = useState<boolean>(
+    Boolean(initial?.is_combo ?? initial?.isCombo ?? false)
+  );
+  const [comboItems, setComboItems] = useState<
+    Array<{ componentItemId: string; quantity: number }>
+  >(() =>
+    (initial?.combo_items ?? []).map((ci: any) => ({
+      componentItemId: ci.component_item_id,
+      quantity: ci.quantity ?? 1,
+    }))
+  );
   const { data: stations = [] } = useKitchenStations();
+  const { data: allMenuItems = [] } = useMenuItems();
   const [linkKey, setLinkKey] = useState(0);
+  const [comboAddKey, setComboAddKey] = useState(0);
 
   const loading = createItem.isPending || updateItem.isPending;
   const linkedGroupIds = (linkedGroups ?? []).map((g: any) => g.id);
@@ -102,6 +116,8 @@ export function ProductDialog({
       stationId: stationId || null,
       imageUrl: imageUrl || undefined,
       preparationTimeMin: prepTime ? parseInt(prepTime, 10) : undefined,
+      isCombo,
+      comboItems: isCombo ? comboItems.filter((ci) => ci.componentItemId) : [],
     };
 
     try {
@@ -231,6 +247,110 @@ export function ProductDialog({
               currentUrl={imageUrl || null}
               onUploaded={(url) => setImageUrl(url)}
             />
+          </div>
+
+          <div className="space-y-3 rounded-lg border border-border p-4 bg-muted/30">
+            <label className="flex items-center justify-between cursor-pointer">
+              <div className="flex items-center gap-2">
+                <Layers className="h-4 w-4 text-primary" />
+                <div>
+                  <p className="text-sm font-medium">Combo / Platter</p>
+                  <p className="text-xs text-muted-foreground">
+                    Automatically deducts stock for every component dish when sold
+                  </p>
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                checked={isCombo}
+                onChange={(e) => setIsCombo(e.target.checked)}
+                className="h-4 w-4 rounded border-border accent-primary"
+              />
+            </label>
+
+            {isCombo && (
+              <div className="space-y-2 pt-2 border-t border-border/60">
+                {comboItems.length > 0 ? (
+                  <div className="space-y-2">
+                    {comboItems.map((ci, idx) => {
+                      const comp = (allMenuItems as any[]).find(
+                        (m) => m.id === ci.componentItemId
+                      );
+                      return (
+                        <div
+                          key={ci.componentItemId}
+                          className="flex items-center justify-between gap-2 rounded-md border border-border bg-background px-3 py-2"
+                        >
+                          <span className="text-sm font-medium truncate flex-1">
+                            {comp?.name ?? "Component dish"}
+                          </span>
+                          <div className="flex items-center gap-2">
+                            <Input
+                              type="number"
+                              min={1}
+                              max={20}
+                              value={ci.quantity}
+                              onChange={(e) => {
+                                const q = Math.max(1, parseInt(e.target.value, 10) || 1);
+                                setComboItems((prev) =>
+                                  prev.map((row, i) => (i === idx ? { ...row, quantity: q } : row))
+                                );
+                              }}
+                              className="h-8 w-16 text-center tabular-nums"
+                            />
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setComboItems((prev) => prev.filter((_, i) => i !== idx))
+                              }
+                              className="text-muted-foreground hover:text-destructive transition-colors"
+                              aria-label="Remove component"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <p className="text-xs text-muted-foreground text-center py-1">
+                    No component dishes added yet
+                  </p>
+                )}
+
+                {(() => {
+                  const selectedIds = new Set(comboItems.map((ci) => ci.componentItemId));
+                  const candidates = (allMenuItems as any[]).filter(
+                    (m) => m.id !== initial?.id && !m.is_combo && !selectedIds.has(m.id)
+                  );
+                  if (candidates.length === 0) return null;
+                  return (
+                    <Select
+                      key={comboAddKey}
+                      onValueChange={(id) => {
+                        setComboItems((prev) => [...prev, { componentItemId: id, quantity: 1 }]);
+                        setComboAddKey((k) => k + 1);
+                      }}
+                    >
+                      <SelectTrigger className="h-9">
+                        <SelectValue placeholder="+ Add dish to platter..." />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {candidates.map((m: any) => (
+                          <SelectItem key={m.id} value={m.id}>
+                            <span className="inline-flex items-center gap-1.5">
+                              <Plus className="h-3 w-3" />
+                              {m.name}
+                            </span>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  );
+                })()}
+              </div>
+            )}
           </div>
 
           {/* Modifier Groups section — only visible when editing */}

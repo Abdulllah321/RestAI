@@ -8,6 +8,7 @@ import { Card, CardContent } from "@restai/ui/components/card";
 import { Input } from "@restai/ui/components/input";
 import { useCartStore } from "@/stores/cart-store";
 import { useCustomerStore } from "@/stores/customer-store";
+import { useSharedCart } from "@/hooks/use-shared-cart";
 import { cn, formatCurrency } from "@/lib/utils";
 import { Minus, Plus, Trash2, ArrowLeft, ShoppingBag, Ticket, Check, X, ChevronDown, Gift, ChevronRight, UtensilsCrossed, AlertCircle, ClipboardList } from "lucide-react";
 import { toast } from "sonner";
@@ -21,11 +22,11 @@ import {
   type PendingRedemption,
 } from "@/lib/cart-discounts";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 // Default IGV (18%, stored in basis points: 1800/10000). All totals computed
 // here are DISPLAY-ONLY ESTIMATES — the server recomputes and is authoritative.
 // We prefer the branch's tax_rate from the public /menu response when present.
-const DEFAULT_TAX_RATE = 1800; // 18% IGV
+const DEFAULT_TAX_RATE = 825; // 8.25% US sales tax
 
 function useCartPageLocalState() {
   const [notes, setNotes] = useState<Record<string, string>>({});
@@ -315,6 +316,7 @@ export default function CartPage({
     menuItemNames,
     setMenuItemNames,
   } = useCartPageLocalState();
+  const { synced: liveCartSynced } = useSharedCart(sessionChecked);
 
   const getToken = useCallback(() => {
     if (customerToken) return customerToken;
@@ -607,6 +609,7 @@ export default function CartPage({
           {/* Unidades, no líneas: dos ceviches y un lomo son 3 platos, no 2. */}
           <p className="text-xs text-muted-foreground">
             {unitCount} {unitCount === 1 ? "item" : "items"}
+            {liveCartSynced ? " · Live table cart" : ""}
           </p>
         </div>
         <Button

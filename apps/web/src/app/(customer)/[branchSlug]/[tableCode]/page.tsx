@@ -22,7 +22,7 @@ import Link from "next/link";
 import { UtensilsCrossed, Star, RefreshCw, LogIn, Check } from "lucide-react";
 import { useCustomerStore } from "@/stores/customer-store";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 const registerSchema = z.object({
   customerName: z.string().min(1, "Enter your name").max(255),

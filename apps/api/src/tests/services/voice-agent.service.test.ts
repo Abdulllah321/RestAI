@@ -255,4 +255,54 @@ describe("voice-agent.service", () => {
       expect((tool.parameters as { type: string }).type).toBe("object");
     }
   });
+
+  it("renders English Desi-tuned instructions when currency is USD", () => {
+    const instructions = buildInstructions({
+      branchName: "Spice & Charcoal Grill",
+      currency: "USD",
+      tableNumber: 7,
+      customerName: "Ayesha",
+      catalog: [
+        {
+          ref: "1",
+          id: "item-1",
+          name: "Chicken Dum Biryani",
+          price: 1699,
+          categoryId: "cat-1",
+          categoryName: "Biryani & Pulao",
+          available: true,
+          hasModifiers: true,
+          description: "Slow-cooked basmati rice with saffron and bone-in chicken.",
+          allergens: [],
+          dietaryTags: ["halal"],
+          spiceLevel: 2,
+          prepTimeMin: 20,
+        },
+        {
+          ref: "2",
+          id: "item-2",
+          name: "Beef Bihari Kabab",
+          price: 1899,
+          categoryId: "cat-2",
+          categoryName: "Charcoal BBQ",
+          available: false,
+          hasModifiers: false,
+          description: null,
+          allergens: [],
+          dietaryTags: [],
+          spiceLevel: 3,
+          prepTimeMin: 18,
+        },
+      ],
+    });
+
+    expect(instructions).toContain("Spice & Charcoal Grill");
+    expect(instructions).toContain("table 7");
+    expect(instructions).toContain("Ayesha");
+    expect(instructions).toContain("SOLD OUT TODAY");
+    expect(instructions).toContain("has options");
+    expect(instructions).toContain("$16.99");
+    expect(instructions).toContain("Biryani");
+    expect(instructions).toContain("mostrar_platos");
+  });
 });

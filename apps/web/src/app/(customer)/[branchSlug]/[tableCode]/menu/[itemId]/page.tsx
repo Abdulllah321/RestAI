@@ -35,7 +35,7 @@ import {
   type Selection,
 } from "@/lib/menu-options";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 interface MenuItem {
   id: string;

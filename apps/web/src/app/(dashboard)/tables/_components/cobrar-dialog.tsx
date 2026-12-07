@@ -414,7 +414,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                          <Label htmlFor={`rec-${order.id}`}>Amount received (S/)</Label>
+                          <Label htmlFor={`rec-${order.id}`}>Amount received ($)</Label>
                           <Input
                             id={`rec-${order.id}`}
                             className="h-10"
@@ -428,7 +428,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor={`tip-${order.id}`}>Tip (S/)</Label>
+                          <Label htmlFor={`tip-${order.id}`}>Tip ($)</Label>
                           <Input
                             id={`tip-${order.id}`}
                             className="h-10"
@@ -442,6 +442,27 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                           />
                         </div>
                       </div>
+                      {owed > 0 && (
+                        <div className="grid grid-cols-4 gap-1.5">
+                          {[0, 15, 18, 20].map((pct) => {
+                            const presetCents = pct === 0 ? 0 : Math.round((owed * pct) / 100);
+                            return (
+                              <Button
+                                key={pct}
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                className="h-9 text-xs font-medium tabular-nums"
+                                onClick={() =>
+                                  setTip(pct === 0 ? "" : (presetCents / 100).toFixed(2))
+                                }
+                              >
+                                {pct === 0 ? "No tip" : `${pct}% (${formatCurrency(presetCents)})`}
+                              </Button>
+                            );
+                          })}
+                        </div>
+                      )}
                       {changeAmount > 0 && (
                         <p className="text-sm font-medium text-green-600 dark:text-green-400">
                           Change: {formatCurrency(changeAmount)}

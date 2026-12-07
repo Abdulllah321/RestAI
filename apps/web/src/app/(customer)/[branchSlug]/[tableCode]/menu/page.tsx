@@ -21,10 +21,11 @@ import { TableSheet } from "@/components/customer/table-sheet";
 import { VariantsSheet } from "@/components/customer/variants-sheet";
 import { VoiceEntryButton } from "@/components/customer/voice-entry-button";
 import { KIOSK_INTENT_KEY } from "@/hooks/use-kiosk";
+import { useSharedCart } from "@/hooks/use-shared-cart";
 import { DishRow, type DishRowItem } from "./_components/dish-row";
 import { CartaLectura } from "@/components/customer/carta-lectura";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 interface MenuCategory {
   id: string;
@@ -175,6 +176,7 @@ export default function CustomerMenuPage({
    * mandaría al comensal a rellenar un formulario que en este modo no existe.
    */
   const soloLectura = menuData?.branch?.menu_mode === "static";
+  const { synced: liveCartSynced } = useSharedCart(sessionValid === true && !soloLectura);
 
   if (menuData && !soloLectura && sessionValid === false) {
     redirect(`/${branchSlug}/${tableCode}`);
@@ -302,6 +304,7 @@ export default function CustomerMenuPage({
             <p className="truncate text-[12px] text-muted-foreground">
               {menuData.table?.number ? `Table ${menuData.table.number}` : "Your table"}
               {itemCount > 0 ? " · open order" : ""}
+              {liveCartSynced ? " · Live table cart" : ""}
             </p>
           </div>
           <div className="flex shrink-0 gap-2">

@@ -21,7 +21,7 @@ import { toast } from "sonner";
  */
 
 const UNDO_SECONDS = 20;
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 interface OrderSentOverlayProps {
   order: { id: string; orderNumber: string } | null;

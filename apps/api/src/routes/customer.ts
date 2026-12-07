@@ -1830,6 +1830,18 @@ customer.post("/orders", customerAuth, requireActiveSession, bloquearSiCartaEsta
   await realtime.publish(`branch:${branchId}:kitchen`, orderPayload);
   await realtime.publish(`session:${session.id}`, orderPayload);
 
+  // Clear collaborative table cart once an order is submitted from the session
+  await db
+    .update(schema.tableSessions)
+    .set({ shared_cart: [] })
+    .where(eq(schema.tableSessions.id, session.id));
+
+  await realtime.publish(`session:${session.id}`, {
+    type: "cart:updated",
+    payload: { items: [], clientId: null },
+    timestamp: Date.now(),
+  });
+
   return c.json({ success: true, data: { ...order, items: createdItems } }, 201);
 });
 
@@ -2604,5 +2616,83 @@ customer.get("/my-transactions", customerAuth, async (c) => {
 
   return c.json({ success: true, data: transactions });
 });
+
+const sharedCartModifierSchema = z.object({
+  modifierId: z.string(),
+  name: z.string(),
+  price: z.number().int(),
+});
+
+const sharedCartItemSchema = z.object({
+  lineId: z.string().min(1),
+  menuItemId: z.string().min(1),
+  name: z.string().min(1),
+  unitPrice: z.number().int().min(0),
+  quantity: z.number().int().min(1).max(99),
+  imageUrl: z.string().nullable().optional(),
+  modifiers: z.array(sharedCartModifierSchema).default([]),
+  notes: z.string().max(500).optional(),
+});
+
+const updateSharedCartSchema = z.object({
+  items: z.array(sharedCartItemSchema).max(100),
+  clientId: z.string().max(100).optional(),
+});
+
+// GET /cart - Collaborative shared cart for the current active table session
+customer.get("/cart", customerAuth, requireActiveSession, async (c) => {
+  const user = c.get("user") as any;
+  const session = c.get("session" as never) as any;
+
+  const [row] = await db
+    .select({ shared_cart: schema.tableSessions.shared_cart })
+    .from(schema.tableSessions)
+    .where(
+      and(
+        eq(schema.tableSessions.id, session.id),
+        eq(schema.tableSessions.organization_id, user.org),
+        eq(schema.tableSessions.branch_id, user.branch),
+      ),
+    )
+    .limit(1);
+
+  const items = Array.isArray(row?.shared_cart) ? row.shared_cart : [];
+  return c.json({ success: true, data: { items } });
+});
+
+// PUT /cart - Sync shared cart for the table session and broadcast to tablemates
+customer.put(
+  "/cart",
+  customerAuth,
+  requireActiveSession,
+  zValidator("json", updateSharedCartSchema),
+  async (c) => {
+    const user = c.get("user") as any;
+    const session = c.get("session" as never) as any;
+    const body = c.req.valid("json");
+
+    await db
+      .update(schema.tableSessions)
+      .set({ shared_cart: body.items })
+      .where(
+        and(
+          eq(schema.tableSessions.id, session.id),
+          eq(schema.tableSessions.organization_id, user.org),
+          eq(schema.tableSessions.branch_id, user.branch),
+        ),
+      );
+
+    await realtime.publish(`session:${session.id}`, {
+      type: "cart:updated",
+      payload: {
+        items: body.items,
+        clientId: body.clientId ?? null,
+      },
+      timestamp: Date.now(),
+    });
+
+    return c.json({ success: true, data: { items: body.items } });
+  },
+);
 
 export { customer };

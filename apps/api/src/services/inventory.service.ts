@@ -145,6 +145,28 @@ export async function deductForOrder(params: {
           orderItemQty: orderItem.quantity,
         });
       }
+
+      // Expand platter / combo items into their component recipes
+      const comboComponents = await tx
+        .select()
+        .from(schema.menuComboItems)
+        .where(eq(schema.menuComboItems.combo_item_id, orderItem.menu_item_id));
+
+      for (const comp of comboComponents) {
+        const compIngredients = await tx
+          .select()
+          .from(schema.recipeIngredients)
+          .where(eq(schema.recipeIngredients.menu_item_id, comp.component_item_id));
+
+        for (const ingredient of compIngredients) {
+          deductions.push({
+            inventoryItemId: ingredient.inventory_item_id,
+            deductQty: parseFloat(ingredient.quantity_used) * comp.quantity * orderItem.quantity,
+            orderItemName: orderItem.name,
+            orderItemQty: orderItem.quantity,
+          });
+        }
+      }
     }
 
     if (deductions.length === 0) {

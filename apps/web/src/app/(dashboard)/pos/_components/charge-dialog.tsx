@@ -36,13 +36,16 @@ import type { PosOrderSnapshot } from "../page";
  */
 
 const METHODS = [
-  { value: "cash", label: "Cash" },
   { value: "card", label: "Card" },
-  { value: "yape", label: "Yape" },
-  { value: "plin", label: "Plin" },
+  { value: "cash", label: "Cash" },
   { value: "transfer", label: "Transfer" },
   { value: "other", label: "Other" },
+  { value: "yape", label: "Yape" },
+  { value: "plin", label: "Plin" },
 ] as const;
+
+const TIP_PRESETS = [0, 15, 18, 20] as const;
+const SPLIT_WAYS = [1, 2, 3, 4] as const;
 
 const METHOD_LABEL: Record<string, string> = Object.fromEntries(
   METHODS.map((m) => [m.value, m.label]),
@@ -300,6 +303,29 @@ export function ChargeDialog({
               </div>
             </div>
 
+            {owed > 0 && (
+              <div className="space-y-1.5">
+                <Label className="text-xs text-muted-foreground">Split check evenly</Label>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {SPLIT_WAYS.map((ways) => {
+                    const splitCents = ways === 1 ? owed : Math.ceil(owed / ways);
+                    return (
+                      <Button
+                        key={ways}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="h-9 text-xs font-medium tabular-nums"
+                        onClick={() => setAmount(centsToInput(splitCents))}
+                      >
+                        {ways === 1 ? "Full (1x)" : `÷${ways} (${formatCurrency(splitCents)})`}
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <Label htmlFor="pos-charge-method">Payment method</Label>
               <Select value={method} onValueChange={setMethod}>
@@ -335,7 +361,7 @@ export function ChargeDialog({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="pos-charge-amount">
-                  {method === "cash" ? "Received (S/)" : "Amount (S/)"}
+                  {method === "cash" ? "Received ($)" : "Amount ($)"}
                 </Label>
                 <Input
                   id="pos-charge-amount"
@@ -348,7 +374,7 @@ export function ChargeDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pos-charge-tip">Tip (S/)</Label>
+                <Label htmlFor="pos-charge-tip">Tip ($)</Label>
                 <Input
                   id="pos-charge-tip"
                   className={cn("h-11 tabular-nums", tipInvalid && "border-destructive")}
@@ -361,9 +387,31 @@ export function ChargeDialog({
               </div>
             </div>
 
+            <div className="space-y-1.5">
+              <Label className="text-xs text-muted-foreground">Quick tip</Label>
+              <div className="grid grid-cols-4 gap-1.5">
+                {TIP_PRESETS.map((pct) => {
+                  const base = order.subtotal > 0 ? order.subtotal : owed;
+                  const presetCents = pct === 0 ? 0 : Math.round((base * pct) / 100);
+                  return (
+                    <Button
+                      key={pct}
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 text-xs font-medium tabular-nums"
+                      onClick={() => setTip(pct === 0 ? "" : centsToInput(presetCents))}
+                    >
+                      {pct === 0 ? "No tip" : `${pct}% (${formatCurrency(presetCents)})`}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
             {(amountInvalid || tipInvalid) && (
               <p role="alert" className="text-xs font-medium text-destructive">
-                Enter amounts in soles with up to two decimals (e.g., 24.50).
+                Enter amounts with up to two decimals (e.g., 24.50).
               </p>
             )}
 

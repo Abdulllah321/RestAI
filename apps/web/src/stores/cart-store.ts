@@ -32,6 +32,7 @@ interface CartState {
    * perder el pedido.
    */
   updateLineNotes: (lineId: string, notes: string) => void;
+  replaceItems: (items: CartItem[]) => void;
   clearCart: () => void;
   /** Quantity of the plain (no-modifier) line for a product; used by the grid. */
   getItemQty: (menuItemId: string) => number;
@@ -103,6 +104,7 @@ export const useCartStore = create<CartState>()(
       ),
     });
   },
+  replaceItems: (items) => set({ items }),
   clearCart: () => set({ items: [] }),
   getItemQty: (menuItemId) => {
     const line = get().items.find((i) => i.lineId === menuItemId);

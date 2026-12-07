@@ -299,10 +299,10 @@ export function PaymentDialog({
                 </Select>
               </div>
 
-              {/* Importe y propina */}
+              {/* Amount and tip */}
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="pay-amount">Amount (S/)</Label>
+                  <Label htmlFor="pay-amount">Amount ($)</Label>
                   <Input
                     id="pay-amount"
                     className="h-10"
@@ -319,7 +319,7 @@ export function PaymentDialog({
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="pay-tip">Tip (S/)</Label>
+                  <Label htmlFor="pay-tip">Tip ($)</Label>
                   <Input
                     id="pay-tip"
                     className="h-10"
@@ -336,6 +336,32 @@ export function PaymentDialog({
                   )}
                 </div>
               </div>
+
+              {selectedOrder && selectedOrder.remaining > 0 && (
+                <div className="space-y-1.5">
+                  <Label className="text-xs text-muted-foreground">Quick tip</Label>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {[0, 15, 18, 20].map((pct) => {
+                      const tipBase = selectedOrder.remaining;
+                      const presetCents = pct === 0 ? 0 : Math.round((tipBase * pct) / 100);
+                      return (
+                        <Button
+                          key={pct}
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="h-9 text-xs font-medium tabular-nums"
+                          onClick={() =>
+                            setTip(pct === 0 ? "" : (presetCents / 100).toFixed(2))
+                          }
+                        >
+                          {pct === 0 ? "No tip" : `${pct}% (${formatCurrency(presetCents)})`}
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {showChange && (
                 <p className="rounded-md border border-green-500/40 bg-green-500/10 p-3 text-sm font-medium text-green-700 dark:text-green-400">

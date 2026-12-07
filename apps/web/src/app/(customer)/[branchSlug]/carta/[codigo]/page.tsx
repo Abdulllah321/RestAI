@@ -8,7 +8,7 @@ import {
   type PlatoCarta,
 } from "@/components/customer/carta-lectura";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 
 /**
  * La carta de una sede, sin mesa.

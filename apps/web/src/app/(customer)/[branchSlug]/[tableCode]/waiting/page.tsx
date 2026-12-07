@@ -21,7 +21,7 @@ import { useTableAction } from "@/hooks/use-table-action";
 import { cn } from "@/lib/utils";
 import type { WsMessage } from "@restai/types";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
 const POLL_MS = 5000;
 
 type SessionStatus = "pending" | "active" | "rejected" | "completed";

@@ -31,8 +31,8 @@ import { OrderSentOverlay } from "./_components/order-sent-overlay";
  * navegación ni marca; solo la comida y la conversación.
  */
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
-const DEFAULT_TAX_RATE = 1800;
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:4001";
+const DEFAULT_TAX_RATE = 825;
 
 /**
  * Silencio tras el cual se cuelga la llamada.
