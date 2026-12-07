@@ -58,6 +58,9 @@ nul
 coverage/
 .nyc_output/
 
+# Redis / Memurai snapshots
+dump.rdb
+
 # Secrets / keys (extra safety)
 *.pem
 *.key
