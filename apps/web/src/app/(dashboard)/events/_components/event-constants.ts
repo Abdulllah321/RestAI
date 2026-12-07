@@ -97,3 +97,28 @@ export function labelForEventType(value: string): string {
 export function labelForServiceStyle(value: string): string {
   return SERVICE_STYLES.find((s) => s.value === value)?.label ?? value;
 }
+
+export const VENDOR_SPECIALTIES = [
+  { value: "full_catering", label: "Full-Service Caterer" },
+  { value: "live_bbq", label: "Live Charcoal BBQ" },
+  { value: "tandoor", label: "Tandoor Master" },
+  { value: "biryani_deg", label: "Biryani Deg Specialist" },
+  { value: "rentals_equipment", label: "Rentals & Chafing" },
+  { value: "hall_partner", label: "Banquet Hall Partner" },
+  { value: "waitstaff", label: "Waitstaff / Servers" },
+  { value: "decor", label: "Decor & Stage" },
+] as const;
+
+export const RATE_TYPES = [
+  { value: "per_event", label: "Per Event" },
+  { value: "per_hour", label: "Per Hour" },
+  { value: "per_guest", label: "Per Guest" },
+] as const;
+
+export function labelForVendorSpecialty(value: string): string {
+  return VENDOR_SPECIALTIES.find((s) => s.value === value)?.label ?? value;
+}
+
+export function labelForRateType(value: string): string {
+  return RATE_TYPES.find((r) => r.value === value)?.label ?? value;
+}

@@ -4,6 +4,7 @@ import {
   varchar,
   text,
   integer,
+  boolean,
   timestamp,
   jsonb,
 } from "drizzle-orm/pg-core";
@@ -11,6 +12,78 @@ import { organizations, branches } from "./tenants";
 import { users } from "./auth";
 import { menuItems } from "./menu";
 import { orders } from "./orders";
+
+export const cateringPackages = pgTable("catering_packages", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organization_id: uuid("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  branch_id: uuid("branch_id")
+    .notNull()
+    .references(() => branches.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  service_style: varchar("service_style", { length: 60 }).default("full_theka").notNull(),
+  description: text("description"),
+  price_per_guest_cents: integer("price_per_guest_cents").default(0).notNull(),
+  min_guests: integer("min_guests").default(50).notNull(),
+  setup_fee_cents: integer("setup_fee_cents").default(0).notNull(),
+  service_charge_cents: integer("service_charge_cents").default(0).notNull(),
+  items: jsonb("items")
+    .$type<
+      Array<{
+        menuItemId?: string | null;
+        name: string;
+        categoryLabel: string;
+        unitLabel: string;
+        quantity: number;
+        unitPriceCents: number;
+      }>
+    >()
+    .default([])
+    .notNull(),
+  is_active: boolean("is_active").default(true).notNull(),
+  created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  updated_at: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const cateringVendors = pgTable("catering_vendors", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organization_id: uuid("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  branch_id: uuid("branch_id")
+    .notNull()
+    .references(() => branches.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  specialty: varchar("specialty", { length: 60 }).default("full_catering").notNull(),
+  contact_name: varchar("contact_name", { length: 255 }),
+  phone: varchar("phone", { length: 40 }),
+  email: varchar("email", { length: 255 }),
+  default_rate_cents: integer("default_rate_cents").default(0).notNull(),
+  rate_type: varchar("rate_type", { length: 30 }).default("per_event").notNull(),
+  notes: text("notes"),
+  is_active: boolean("is_active").default(true).notNull(),
+  created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+export const cateringVenues = pgTable("catering_venues", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organization_id: uuid("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  branch_id: uuid("branch_id")
+    .notNull()
+    .references(() => branches.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 255 }).notNull(),
+  address: text("address"),
+  max_capacity: integer("max_capacity").default(300).notNull(),
+  contact_name: varchar("contact_name", { length: 255 }),
+  contact_phone: varchar("contact_phone", { length: 40 }),
+  outdoor_grill_allowed: boolean("outdoor_grill_allowed").default(true).notNull(),
+  notes: text("notes"),
+  is_active: boolean("is_active").default(true).notNull(),
+  created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
 
 export const events = pgTable("events", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -34,6 +107,8 @@ export const events = pgTable("events", {
   host_phone: varchar("host_phone", { length: 40 }),
   host_email: varchar("host_email", { length: 255 }),
   package_name: varchar("package_name", { length: 255 }),
+  package_id: uuid("package_id").references(() => cateringPackages.id, { onDelete: "set null" }),
+  venue_id: uuid("venue_id").references(() => cateringVenues.id, { onDelete: "set null" }),
   price_per_guest_cents: integer("price_per_guest_cents").default(0).notNull(),
   setup_fee_cents: integer("setup_fee_cents").default(0).notNull(),
   service_charge_cents: integer("service_charge_cents").default(0).notNull(),

@@ -15,9 +15,15 @@ import { Card, CardContent, CardHeader, CardTitle } from "@restai/ui/components/
 import { Badge } from "@restai/ui/components/badge";
 import { Button } from "@restai/ui/components/button";
 import { Input } from "@restai/ui/components/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@restai/ui/components/tabs";
 import { PageHeader } from "@/components/page-header";
 import { cn, formatCurrency } from "@/lib/utils";
 import { useEvents, type EventContract } from "@/hooks/use-events";
+import {
+  useCateringPackages,
+  useCateringVendors,
+  useCateringVenues,
+} from "@/hooks/use-catering";
 import { hasPermission } from "@/lib/permissions";
 import { useAuthStore } from "@/stores/auth-store";
 import {
@@ -27,6 +33,9 @@ import {
 } from "./_components/event-constants";
 import { EventDialog } from "./_components/event-dialog";
 import { EventDetailSheet } from "./_components/event-detail-sheet";
+import { CateringPackagesTab } from "./_components/catering-packages-tab";
+import { CateringVendorsTab } from "./_components/catering-vendors-tab";
+import { CateringVenuesTab } from "./_components/catering-venues-tab";
 
 const STATUS_FILTERS = [
   { key: "all", label: "All" },
@@ -52,6 +61,9 @@ export default function EventsPage() {
     status: statusFilter,
     q: search.trim() || undefined,
   });
+  const { data: packages = [] } = useCateringPackages();
+  const { data: vendors = [] } = useCateringVendors();
+  const { data: venues = [] } = useCateringVenues();
 
   const events = data?.events ?? [];
   const summary = data?.summary;
@@ -59,8 +71,8 @@ export default function EventsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Events & Banquet Contracts"
-        description="Manage weddings, Mehndi/Walima banquets, live Tandoor & BBQ catering contracts, deposits, and kitchen prep"
+        title="Events & Catering"
+        description="Configure catering packages, caterers, and venues first, then book wedding/banquet contracts, deposits, and kitchen prep"
         actions={
           <div className="flex items-center gap-2">
             <Button
@@ -85,6 +97,24 @@ export default function EventsPage() {
           </div>
         }
       />
+
+      <Tabs defaultValue="contracts" className="space-y-5">
+        <TabsList className="flex h-auto flex-wrap justify-start gap-1">
+          <TabsTrigger value="contracts">
+            Event Contracts {summary ? `(${summary.total})` : ""}
+          </TabsTrigger>
+          <TabsTrigger value="packages">
+            Catering Packages ({packages.length})
+          </TabsTrigger>
+          <TabsTrigger value="vendors">
+            Caterers &amp; Vendors ({vendors.length})
+          </TabsTrigger>
+          <TabsTrigger value="venues">
+            Venues &amp; Halls ({venues.length})
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="contracts" className="space-y-6 mt-0">
 
       {/* Pipeline Summary Cards */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -283,6 +313,20 @@ export default function EventsPage() {
           })}
         </div>
       )}
+        </TabsContent>
+
+        <TabsContent value="packages" className="mt-0">
+          <CateringPackagesTab canManage={canCreate} />
+        </TabsContent>
+
+        <TabsContent value="vendors" className="mt-0">
+          <CateringVendorsTab canManage={canCreate} />
+        </TabsContent>
+
+        <TabsContent value="venues" className="mt-0">
+          <CateringVenuesTab canManage={canCreate} />
+        </TabsContent>
+      </Tabs>
 
       <EventDialog
         open={dialogOpen}

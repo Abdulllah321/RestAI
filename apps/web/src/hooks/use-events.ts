@@ -56,6 +56,8 @@ export interface EventContract {
   host_name: string;
   host_phone: string | null;
   host_email: string | null;
+  package_id?: string | null;
+  venue_id?: string | null;
   package_name: string | null;
   price_per_guest_cents: number;
   setup_fee_cents: number;

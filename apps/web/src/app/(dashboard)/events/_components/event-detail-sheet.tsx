@@ -43,10 +43,12 @@ import {
   useUpdateEvent,
   type EventContract,
 } from "@/hooks/use-events";
+import { useCateringVendors } from "@/hooks/use-catering";
 import {
   EVENT_STATUS_META,
   labelForEventType,
   labelForServiceStyle,
+  labelForVendorSpecialty,
 } from "./event-constants";
 
 function printEventSheet(ev: EventContract) {
@@ -184,6 +186,26 @@ export function EventDetailSheet({
     setNewStaffName("");
     setNewStaffRole("");
     toast.success("Crew member assigned");
+  };
+
+  const { data: masterVendors = [] } = useCateringVendors();
+  const [vendorSelectKey, setVendorSelectKey] = useState(0);
+
+  const assignMasterVendor = async (vendorId: string) => {
+    if (!ev) return;
+    const vendor = masterVendors.find((v) => v.id === vendorId);
+    if (!vendor) return;
+    const next = [
+      ...(ev.staff_assigned ?? []),
+      {
+        name: vendor.contact_name ? `${vendor.name} (${vendor.contact_name})` : vendor.name,
+        role: labelForVendorSpecialty(vendor.specialty),
+        ...(vendor.phone ? { phone: vendor.phone } : {}),
+      },
+    ];
+    await updateEvent.mutateAsync({ id: ev.id, staffAssigned: next });
+    setVendorSelectKey((k) => k + 1);
+    toast.success(`${vendor.name} assigned to event`);
   };
 
   const removeStaff = async (idx: number) => {
@@ -433,12 +455,34 @@ export function EventDetailSheet({
 
             {/* Crew Assigned */}
             <div className="space-y-2.5 rounded-lg border p-3.5">
-              <p className="text-sm font-semibold">Event Crew &amp; Live Station Chefs</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-semibold">Event Crew &amp; Live Station Chefs</p>
+                {masterVendors.filter((v) => v.is_active).length > 0 && (
+                  <Select
+                    key={vendorSelectKey}
+                    onValueChange={(id) => void assignMasterVendor(id)}
+                  >
+                    <SelectTrigger className="h-8 w-56 text-xs">
+                      <SelectValue placeholder="+ Assign from Caterers Master" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {masterVendors
+                        .filter((v) => v.is_active)
+                        .map((v) => (
+                          <SelectItem key={v.id} value={v.id}>
+                            {v.name} — {labelForVendorSpecialty(v.specialty)}
+                          </SelectItem>
+                        ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
               <div className="space-y-1.5">
                 {(ev.staff_assigned ?? []).map((s, idx) => (
                   <div key={idx} className="flex items-center justify-between text-xs rounded bg-muted/40 px-2.5 py-1.5">
                     <span>
                       <strong>{s.name}</strong> — {s.role}
+                      {s.phone ? ` · ${s.phone}` : ""}
                     </span>
                     <button
                       type="button"

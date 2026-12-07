@@ -490,12 +490,168 @@ async function seed() {
 
   console.log(`✅ ${inventoryItemsData.length} inventory items created`);
 
-  // 10. Create sample Desi catering & event contracts ("thekas")
+  // 10. Create Catering Masters (packages, caterers/vendors, venues) & sample event contracts
   const firstMenuItem = await db
     .select({ id: schema.menuItems.id, name: schema.menuItems.name, price: schema.menuItems.price })
     .from(schema.menuItems)
     .where(eq(schema.menuItems.branch_id, branch.id))
     .limit(4);
+
+  const [pkgRoyal, pkgBbq, pkgExec] = await db
+    .insert(schema.cateringPackages)
+    .values([
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "Royal Mughlai Wedding Package",
+        service_style: "full_theka",
+        description: "Full-service wedding catering with live charcoal grill, tandoor naan, copper degs, chafing dishes, and uniformed buffet attendants.",
+        price_per_guest_cents: 4200,
+        min_guests: 100,
+        setup_fee_cents: 50000,
+        service_charge_cents: 45000,
+        items: [
+          { name: "Chicken Dum Biryani (Full Catering Pan)", categoryLabel: "Biryani & Rice", unitLabel: "pan", quantity: 3, unitPriceCents: 0 },
+          { name: "Mutton Qorma & Haleem Station", categoryLabel: "Main Curries", unitLabel: "chafing tray", quantity: 6, unitPriceCents: 0 },
+          { name: "Live Beef Seekh Kabab & Chicken Tikka Grill", categoryLabel: "BBQ & Tandoor", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
+          { name: "Live Tandoori Garlic Naan & Roti", categoryLabel: "Breads", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
+          { name: "Kashmiri Pink Chai & Gulab Jamun", categoryLabel: "Desserts & Chai", unitLabel: "service", quantity: 1, unitPriceCents: 0 },
+        ],
+        is_active: true,
+      },
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "Live Charcoal BBQ & Tandoor Package",
+        service_style: "live_bbq_tandoor",
+        description: "On-site live charcoal pit and portable clay tandoor with skewers grilled fresh per batch.",
+        price_per_guest_cents: 3400,
+        min_guests: 60,
+        setup_fee_cents: 35000,
+        service_charge_cents: 25000,
+        items: [
+          { name: "Live Charcoal Seekh Kabab & Malai Boti Grill", categoryLabel: "BBQ & Tandoor", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
+          { name: "Chicken Tikka Boti Platter Trays", categoryLabel: "BBQ & Tandoor", unitLabel: "tray", quantity: 4, unitPriceCents: 0 },
+          { name: "Live Fresh Tandoori Naan & Mint Raita", categoryLabel: "Breads", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
+        ],
+        is_active: true,
+      },
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "Executive Desi Buffet",
+        service_style: "buffet_setup",
+        description: "Turnkey corporate and family banquet buffet with insulated chafers, serving spoons, and cleanup.",
+        price_per_guest_cents: 2800,
+        min_guests: 40,
+        setup_fee_cents: 15000,
+        service_charge_cents: 12000,
+        items: [
+          { name: "Chicken Dum Biryani (Full Tray)", categoryLabel: "Biryani & Rice", unitLabel: "tray", quantity: 4, unitPriceCents: 0 },
+          { name: "Butter Chicken / Karahi Tray", categoryLabel: "Main Curries", unitLabel: "tray", quantity: 4, unitPriceCents: 0 },
+          { name: "Assorted Garlic & Butter Naan", categoryLabel: "Breads", unitLabel: "tray", quantity: 4, unitPriceCents: 0 },
+          { name: "Mango Lassi & Chai Dispenser", categoryLabel: "Desserts & Chai", unitLabel: "jug", quantity: 4, unitPriceCents: 0 },
+        ],
+        is_active: true,
+      },
+    ])
+    .returning();
+
+  await db.insert(schema.cateringVendors).values([
+    {
+      organization_id: org.id,
+      branch_id: branch.id,
+      name: "Ustad Bilal Biryani & Deg Crew",
+      specialty: "biryani_deg",
+      contact_name: "Ustad Bilal",
+      phone: "(732) 555-0141",
+      email: "bilal.deg@example.com",
+      default_rate_cents: 65000,
+      rate_type: "per_event",
+      notes: "Brings 3x copper dum degs, high-output propane burners, and serving ladles.",
+      is_active: true,
+    },
+    {
+      organization_id: org.id,
+      branch_id: branch.id,
+      name: "Saffron Charcoal BBQ & Seekh Pitmasters",
+      specialty: "live_bbq",
+      contact_name: "Usman Khan",
+      phone: "(732) 555-0162",
+      email: "usman.bbq@example.com",
+      default_rate_cents: 55000,
+      rate_type: "per_event",
+      notes: "2-person live charcoal grill team with twin steel mangaal pits and lump charcoal.",
+      is_active: true,
+    },
+    {
+      organization_id: org.id,
+      branch_id: branch.id,
+      name: "Lahore Clay Tandoor & Naan Team",
+      specialty: "tandoor",
+      contact_name: "Rashid Ali",
+      phone: "(732) 555-0175",
+      default_rate_cents: 45000,
+      rate_type: "per_event",
+      notes: "Portable clay tandoor oven + LPG cylinders + fresh garlic/roghani naan service.",
+      is_active: true,
+    },
+    {
+      organization_id: org.id,
+      branch_id: branch.id,
+      name: "Garden State Banquet Chafers & Rentals",
+      specialty: "rentals_equipment",
+      contact_name: "Harpreet Singh",
+      phone: "(732) 555-0180",
+      email: "rentals@gardenstatebanquet.example.com",
+      default_rate_cents: 30000,
+      rate_type: "per_event",
+      notes: "Heavy-duty roll-top chafers, linens, banquet tables, and hot-box transporters.",
+      is_active: true,
+    },
+  ]);
+
+  const [venueRoyal, venueMetro] = await db
+    .insert(schema.cateringVenues)
+    .values([
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "Royal Ballroom (Edison, NJ)",
+        address: "1840 Oak Tree Rd, Edison, NJ 08820",
+        max_capacity: 450,
+        contact_name: "Imran Siddiqui",
+        contact_phone: "(732) 555-0102",
+        outdoor_grill_allowed: true,
+        notes: "Rear freight dock open at 2:30 PM. Outdoor tented patio cleared for live charcoal BBQ & tandoor.",
+        is_active: true,
+      },
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "Metro Health Conference Atrium",
+        address: "420 Wood Ave S, Iselin, NJ 08830",
+        max_capacity: 180,
+        contact_name: "Priya Sharma",
+        contact_phone: "(732) 555-0188",
+        outdoor_grill_allowed: false,
+        notes: "Corporate atrium on 2nd floor; service elevator required. Chafing dishes & sternos only.",
+        is_active: true,
+      },
+      {
+        organization_id: org.id,
+        branch_id: branch.id,
+        name: "On-Site Main Dining & Patio (Spice & Charcoal Grill)",
+        address: "1625 Oak Tree Rd, Edison, NJ 08820",
+        max_capacity: 120,
+        contact_name: "Branch Manager",
+        contact_phone: "(732) 555-0199",
+        outdoor_grill_allowed: true,
+        notes: "In-house buyout / private dining with direct kitchen pass and outdoor charcoal patio.",
+        is_active: true,
+      },
+    ])
+    .returning();
 
   const walimaDate = new Date(Date.now() + 9 * 86_400_000);
   const corpDate = new Date(Date.now() + 3 * 86_400_000);
@@ -505,6 +661,8 @@ async function seed() {
     .values({
       organization_id: org.id,
       branch_id: branch.id,
+      package_id: pkgRoyal.id,
+      venue_id: venueRoyal.id,
       event_number: "EVT-WAL-0101",
       title: "Ahmed & Fatima Walima Reception",
       event_type: "walima",
@@ -572,6 +730,8 @@ async function seed() {
   await db.insert(schema.events).values({
     organization_id: org.id,
     branch_id: branch.id,
+    package_id: pkgExec.id,
+    venue_id: venueMetro.id,
     event_number: "EVT-CORP-0102",
     title: "Metro Health Diwali & Desi Feast",
     event_type: "corporate",
@@ -601,7 +761,9 @@ async function seed() {
     notes: "Lunch setup by 11:30 AM.",
   });
 
-  console.log("✅ 2 sample Desi event contracts created");
+  console.log(
+    `✅ Catering Masters seeded (3 packages, 4 caterers/vendors, 3 venues) & 2 event contracts created (${pkgBbq.name})`,
+  );
 
   console.log("\n🎉 Seed completed!");
   console.log("\n📋 Login credentials:");

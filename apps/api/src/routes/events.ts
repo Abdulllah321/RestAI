@@ -67,6 +67,7 @@ const createEventSchema = z.object({
   eventDate: z.string().min(1),
   endDate: z.string().nullable().optional(),
   guestCount: z.number().int().min(1).max(50000).default(50),
+  venueId: z.string().uuid().nullable().optional(),
   venueName: z.string().trim().max(255).nullable().optional(),
   venueAddress: z.string().max(1000).nullable().optional(),
   serviceStyle: z
@@ -81,6 +82,7 @@ const createEventSchema = z.object({
   hostName: z.string().trim().min(1, "Client name is required").max(255),
   hostPhone: z.string().trim().max(40).nullable().optional(),
   hostEmail: z.string().trim().max(255).nullable().optional(),
+  packageId: z.string().uuid().nullable().optional(),
   packageName: z.string().trim().max(255).nullable().optional(),
   pricePerGuestCents: z.number().int().min(0).default(0),
   setupFeeCents: z.number().int().min(0).default(0),
@@ -323,12 +325,14 @@ eventsRoute.post(
           event_date: parsedDate,
           end_date: body.endDate ? new Date(body.endDate) : null,
           guest_count: body.guestCount,
+          venue_id: body.venueId ?? null,
           venue_name: body.venueName ?? null,
           venue_address: body.venueAddress ?? null,
           service_style: body.serviceStyle,
           host_name: body.hostName,
           host_phone: body.hostPhone ?? null,
           host_email: body.hostEmail ?? null,
+          package_id: body.packageId ?? null,
           package_name: body.packageName ?? null,
           price_per_guest_cents: body.pricePerGuestCents,
           setup_fee_cents: body.setupFeeCents,
@@ -459,12 +463,14 @@ eventsRoute.patch(
         updatePayload.end_date = body.endDate ? new Date(body.endDate) : null;
       }
       if (body.guestCount !== undefined) updatePayload.guest_count = body.guestCount;
+      if (body.venueId !== undefined) updatePayload.venue_id = body.venueId;
       if (body.venueName !== undefined) updatePayload.venue_name = body.venueName;
       if (body.venueAddress !== undefined) updatePayload.venue_address = body.venueAddress;
       if (body.serviceStyle !== undefined) updatePayload.service_style = body.serviceStyle;
       if (body.hostName !== undefined) updatePayload.host_name = body.hostName;
       if (body.hostPhone !== undefined) updatePayload.host_phone = body.hostPhone;
       if (body.hostEmail !== undefined) updatePayload.host_email = body.hostEmail;
+      if (body.packageId !== undefined) updatePayload.package_id = body.packageId;
       if (body.packageName !== undefined) updatePayload.package_name = body.packageName;
       if (body.pricePerGuestCents !== undefined) {
         updatePayload.price_per_guest_cents = body.pricePerGuestCents;

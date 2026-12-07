@@ -28,6 +28,11 @@ import {
   useUpdateEvent,
   type EventContract,
 } from "@/hooks/use-events";
+import {
+  useCateringPackages,
+  useCateringVenues,
+  type CateringPackage,
+} from "@/hooks/use-catering";
 import { EVENT_TYPES, SERVICE_STYLES, EVENT_PRESETS } from "./event-constants";
 
 interface DraftItem {
@@ -64,6 +69,8 @@ export function EventDialog({
   const isEdit = Boolean(initial);
   const { data: menuItems = [] } = useMenuItems();
   const { data: branchSettings } = useBranchSettings();
+  const { data: masterPackages = [] } = useCateringPackages();
+  const { data: masterVenues = [] } = useCateringVenues();
   const createEvent = useCreateEvent();
   const updateEvent = useUpdateEvent();
 
@@ -73,11 +80,13 @@ export function EventDialog({
   const [serviceStyle, setServiceStyle] = useState("full_theka");
   const [eventDate, setEventDate] = useState("");
   const [guestCount, setGuestCount] = useState("150");
+  const [venueId, setVenueId] = useState<string | null>(null);
   const [venueName, setVenueName] = useState("");
   const [venueAddress, setVenueAddress] = useState("");
   const [hostName, setHostName] = useState("");
   const [hostPhone, setHostPhone] = useState("");
   const [hostEmail, setHostEmail] = useState("");
+  const [packageId, setPackageId] = useState<string | null>(null);
   const [packageName, setPackageName] = useState("");
   const [pricePerGuest, setPricePerGuest] = useState("35.00");
   const [setupFee, setSetupFee] = useState("250.00");
@@ -98,11 +107,13 @@ export function EventDialog({
       setServiceStyle(initial.service_style);
       setEventDate(toLocalInputValue(initial.event_date));
       setGuestCount(String(initial.guest_count));
+      setVenueId(initial.venue_id ?? null);
       setVenueName(initial.venue_name ?? "");
       setVenueAddress(initial.venue_address ?? "");
       setHostName(initial.host_name);
       setHostPhone(initial.host_phone ?? "");
       setHostEmail(initial.host_email ?? "");
+      setPackageId(initial.package_id ?? null);
       setPackageName(initial.package_name ?? "");
       setPricePerGuest((initial.price_per_guest_cents / 100).toFixed(2));
       setSetupFee((initial.setup_fee_cents / 100).toFixed(2));
@@ -129,11 +140,13 @@ export function EventDialog({
       setServiceStyle("full_theka");
       setEventDate(toLocalInputValue(null));
       setGuestCount("150");
+      setVenueId(null);
       setVenueName("");
       setVenueAddress("");
       setHostName("");
       setHostPhone("");
       setHostEmail("");
+      setPackageId(null);
       setPackageName("");
       setPricePerGuest("35.00");
       setSetupFee("250.00");
@@ -163,9 +176,33 @@ export function EventDialog({
   const estTax = Math.round((taxableBase * taxRate) / 10000);
   const estTotal = taxableBase + estTax;
 
+  const applyMasterPackage = (pkg: CateringPackage) => {
+    setPackageId(pkg.id);
+    setPackageName(pkg.name);
+    setServiceStyle(pkg.service_style || "full_theka");
+    setPricePerGuest((pkg.price_per_guest_cents / 100).toFixed(2));
+    setSetupFee((pkg.setup_fee_cents / 100).toFixed(2));
+    setServiceCharge((pkg.service_charge_cents / 100).toFixed(2));
+    if (guestsNum < pkg.min_guests) {
+      setGuestCount(String(pkg.min_guests));
+    }
+    setItems(
+      (pkg.items ?? []).map((it) => ({
+        menuItemId: it.menuItemId ?? null,
+        name: it.name,
+        categoryLabel: it.categoryLabel || "Main Course",
+        unitLabel: it.unitLabel || "tray",
+        quantity: it.quantity || 1,
+        unitPriceDollars: ((it.unitPriceCents ?? 0) / 100).toFixed(2),
+        prepNotes: "",
+      })),
+    );
+  };
+
   const applyPreset = (presetName: string) => {
     const preset = EVENT_PRESETS.find((p) => p.name === presetName);
     if (!preset) return;
+    setPackageId(null);
     setPackageName(preset.name);
     setServiceStyle(preset.serviceStyle);
     setPricePerGuest(preset.pricePerGuestDollars);
@@ -183,6 +220,9 @@ export function EventDialog({
       })),
     );
   };
+
+  const activeMasterPackages = masterPackages.filter((p) => p.is_active);
+  const activeMasterVenues = masterVenues.filter((v) => v.is_active);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -203,11 +243,13 @@ export function EventDialog({
       serviceStyle,
       eventDate: parsedDate.toISOString(),
       guestCount: guestsNum,
+      venueId,
       venueName: venueName.trim() || null,
       venueAddress: venueAddress.trim() || null,
       hostName: hostName.trim(),
       hostPhone: hostPhone.trim() || null,
       hostEmail: hostEmail.trim() || null,
+      packageId,
       packageName: packageName.trim() || null,
       pricePerGuestCents: perGuestCents,
       setupFeeCents: setupCents,
@@ -252,24 +294,59 @@ export function EventDialog({
 
         <form onSubmit={handleSubmit} className="space-y-5">
           {!isEdit && (
-            <div className="space-y-1.5 rounded-lg border border-dashed border-border bg-muted/25 p-3">
-              <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                <Sparkles className="h-3.5 w-3.5 text-primary" />
-                Quick-fill Catering Package
-              </p>
-              <div className="flex flex-wrap gap-1.5">
-                {EVENT_PRESETS.map((p) => (
-                  <Button
-                    key={p.name}
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => applyPreset(p.name)}
-                    className="h-8 text-xs"
+            <div className="space-y-2 rounded-lg border border-dashed border-border bg-muted/25 p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Sparkles className="h-3.5 w-3.5 text-primary" />
+                  Quick-fill from Catering Packages Master
+                </p>
+                {activeMasterPackages.length > 0 && (
+                  <Select
+                    value={packageId ?? ""}
+                    onValueChange={(id) => {
+                      const pkg = activeMasterPackages.find((p) => p.id === id);
+                      if (pkg) applyMasterPackage(pkg);
+                    }}
                   >
-                    {p.name} (${p.pricePerGuestDollars}/guest)
-                  </Button>
-                ))}
+                    <SelectTrigger className="h-8 w-64 text-xs">
+                      <SelectValue placeholder="Choose Catering Package..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {activeMasterPackages.map((p) => (
+                        <SelectItem key={p.id} value={p.id}>
+                          {p.name} ({formatCurrency(p.price_per_guest_cents)}/guest)
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {activeMasterPackages.length > 0
+                  ? activeMasterPackages.slice(0, 4).map((p) => (
+                      <Button
+                        key={p.id}
+                        type="button"
+                        variant={packageId === p.id ? "default" : "outline"}
+                        size="sm"
+                        onClick={() => applyMasterPackage(p)}
+                        className="h-8 text-xs"
+                      >
+                        {p.name} ({formatCurrency(p.price_per_guest_cents)}/guest)
+                      </Button>
+                    ))
+                  : EVENT_PRESETS.map((p) => (
+                      <Button
+                        key={p.name}
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() => applyPreset(p.name)}
+                        className="h-8 text-xs"
+                      >
+                        {p.name} (${p.pricePerGuestDollars}/guest)
+                      </Button>
+                    ))}
               </div>
             </div>
           )}
@@ -360,12 +437,51 @@ export function EventDialog({
                 placeholder="client@example.com"
               />
             </div>
+            {activeMasterVenues.length > 0 && (
+              <div className="space-y-1.5 sm:col-span-3">
+                <Label>Saved Venue / Banquet Hall (Master)</Label>
+                <Select
+                  value={venueId ?? "custom"}
+                  onValueChange={(id) => {
+                    if (id === "custom") {
+                      setVenueId(null);
+                      return;
+                    }
+                    const v = activeMasterVenues.find((x) => x.id === id);
+                    if (!v) return;
+                    setVenueId(v.id);
+                    setVenueName(v.name);
+                    setVenueAddress(v.address || "");
+                    if (!notes.trim() && v.notes) {
+                      setNotes(
+                        `${v.notes}${v.outdoor_grill_allowed ? "" : " (Note: outdoor live grill not permitted)"}`,
+                      );
+                    }
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue placeholder="Choose a saved venue or enter custom below..." />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="custom">Custom / Client Venue</SelectItem>
+                    {activeMasterVenues.map((v) => (
+                      <SelectItem key={v.id} value={v.id}>
+                        {v.name} (max {v.max_capacity} guests)
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
             <div className="space-y-1.5 sm:col-span-1">
               <Label htmlFor="evt-venue">Venue / Hall Name</Label>
               <Input
                 id="evt-venue"
                 value={venueName}
-                onChange={(e) => setVenueName(e.target.value)}
+                onChange={(e) => {
+                  setVenueId(null);
+                  setVenueName(e.target.value);
+                }}
                 placeholder="e.g., Royal Ballroom"
               />
             </div>
