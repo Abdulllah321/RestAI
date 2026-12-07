@@ -130,7 +130,7 @@ export function ShiftClockButton() {
         guardarTurnoRecordado(user?.id, branchId, recordado);
         setTurnoLocal(recordado);
       }
-      toast.success("Turno iniciado");
+      toast.success("Shift started");
     } catch (err) {
       const error = err as ApiError;
       if (error?.code === "CONFLICT") {
@@ -138,11 +138,11 @@ export function ShiftClockButton() {
         // botón pasa a "Terminar turno" en vez de repetir el mismo choque.
         void qc.invalidateQueries({ queryKey: ["staff", "shifts"] });
         toast.error(
-          "Ya tienes un turno abierto en esta sede. Si lo iniciaste en otro dispositivo, ciérralo allí o pídele al encargado que lo cierre.",
+          "You already have an open shift at this branch. If you started it on another device, close it there or ask your manager to close it.",
         );
         return;
       }
-      toast.error(error?.message || "No se pudo iniciar el turno");
+      toast.error(error?.message || "Could not start shift");
     }
   }, [createShift, qc, user?.id, branchId]);
 
@@ -152,7 +152,7 @@ export function ShiftClockButton() {
       await endShift.mutateAsync(turnoAbierto.id);
       guardarTurnoRecordado(user?.id, branchId, null);
       setTurnoLocal(null);
-      toast.success("Turno finalizado");
+      toast.success("Shift ended");
     } catch (err) {
       const error = err as ApiError;
       // Los tres códigos significan lo mismo desde aquí: ese turno YA NO está
@@ -176,12 +176,12 @@ export function ShiftClockButton() {
         void qc.invalidateQueries({ queryKey: ["staff", "shifts"] });
         toast.error(
           error.code === "FORBIDDEN"
-            ? "Ese turno no es tuyo. Se descartó el registro de este dispositivo."
-            : "Ese turno ya no está abierto: lo cerró otra persona o ya estaba cerrado.",
+            ? "That shift does not belong to you. The local record on this device was cleared."
+            : "That shift is no longer open: someone else closed it or it was already closed.",
         );
         return;
       }
-      toast.error(error?.message || "No se pudo finalizar el turno");
+      toast.error(error?.message || "Could not end shift");
     }
   }, [endShift, qc, turnoAbierto, user?.id, branchId]);
 
@@ -196,12 +196,12 @@ export function ShiftClockButton() {
         disabled={endShift.isPending}
         title={
           turnoAbierto.startedAt
-            ? `Turno iniciado el ${formatDate(turnoAbierto.startedAt)}`
+            ? `Shift started on ${formatDate(turnoAbierto.startedAt)}`
             : undefined
         }
       >
         <LogOut className="mr-2 h-4 w-4" />
-        {endShift.isPending ? "Cerrando turno..." : "Terminar turno"}
+        {endShift.isPending ? "Ending shift..." : "End shift"}
       </Button>
     );
   }
@@ -214,7 +214,7 @@ export function ShiftClockButton() {
       disabled={createShift.isPending}
     >
       <LogIn className="mr-2 h-4 w-4" />
-      {createShift.isPending ? "Fichando..." : "Iniciar turno"}
+      {createShift.isPending ? "Clocking in..." : "Start shift"}
     </Button>
   );
 }

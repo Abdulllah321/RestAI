@@ -25,18 +25,18 @@ export default function ReferralsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Referidos"
-        description="Configura lo que paga invitar y sigue las invitaciones de tus clientes"
+        title="Referrals"
+        description="Configure what referring pays and track your customers' invitations"
         actions={
           <Button
             variant="outline"
             className="h-10"
             onClick={refreshAll}
             disabled={isFetching}
-            aria-label="Actualizar referidos"
+            aria-label="Refresh referrals"
           >
             <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-            Actualizar
+            Refresh
           </Button>
         }
       />
@@ -49,7 +49,7 @@ export default function ReferralsPage() {
           className="flex flex-col gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-destructive">
-            No se pudieron cargar los referidos: {(error as Error).message}
+            Could not load referrals: {(error as Error).message}
           </p>
           <Button
             variant="outline"
@@ -58,7 +58,7 @@ export default function ReferralsPage() {
             disabled={isFetching}
           >
             <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-            Reintentar
+            Retry
           </Button>
         </div>
       ) : (
@@ -67,26 +67,26 @@ export default function ReferralsPage() {
             <StatsGridSkeleton count={4} />
           ) : (
             <StatsGrid>
-              <StatCard title="Total de referidos" value={stats.total} icon={Users} />
+              <StatCard title="Total referrals" value={stats.total} icon={Users} />
               <StatCard
-                title="Completados"
+                title="Completed"
                 value={stats.completed}
                 icon={CheckCircle2}
                 iconColor="text-green-600"
                 iconBg="bg-green-500/10"
-                description="El invitado ya pagó su primer pedido"
+                description="Invitee has paid their first order"
               />
               <StatCard
-                title="Pendientes"
+                title="Pending"
                 value={stats.pending}
                 icon={Clock}
                 iconColor="text-amber-600"
                 iconBg="bg-amber-500/10"
-                description="Registrados, aún sin primer pedido"
+                description="Registered, no first order yet"
               />
               <StatCard
-                title="Puntos otorgados"
-                value={stats.points_awarded.toLocaleString("es-PE")}
+                title="Points awarded"
+                value={stats.points_awarded.toLocaleString("en-US")}
                 icon={Sparkles}
               />
             </StatsGrid>

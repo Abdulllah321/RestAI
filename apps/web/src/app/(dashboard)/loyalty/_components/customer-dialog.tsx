@@ -85,7 +85,7 @@ export function CustomerDialog({
         {
           onSuccess: () => {
             onOpenChange(false);
-            toast.success("Cliente actualizado");
+            toast.success("Customer updated");
           },
           onError: (err) => toast.error(`Error: ${(err as Error).message}`),
         },
@@ -95,7 +95,7 @@ export function CustomerDialog({
         onSuccess: () => {
           setForm(emptyForm);
           onOpenChange(false);
-          toast.success("Cliente registrado exitosamente");
+          toast.success("Customer registered successfully");
         },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       });
@@ -108,15 +108,15 @@ export function CustomerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar Cliente" : "Registrar Cliente"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Customer" : "Register Customer"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="cust-name">Nombre *</Label>
+            <Label htmlFor="cust-name">Name *</Label>
             <Input id="cust-name" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cust-phone">Teléfono</Label>
+            <Label htmlFor="cust-phone">Phone</Label>
             <Input id="cust-phone" value={form.phone} onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))} />
           </div>
           <div className="space-y-2">
@@ -124,7 +124,7 @@ export function CustomerDialog({
             <Input id="cust-email" type="email" value={form.email} onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="cust-birth">Fecha de nacimiento</Label>
+            <Label htmlFor="cust-birth">Birth date</Label>
             <DatePicker id="cust-birth" value={form.birthDate} onChange={(d) => setForm((p) => ({ ...p, birthDate: d ?? "" }))} />
           </div>
 
@@ -140,9 +140,9 @@ export function CustomerDialog({
               <div className="flex items-start gap-2">
                 <ShieldCheck className="h-4 w-4 mt-0.5 text-muted-foreground" />
                 <div>
-                  <p className="text-sm font-medium text-foreground">Acepta marketing</p>
+                  <p className="text-sm font-medium text-foreground">Accepts marketing</p>
                   <p className="text-xs text-muted-foreground">
-                    El cliente consiente recibir correos de puntos, recompensas y promociones.
+                    The customer consents to receive emails about points, rewards, and promotions.
                   </p>
                 </div>
               </div>
@@ -161,15 +161,15 @@ export function CustomerDialog({
             {isEdit && editData?.consent_at && (
               <p className="flex items-center gap-1 text-xs text-emerald-600 dark:text-emerald-400">
                 <Check className="h-3 w-3" />
-                Consentimiento registrado el {formatDate(editData.consent_at)}
+                Consent recorded on {formatDate(editData.consent_at)}
               </p>
             )}
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={isPending || !form.name}>
-              {isPending ? "Guardando..." : isEdit ? "Guardar Cambios" : "Guardar"}
+              {isPending ? "Saving..." : isEdit ? "Save Changes" : "Save"}
             </Button>
           </DialogFooter>
         </form>

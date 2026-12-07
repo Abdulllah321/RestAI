@@ -26,7 +26,7 @@ export function SalesChart({ days, isLoading }: SalesChartProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Ventas por día</CardTitle>
+        <CardTitle>Sales per day</CardTitle>
       </CardHeader>
       <CardContent>
         <div className="h-[300px]">
@@ -51,10 +51,10 @@ export function SalesChart({ days, isLoading }: SalesChartProps) {
                   tickFormatter={(v) => `S/${(v / 100).toFixed(0)}`}
                 />
                 <Tooltip
-                  formatter={(value: number) => [formatCurrency(value), "Ventas"]}
+                  formatter={(value: number) => [formatCurrency(value), "Sales"]}
                   labelFormatter={(label) => {
                     const d = new Date(label + "T00:00:00");
-                    return d.toLocaleDateString("es-PE", { dateStyle: "medium" });
+                    return d.toLocaleDateString("en-US", { dateStyle: "medium" });
                   }}
                   contentStyle={{
                     backgroundColor: "var(--card)",
@@ -74,7 +74,7 @@ export function SalesChart({ days, isLoading }: SalesChartProps) {
             </ResponsiveContainer>
           ) : (
             <div className="h-full flex items-center justify-center text-sm text-muted-foreground">
-              No hubo ventas completadas en este periodo
+              No completed sales in this period
             </div>
           )}
         </div>

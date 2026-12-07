@@ -54,30 +54,30 @@ export function ReportStats({
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       <Figure
-        title="Órdenes completadas"
+        title="Completed orders"
         value={String(totalOrders)}
-        hint="Las que llegaron a cerrarse. Las anuladas y las que siguen abiertas no cuentan."
+        hint="Orders that were closed. Cancelled and still-open orders are excluded."
         isLoading={isLoading}
         skeletonWidth="w-16"
       />
       <Figure
-        title="Ingresos"
+        title="Revenue"
         value={formatCurrency(totalRevenue)}
-        hint="Suma de esas órdenes completadas, impuestos incluidos."
+        hint="Sum of those completed orders, taxes included."
         isLoading={isLoading}
         skeletonWidth="w-28"
       />
       <Figure
-        title="Ticket promedio"
+        title="Average ticket"
         value={formatCurrency(avgOrder)}
-        hint="Ingresos divididos entre las órdenes completadas."
+        hint="Revenue divided by completed orders."
         isLoading={isLoading}
         skeletonWidth="w-24"
       />
       <Figure
-        title="IGV recaudado"
+        title="IGV / VAT collected"
         value={formatCurrency(totalTax)}
-        hint="Impuesto ya incluido en los ingresos de arriba."
+        hint="Tax already included in the revenue above."
         isLoading={isLoading}
         skeletonWidth="w-24"
       />

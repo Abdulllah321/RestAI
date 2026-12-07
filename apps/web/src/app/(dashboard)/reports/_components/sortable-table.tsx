@@ -60,7 +60,7 @@ export function SortableTable<T>({
       const va = column.value(a);
       const vb = column.value(b);
       if (typeof va === "number" && typeof vb === "number") return (va - vb) * factor;
-      return String(va).localeCompare(String(vb), "es", { sensitivity: "base" }) * factor;
+      return String(va).localeCompare(String(vb), "en", { sensitivity: "base" }) * factor;
     });
     // `columns` se reconstruye en cada render del padre; ordenar de nuevo una
     // lista de plantilla es irrelevante frente a arriesgar datos desordenados.
@@ -111,7 +111,7 @@ export function SortableTable<T>({
                     <button
                       type="button"
                       onClick={() => toggle(column)}
-                      aria-label={`Ordenar por ${column.header}`}
+                      aria-label={`Sort by ${column.header}`}
                       className={cn(
                         "inline-flex items-center gap-1 h-10 rounded px-1 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                         alignRight && "flex-row-reverse",

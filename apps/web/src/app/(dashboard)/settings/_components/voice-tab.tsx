@@ -84,10 +84,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
 
   const validar = (): string | null => {
     if (enabled && !data?.tieneApiKey && !apiKey.trim()) {
-      return "Pega la API key de tu proveedor para encender el agente de voz";
+      return "Paste your provider API key to turn on the voice agent";
     }
     if (maxMinutes && (Number(maxMinutes) < 1 || !Number.isInteger(Number(maxMinutes)))) {
-      return "El tope de minutos debe ser un número entero de 1 en adelante";
+      return "The minute cap must be a whole number of 1 or higher";
     }
     return null;
   };
@@ -100,10 +100,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
         ...(apiKey.trim() ? { apiKey: apiKey.trim() } : {}),
       });
       setTestResult("ok");
-      toast.success("La clave funciona");
+      toast.success("The key works");
     } catch (err: any) {
       setTestResult("fail");
-      toast.error(err.message || "La clave fue rechazada");
+      toast.error(err.message || "The key was rejected");
     }
   };
 
@@ -118,10 +118,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
       setApiKey("");
       setTestResult(null);
       toast.success(
-        enabled ? "Agente de voz encendido" : "Agente de voz apagado",
+        enabled ? "Voice agent enabled" : "Voice agent disabled",
       );
     } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la configuración");
+      toast.error(err.message || "Could not save settings");
     }
   };
 
@@ -132,12 +132,11 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Mic className="h-5 w-5" />
-          Mesero por voz
+          Voice waiter
         </CardTitle>
         <CardDescription>
-          Permite que tus comensales pidan hablando desde la tablet de la mesa,
-          con tu propia cuenta del proveedor de IA: el consumo lo paga tu clave,
-          no la plataforma.
+          Allows your diners to order by speaking from the table tablet using your
+          own AI provider account: usage is billed to your key, not the platform.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -147,10 +146,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
           >
             <p className="text-sm text-destructive">
-              No se pudo cargar la configuración: {(error as Error).message}
+              Could not load settings: {(error as Error).message}
             </p>
             <Button variant="outline" size="sm" onClick={() => void refetch()}>
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : isLoading ? (
@@ -163,7 +162,7 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
           <>
             {!canWrite && (
               <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                Solo el administrador puede modificar esta configuración.
+                Only the administrator can modify these settings.
               </p>
             )}
 
@@ -180,12 +179,12 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
             >
               <span>
                 <span className="block text-sm font-medium">
-                  {enabled ? "Encendido" : "Apagado"}
+                  {enabled ? "On" : "Off"}
                 </span>
                 <span className="block text-xs text-muted-foreground">
                   {enabled
-                    ? "Las tablets de tus sedes ofrecen pedir por voz."
-                    : "El botón de hablar no aparece en las tablets."}
+                    ? "Your branches' tablets offer voice ordering."
+                    : "The talk button does not appear on tablets."}
                 </span>
               </span>
               <span
@@ -205,7 +204,7 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
             {enabled && (
               <>
                 <div className="space-y-2">
-                  <Label>Proveedor</Label>
+                  <Label>Provider</Label>
                   <Select
                     value={provider}
                     onValueChange={(v) => cambiarProveedor(v as "gemini" | "openai")}
@@ -234,7 +233,7 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       className="h-10 font-mono sm:max-w-md"
                       disabled={!canWrite}
                       placeholder={
-                        data?.tieneApiKey ? "•••••••• (guardada, déjalo igual para conservarla)" : `Pega tu clave de ${provider === "gemini" ? "Google AI Studio" : "OpenAI"}`
+                        data?.tieneApiKey ? "•••••••• (saved, leave as is to keep it)" : `Paste your ${provider === "gemini" ? "Google AI Studio" : "OpenAI"} key`
                       }
                       value={apiKey}
                       onChange={(e) => {
@@ -250,12 +249,12 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       onClick={handleProbar}
                     >
                       {test.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                      Probar clave
+                      Test key
                     </Button>
                   </div>
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                     <p className="text-xs text-muted-foreground">
-                      Se guarda cifrada y nunca vuelve a mostrarse.
+                      Stored encrypted and never shown again.
                     </p>
                     <a
                       href={d.keyUrl}
@@ -263,17 +262,17 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-xs text-primary hover:underline"
                     >
-                      Conseguir una clave
+                      Get an API key
                       <ExternalLink className="h-3 w-3" />
                     </a>
                     {testResult === "ok" && (
                       <span className="inline-flex items-center gap-1 text-xs text-green-600">
-                        <CheckCircle2 className="h-3.5 w-3.5" /> Válida
+                        <CheckCircle2 className="h-3.5 w-3.5" /> Valid
                       </span>
                     )}
                     {testResult === "fail" && (
                       <span className="inline-flex items-center gap-1 text-xs text-destructive">
-                        <XCircle className="h-3.5 w-3.5" /> Rechazada
+                        <XCircle className="h-3.5 w-3.5" /> Rejected
                       </span>
                     )}
                   </div>
@@ -281,7 +280,7 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-2">
-                    <Label htmlFor="voiceModel">Modelo</Label>
+                    <Label htmlFor="voiceModel">Model</Label>
                     <Input
                       id="voiceModel"
                       className="h-10 font-mono"
@@ -290,10 +289,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       value={model}
                       onChange={(e) => setModel(e.target.value)}
                     />
-                    <p className="text-xs text-muted-foreground">Vacío usa el recomendado.</p>
+                    <p className="text-xs text-muted-foreground">Blank uses the recommended one.</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="voiceName">Voz</Label>
+                    <Label htmlFor="voiceName">Voice</Label>
                     <Input
                       id="voiceName"
                       className="h-10"
@@ -302,10 +301,10 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       value={voice}
                       onChange={(e) => setVoice(e.target.value)}
                     />
-                    <p className="text-xs text-muted-foreground">Vacío usa la predeterminada.</p>
+                    <p className="text-xs text-muted-foreground">Blank uses the default.</p>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="voiceMinutes">Minutos por mesa</Label>
+                    <Label htmlFor="voiceMinutes">Minutes per table</Label>
                     <Input
                       id="voiceMinutes"
                       type="number"
@@ -318,8 +317,8 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
                       onChange={(e) => setMaxMinutes(e.target.value.replace(/\D/g, ""))}
                     />
                     <p className="text-xs text-muted-foreground">
-                      Tope de conversación por sesión de mesa: te protege de una
-                      tablet olvidada con el micro abierto.
+                      Conversation cap per table session: protects you from a tablet
+                      left with the mic open.
                     </p>
                   </div>
                 </div>
@@ -328,7 +327,7 @@ export function VoiceTab({ canWrite }: { canWrite: boolean }) {
 
             {canWrite && (
               <Button className="h-10" onClick={handleGuardar} disabled={save.isPending}>
-                {save.isPending ? "Guardando..." : "Guardar cambios"}
+                {save.isPending ? "Saving..." : "Save changes"}
               </Button>
             )}
           </>

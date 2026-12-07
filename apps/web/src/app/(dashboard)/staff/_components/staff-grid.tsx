@@ -8,10 +8,10 @@ import { SearchInput } from "@/components/search-input";
 
 const roleLabels: Record<string, string> = {
   org_admin: "Admin",
-  branch_manager: "Gerente",
-  cashier: "Cajero",
-  waiter: "Mesero",
-  kitchen: "Cocina",
+  branch_manager: "Manager",
+  cashier: "Cashier",
+  waiter: "Waiter",
+  kitchen: "Kitchen",
 };
 
 const roleBadgeVariant: Record<string, "default" | "secondary" | "outline"> = {
@@ -64,14 +64,14 @@ export function StaffGrid({
         <SearchInput
           value={search}
           onChange={onSearchChange}
-          placeholder="Buscar por nombre o email..."
+          placeholder="Search by name or email..."
           className="flex-1"
         />
         <Button
           variant={showInactive ? "secondary" : "outline"}
           size="icon"
           onClick={onToggleInactive}
-          title={showInactive ? "Ocultar inactivos" : "Mostrar inactivos"}
+          title={showInactive ? "Hide inactive" : "Show inactive"}
         >
           {showInactive ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
         </Button>
@@ -98,7 +98,7 @@ export function StaffGrid({
         </div>
       ) : filteredStaff.length === 0 ? (
         <p className="text-sm text-muted-foreground text-center py-8">
-          {search ? "No se encontraron miembros" : "No hay miembros de staff"}
+          {search ? "No members found" : "No staff members"}
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -133,7 +133,7 @@ export function StaffGrid({
                       </Badge>
                       {isInactive && (
                         <Badge variant="destructive" className="text-[10px]">
-                          Inactivo
+                          Inactive
                         </Badge>
                       )}
                     </div>
@@ -147,7 +147,7 @@ export function StaffGrid({
                           </Badge>
                         ))
                       ) : (
-                        <span className="text-xs text-muted-foreground">Sin sedes</span>
+                        <span className="text-xs text-muted-foreground">No branches</span>
                       )}
                     </div>
                     <div className="flex gap-1">
@@ -156,7 +156,7 @@ export function StaffGrid({
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => onEdit(member)}
-                        title="Editar"
+                        title="Edit"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </Button>
@@ -165,7 +165,7 @@ export function StaffGrid({
                         size="icon"
                         className="h-7 w-7"
                         onClick={() => onPassword(member)}
-                        title="Cambiar contrasena"
+                        title="Change password"
                       >
                         <KeyRound className="h-3.5 w-3.5" />
                       </Button>
@@ -175,7 +175,7 @@ export function StaffGrid({
                         className="h-7 w-7"
                         onClick={() => onToggleActive(member)}
                         disabled={updatePending}
-                        title={member.isActive ? "Desactivar" : "Activar"}
+                        title={member.isActive ? "Deactivate" : "Activate"}
                       >
                         {member.isActive ? (
                           <UserX className="h-3.5 w-3.5 text-destructive" />

@@ -31,7 +31,7 @@ export function ShiftsSection({
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Clock className="h-5 w-5" />
-          Turnos Activos
+          Active Shifts
         </CardTitle>
       </CardHeader>
       <CardContent>
@@ -46,7 +46,7 @@ export function ShiftsSection({
           </div>
         ) : activeShifts.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            No hay turnos activos
+            No active shifts
           </p>
         ) : (
           <div className="space-y-3">
@@ -58,7 +58,7 @@ export function ShiftsSection({
                 <div>
                   <p className="font-medium text-sm">{shift.user_name}</p>
                   <p className="text-xs text-muted-foreground">
-                    Inicio: {formatDate(shift.start_time)}
+                    Started: {formatDate(shift.start_time)}
                   </p>
                 </div>
                 {shift.user_id === currentUserId && (
@@ -69,7 +69,7 @@ export function ShiftsSection({
                     disabled={endShiftPending}
                   >
                     <LogOut className="h-3 w-3 mr-1" />
-                    Salir
+                    Clock out
                   </Button>
                 )}
               </div>

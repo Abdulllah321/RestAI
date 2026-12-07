@@ -37,19 +37,19 @@ import { TierDialog } from "./tier-dialog";
 
 const tierConfig: Record<string, { label: string; color: string }> = {
   Bronce: {
-    label: "Bronce",
+    label: "Bronze",
     color: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
   },
   Plata: {
-    label: "Plata",
+    label: "Silver",
     color: "bg-gray-100 text-gray-800 dark:bg-gray-700/40 dark:text-gray-300",
   },
   Oro: {
-    label: "Oro",
+    label: "Gold",
     color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
   },
   Platino: {
-    label: "Platino",
+    label: "Platinum",
     color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
   },
 };
@@ -61,23 +61,23 @@ function Skeleton({ className }: { className?: string }) {
 function OnboardingGuide({ onCreateProgram }: { onCreateProgram: () => void }) {
   const steps = [
     {
-      number: 1, title: "Crea tu programa",
-      description: "Define como tus clientes ganan puntos con cada compra. Configura la tasa de puntos por sol gastado.",
+      number: 1, title: "Create your program",
+      description: "Define how your customers earn points with each purchase. Set the points rate per sol spent.",
       icon: Star, color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-100 dark:bg-yellow-900/30",
     },
     {
-      number: 2, title: "Registra clientes",
-      description: "Agrega clientes manualmente o deja que se registren automaticamente al escanear el QR de la mesa.",
+      number: 2, title: "Register customers",
+      description: "Add customers manually or let them sign up automatically when scanning the table QR.",
       icon: Users, color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-100 dark:bg-blue-900/30",
     },
     {
-      number: 3, title: "Puntos automaticos",
-      description: "Los clientes acumulan puntos automaticamente cada vez que completan un pedido en tu restaurante.",
+      number: 3, title: "Automatic points",
+      description: "Customers earn points automatically every time they complete an order at your restaurant.",
       icon: TrendingUp, color: "text-green-600 dark:text-green-400", bg: "bg-green-100 dark:bg-green-900/30",
     },
     {
-      number: 4, title: "Crea recompensas",
-      description: "Define descuentos y beneficios que tus clientes pueden canjear con sus puntos acumulados.",
+      number: 4, title: "Create rewards",
+      description: "Define discounts and perks that your customers can redeem with their accumulated points.",
       icon: Gift, color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-100 dark:bg-purple-900/30",
     },
   ];
@@ -88,9 +88,9 @@ function OnboardingGuide({ onCreateProgram }: { onCreateProgram: () => void }) {
         <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
           <Award className="h-8 w-8 text-primary" />
         </div>
-        <h2 className="text-xl font-semibold text-foreground mb-2">Configura tu programa de fidelizacion</h2>
+        <h2 className="text-xl font-semibold text-foreground mb-2">Set up your loyalty program</h2>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Recompensa a tus clientes frecuentes y aumenta la retencion con un sistema de puntos facil de usar.
+          Reward your frequent customers and boost retention with an easy-to-use points system.
         </p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -103,7 +103,7 @@ function OnboardingGuide({ onCreateProgram }: { onCreateProgram: () => void }) {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="text-xs font-medium text-muted-foreground">Paso {step.number}</span>
+                    <span className="text-xs font-medium text-muted-foreground">Step {step.number}</span>
                   </div>
                   <p className="font-medium text-sm text-foreground">{step.title}</p>
                   <p className="text-xs text-muted-foreground mt-1">{step.description}</p>
@@ -116,7 +116,7 @@ function OnboardingGuide({ onCreateProgram }: { onCreateProgram: () => void }) {
       <div className="flex justify-center">
         <Button size="lg" onClick={onCreateProgram}>
           <Plus className="h-4 w-4 mr-2" />
-          Comenzar - Crear Programa
+          Get Started - Create Program
         </Button>
       </div>
     </div>
@@ -154,12 +154,12 @@ export function ProgramsTab() {
     if (!deleteConfirm) return;
     if (deleteConfirm.type === "program") {
       deleteProgram.mutate(deleteConfirm.id, {
-        onSuccess: () => { setDeleteConfirm(null); toast.success("Programa eliminado"); },
+        onSuccess: () => { setDeleteConfirm(null); toast.success("Program deleted"); },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       });
     } else if (deleteConfirm.type === "tier") {
       deleteTier.mutate(deleteConfirm.id, {
-        onSuccess: () => { setDeleteConfirm(null); toast.success("Nivel eliminado"); },
+        onSuccess: () => { setDeleteConfirm(null); toast.success("Tier deleted"); },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       });
     }
@@ -170,7 +170,7 @@ export function ProgramsTab() {
     updateProgram.mutate(
       { id: program.id, isActive: next },
       {
-        onSuccess: () => toast.success(next ? "Programa activado" : "Programa desactivado"),
+        onSuccess: () => toast.success(next ? "Program activated" : "Program deactivated"),
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       },
     );
@@ -181,7 +181,7 @@ export function ProgramsTab() {
       <div className="flex justify-end">
         <Button onClick={() => setShowCreate(true)}>
           <Plus className="h-4 w-4 mr-2" />
-          Nuevo Programa
+          New Program
         </Button>
       </div>
 
@@ -197,19 +197,19 @@ export function ProgramsTab() {
                 <div>
                   <CardTitle>{program.name}</CardTitle>
                   <CardDescription className="flex items-center gap-1.5">
-                    <span>{program.is_active ? "Programa activo" : "Programa inactivo"}</span>
+                    <span>{program.is_active ? "Active program" : "Inactive program"}</span>
                     <span aria-hidden>&middot;</span>
                     <span className="inline-flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {program.points_expire_after_days != null
-                        ? `Puntos expiran a los ${program.points_expire_after_days} dias`
-                        : "Puntos sin expiracion"}
+                        ? `Points expire after ${program.points_expire_after_days} days`
+                        : "Points never expire"}
                     </span>
                   </CardDescription>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant={program.is_active ? "default" : "secondary"}>
-                    {program.is_active ? "Activo" : "Inactivo"}
+                    {program.is_active ? "Active" : "Inactive"}
                   </Badge>
                   <Button
                     variant="outline"
@@ -218,7 +218,7 @@ export function ProgramsTab() {
                     disabled={updateProgram.isPending}
                   >
                     <Power className="h-3.5 w-3.5 mr-1" />
-                    {program.is_active ? "Desactivar" : "Activar"}
+                    {program.is_active ? "Deactivate" : "Activate"}
                   </Button>
                   <Button variant="ghost" size="icon" onClick={() => setEditProgram(program)}>
                     <Pencil className="h-4 w-4" />
@@ -232,24 +232,24 @@ export function ProgramsTab() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <div className="rounded-lg border border-border bg-muted/30 p-4">
-                  <p className="text-sm text-muted-foreground">Puntos por sol</p>
+                  <p className="text-sm text-muted-foreground">Points per sol</p>
                   <p className="text-2xl font-bold text-foreground">{program.points_per_currency_unit}</p>
-                  <p className="text-xs text-muted-foreground">por cada S/ 1.00 gastado</p>
+                  <p className="text-xs text-muted-foreground">for every S/ 1.00 spent</p>
                 </div>
                 <div className="rounded-lg border border-border bg-muted/30 p-4">
-                  <p className="text-sm text-muted-foreground">Valor por punto</p>
+                  <p className="text-sm text-muted-foreground">Value per point</p>
                   <p className="text-2xl font-bold text-foreground">{formatCurrency(program.currency_per_point)}</p>
-                  <p className="text-xs text-muted-foreground">al canjear recompensas</p>
+                  <p className="text-xs text-muted-foreground">when redeeming rewards</p>
                 </div>
                 <div className="rounded-lg border border-border bg-muted/30 p-4">
-                  <p className="text-sm text-muted-foreground">Clientes inscritos</p>
+                  <p className="text-sm text-muted-foreground">Enrolled customers</p>
                   <p className="text-2xl font-bold text-foreground">{(stats?.totalCustomers ?? 0).toLocaleString()}</p>
-                  <p className="text-xs text-muted-foreground">registrados en total</p>
+                  <p className="text-xs text-muted-foreground">total registered</p>
                 </div>
                 <div className="rounded-lg border border-border bg-muted/30 p-4">
-                  <p className="text-sm text-muted-foreground">Simulacion</p>
+                  <p className="text-sm text-muted-foreground">Simulation</p>
                   <p className="text-sm text-foreground mt-1">
-                    Con <span className="font-bold">S/ {exampleSpend}.00</span> gana <span className="font-bold text-primary">{pointsEarned} pts</span>
+                    With <span className="font-bold">S/ {exampleSpend}.00</span> earns <span className="font-bold text-primary">{pointsEarned} pts</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
                     100 pts = S/ {(100 * pointValue).toFixed(2)}
@@ -260,10 +260,10 @@ export function ProgramsTab() {
               {/* Tiers section */}
               <div>
                 <div className="flex items-center justify-between mb-2">
-                  <p className="text-sm font-medium text-foreground">Niveles</p>
+                  <p className="text-sm font-medium text-foreground">Tiers</p>
                   <Button variant="outline" size="sm" onClick={() => setTierDialog({ open: true, programId: program.id })}>
                     <Plus className="h-3 w-3 mr-1" />
-                    Agregar Nivel
+                    Add Tier
                   </Button>
                 </div>
                 {program.tiers && program.tiers.length > 0 ? (
@@ -283,14 +283,14 @@ export function ProgramsTab() {
                           <span className={`text-xs px-2 py-1 rounded-full font-medium ${tc.color}`}>
                             {tc.label}
                           </span>
-                          <p className="text-sm mt-2 text-foreground">{tier.min_points.toLocaleString()} pts minimo</p>
-                          <p className="text-xs text-muted-foreground">Multiplicador: {(tier.multiplier / 100).toFixed(2)}x</p>
+                          <p className="text-sm mt-2 text-foreground">{tier.min_points.toLocaleString()} pts minimum</p>
+                          <p className="text-xs text-muted-foreground">Multiplier: {(tier.multiplier / 100).toFixed(2)}x</p>
                         </div>
                       );
                     })}
                   </div>
                 ) : (
-                  <p className="text-sm text-muted-foreground">No hay niveles configurados</p>
+                  <p className="text-sm text-muted-foreground">No tiers configured</p>
                 )}
               </div>
             </CardContent>
@@ -314,8 +314,8 @@ export function ProgramsTab() {
       <ConfirmDialog
         open={!!deleteConfirm}
         onOpenChange={(v) => { if (!v) setDeleteConfirm(null); }}
-        title="Confirmar eliminacion"
-        description={`Estás seguro de eliminar ${deleteConfirm?.name}? Esta accion no se puede deshacer.`}
+        title="Confirm deletion"
+        description={`Are you sure you want to delete ${deleteConfirm?.name}? This action cannot be undone.`}
         onConfirm={handleDelete}
         loading={deleteProgram.isPending || deleteTier.isPending}
       />

@@ -85,7 +85,7 @@ function StatBox({
         <span>{label}</span>
       </div>
       <p className={`mt-1 text-2xl font-bold tabular-nums ${toneClass}`}>
-        {value.toLocaleString("es-PE")}
+        {value.toLocaleString("en-US")}
       </p>
     </div>
   );
@@ -175,18 +175,18 @@ export function SendCampaignDialog({
     : null;
   const maxError =
     maxRecipients.trim() !== "" && (parsedMax === null || parsedMax < 1 || parsedMax > 5000)
-      ? "El máximo de destinatarios debe ser un entero entre 1 y 5000."
+      ? "Maximum recipients must be a whole number between 1 and 5000."
       : null;
 
   const effectiveCap = parsedMax ?? DEFAULT_MAX_RECIPIENTS;
   const willSend = preview ? Math.min(preview.reachable, effectiveCap) : 0;
 
   const subjectError =
-    subject.trim().length > 180 ? "El asunto no puede pasar de 180 caracteres." : null;
+    subject.trim().length > 180 ? "Subject cannot exceed 180 characters." : null;
   const titleError =
-    title.trim().length > 180 ? "El título no puede pasar de 180 caracteres." : null;
+    title.trim().length > 180 ? "Title cannot exceed 180 characters." : null;
   const messageError =
-    message.trim().length > 4000 ? "El mensaje no puede pasar de 4000 caracteres." : null;
+    message.trim().length > 4000 ? "Message cannot exceed 4000 characters." : null;
 
   const textErrors = !!(subjectError || titleError || messageError || maxError);
 
@@ -213,8 +213,8 @@ export function SendCampaignDialog({
           setConfirmOpen(false);
           toast.success(
             data.queued > 0
-              ? `Anuncio encolado para ${data.queued.toLocaleString("es-PE")} cliente(s)`
-              : "No había nadie a quien escribir en este segmento",
+              ? `Announcement queued for ${data.queued.toLocaleString("en-US")} customer(s)`
+              : "There was no one to email in this segment",
           );
         },
         onError: (err) => {
@@ -244,7 +244,7 @@ export function SendCampaignDialog({
     if (!previewFresh || !audience.error) return null;
     const err = audience.error;
     if (err.code === "FORBIDDEN") {
-      return "Tu rol no puede consultar la lista de clientes, así que no se puede previsualizar la audiencia.";
+      return "Your role cannot view the customer list, so the audience cannot be previewed.";
     }
     return err.message;
   })();
@@ -261,10 +261,10 @@ export function SendCampaignDialog({
       <Dialog open={open} onOpenChange={onOpenChange}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Anunciar «{campaign.name}»</DialogTitle>
+            <DialogTitle>Announce &ldquo;{campaign.name}&rdquo;</DialogTitle>
             <DialogDescription>
-              Elige el segmento, comprueba a cuántas personas llega de verdad y recién
-              entonces envía. Solo se escribe a quien dio su consentimiento.
+              Choose the segment, verify how many people it actually reaches, and only
+              then send. Only customers who gave consent will be emailed.
             </DialogDescription>
           </DialogHeader>
 
@@ -276,8 +276,8 @@ export function SendCampaignDialog({
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                 <p className="text-sm text-destructive">
-                  Esta campaña está finalizada: no se puede anunciar una promoción
-                  vencida. Cámbiala a activa si quieres volver a usarla.
+                  This campaign has ended: you cannot announce an expired promotion.
+                  Switch it to active if you want to use it again.
                 </p>
               </div>
             )}
@@ -299,17 +299,17 @@ export function SendCampaignDialog({
               <div className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-muted-foreground" />
                 <h3 className="text-sm font-medium text-foreground">
-                  2. ¿Qué les decimos?
+                  2. What should we tell them?
                 </h3>
               </div>
               <p className="text-xs text-muted-foreground">
-                Todo es opcional: si lo dejas vacío se usa el nombre y la descripción de
-                la campaña, con sus días, horario y beneficio.
+                Everything is optional: if left blank, the campaign name and description
+                will be used along with its days, hours, and benefit.
               </p>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="send-subject">Asunto del correo</Label>
+                  <Label htmlFor="send-subject">Email subject</Label>
                   <Input
                     id="send-subject"
                     className="h-10"
@@ -326,7 +326,7 @@ export function SendCampaignDialog({
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="send-title">Título dentro del correo</Label>
+                  <Label htmlFor="send-title">Title inside email</Label>
                   <Input
                     id="send-title"
                     className="h-10"
@@ -345,7 +345,7 @@ export function SendCampaignDialog({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="send-message">Mensaje</Label>
+                <Label htmlFor="send-message">Message</Label>
                 <textarea
                   id="send-message"
                   className={textareaClass}
@@ -354,7 +354,7 @@ export function SendCampaignDialog({
                   onChange={(e) => setMessage(e.target.value)}
                   placeholder={
                     campaign.description ||
-                    "Cuéntales qué ganan y hasta cuándo. Si lo dejas vacío se redacta con los datos de la campaña."
+                    "Tell them what they get and until when. If left blank, it will be generated from the campaign details."
                   }
                   aria-invalid={!!messageError}
                 />
@@ -374,17 +374,17 @@ export function SendCampaignDialog({
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="send-coupon">Cupón adjunto (opcional)</Label>
+                  <Label htmlFor="send-coupon">Attached coupon (optional)</Label>
                   <Select
                     value={couponId || "none"}
                     onValueChange={(v) => setCouponId(v === "none" ? "" : v)}
                     disabled={sent}
                   >
                     <SelectTrigger id="send-coupon" className="h-10">
-                      <SelectValue placeholder="Sin cupón" />
+                      <SelectValue placeholder="No coupon" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="none">Sin cupón</SelectItem>
+                      <SelectItem value="none">No coupon</SelectItem>
                       {coupons.map((coupon: any) => (
                         <SelectItem key={coupon.id} value={coupon.id}>
                           {coupon.code} — {coupon.name}
@@ -399,22 +399,22 @@ export function SendCampaignDialog({
                   */}
                   {couponsError ? (
                     <p role="alert" className="text-xs text-destructive">
-                      No se pudieron cargar los cupones: {(couponsError as Error).message}
+                      Could not load coupons: {(couponsError as Error).message}
                     </p>
                   ) : coupons.length === 0 ? (
                     <p className="text-xs text-muted-foreground">
-                      No hay cupones activos. Crea uno en Fidelización si quieres
-                      adjuntarlo al anuncio.
+                      No active coupons. Create one in Loyalty if you want to
+                      attach it to the announcement.
                     </p>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Se asigna a cada destinatario para que su canje quede a su nombre.
+                      Assigned to each recipient so their redemption is linked to their name.
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="send-max">Máximo de destinatarios</Label>
+                  <Label htmlFor="send-max">Maximum recipients</Label>
                   <Input
                     id="send-max"
                     className="h-10"
@@ -431,7 +431,7 @@ export function SendCampaignDialog({
                     </p>
                   ) : (
                     <p className="text-xs text-muted-foreground">
-                      Sin indicar, el envío se limita a {DEFAULT_MAX_RECIPIENTS} correos.
+                      If unspecified, sending is capped at {DEFAULT_MAX_RECIPIENTS} emails.
                     </p>
                   )}
                 </div>
@@ -443,14 +443,14 @@ export function SendCampaignDialog({
               <div className="flex items-center gap-2">
                 <Eye className="h-4 w-4 text-muted-foreground" />
                 <h3 className="text-sm font-medium text-foreground">
-                  3. ¿A cuántos llega?
+                  3. How many will it reach?
                 </h3>
               </div>
 
               {!canPreview && (
                 <p role="alert" className="text-sm text-muted-foreground">
-                  Tu rol no puede consultar la lista de clientes, así que no se puede
-                  previsualizar la audiencia de esta campaña.
+                  Your role cannot view the customer list, so this campaign&apos;s
+                  audience cannot be previewed.
                 </p>
               )}
 
@@ -473,20 +473,20 @@ export function SendCampaignDialog({
                     className="h-10 shrink-0"
                     onClick={() => audience.refetch()}
                     disabled={audience.isFetching}
-                    aria-label="Reintentar la previsualización de audiencia"
+                    aria-label="Retry audience preview"
                   >
                     <RefreshCw
                       className={`mr-2 h-4 w-4 ${audience.isFetching ? "animate-spin" : ""}`}
                     />
-                    Reintentar
+                    Retry
                   </Button>
                 </div>
               )}
 
               {canPreview && !previewLoading && !audienceFatalError && !preview && (
                 <p className="text-sm text-muted-foreground">
-                  Pulsa «Previsualizar» para ver a cuántas personas alcanza este segmento.
-                  No se envía nada.
+                  Click &ldquo;Preview&rdquo; to see how many people this segment reaches.
+                  Nothing is sent yet.
                 </p>
               )}
 
@@ -497,20 +497,20 @@ export function SendCampaignDialog({
                       role="alert"
                       className="text-xs text-amber-700 dark:text-amber-400"
                     >
-                      No se pudo actualizar el conteo ({audienceStaleError}). Se muestra
-                      el último cálculo correcto.
+                      Could not refresh the count ({audienceStaleError}). Showing
+                      the last valid calculation.
                     </p>
                   )}
                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <StatBox label="Cumplen el segmento" value={preview.total} icon={Users} />
+                    <StatBox label="Match segment" value={preview.total} icon={Users} />
                     <StatBox
-                      label="Se les puede escribir"
+                      label="Reachable"
                       value={preview.reachable}
                       icon={Mail}
                       tone="good"
                     />
                     <StatBox
-                      label="Sin correo o sin permiso"
+                      label="No email or no consent"
                       value={preview.unreachable}
                       icon={MailX}
                       tone="warn"
@@ -524,32 +524,32 @@ export function SendCampaignDialog({
                     >
                       <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                       <p className="text-sm text-amber-900 dark:text-amber-200">
-                        Nadie de este segmento tiene correo y consentimiento de marketing,
-                        así que no hay a quién escribir. Pide el permiso en la próxima
-                        visita o prueba con un segmento más amplio.
+                        No one in this segment has both an email and marketing consent,
+                        so there is no one to email. Ask for permission on their next
+                        visit or try a broader segment.
                       </p>
                     </div>
                   ) : (
                     <>
                       {preview.unreachable > 0 && (
                         <p className="text-xs text-muted-foreground">
-                          {preview.unreachable.toLocaleString("es-PE")} cliente(s) del
-                          segmento se quedan fuera por no tener correo o no haber aceptado
-                          recibir promociones. Pedir ese permiso en sala es la forma más
-                          barata de ampliar el alcance.
+                          {preview.unreachable.toLocaleString("en-US")} customer(s) in the
+                          segment are excluded because they have no email or haven&apos;t
+                          opted in to promotions. Asking in-store is the cheapest way
+                          to grow your reach.
                         </p>
                       )}
                       {preview.reachable > effectiveCap && (
                         <p className="text-xs text-amber-700 dark:text-amber-400">
-                          Este envío llegará solo a {effectiveCap.toLocaleString("es-PE")}{" "}
-                          de los {preview.reachable.toLocaleString("es-PE")} alcanzables
-                          por el máximo de destinatarios.
+                          This send will reach only {effectiveCap.toLocaleString("en-US")}{" "}
+                          of the {preview.reachable.toLocaleString("en-US")} reachable
+                          customers due to the maximum recipients limit.
                         </p>
                       )}
                       {preview.sample.length > 0 && (
                         <div className="rounded-lg border border-border">
                           <p className="border-b border-border px-3 py-2 text-xs font-medium text-muted-foreground">
-                            Muestra de destinatarios
+                            Recipient sample
                           </p>
                           <ul className="divide-y divide-border">
                             {preview.sample.map((customer) => (
@@ -562,7 +562,7 @@ export function SendCampaignDialog({
                                     {customer.name}
                                   </p>
                                   <p className="truncate text-xs text-muted-foreground">
-                                    {customer.email ?? "Sin correo"} ·{" "}
+                                    {customer.email ?? "No email"} ·{" "}
                                     {lastVisitLabel(customer.last_visit_at)}
                                   </p>
                                 </div>
@@ -573,7 +573,7 @@ export function SendCampaignDialog({
                                     </Badge>
                                   )}
                                   <span className="text-xs tabular-nums text-muted-foreground">
-                                    {customer.points_balance.toLocaleString("es-PE")} pts
+                                    {customer.points_balance.toLocaleString("en-US")} pts
                                   </span>
                                 </div>
                               </li>
@@ -601,33 +601,33 @@ export function SendCampaignDialog({
                 </div>
                 <ul className="space-y-1 text-sm text-muted-foreground">
                   <li>
-                    Correos encolados:{" "}
+                    Queued emails:{" "}
                     <span className="font-medium text-foreground tabular-nums">
-                      {sendCampaign.data.queued.toLocaleString("es-PE")}
+                      {sendCampaign.data.queued.toLocaleString("en-US")}
                     </span>
                   </li>
                   {snapshot && snapshot.unreachable > 0 && (
                     <li>
-                      Omitidos por falta de correo o de consentimiento:{" "}
+                      Skipped due to missing email or consent:{" "}
                       <span className="font-medium text-foreground tabular-nums">
-                        {snapshot.unreachable.toLocaleString("es-PE")}
+                        {snapshot.unreachable.toLocaleString("en-US")}
                       </span>
                     </li>
                   )}
                   {sendCampaign.data.audience > sendCampaign.data.queued && (
                     <li>
-                      No entraron por el máximo de destinatarios:{" "}
+                      Excluded by maximum recipients limit:{" "}
                       <span className="font-medium text-foreground tabular-nums">
                         {(
                           sendCampaign.data.audience - sendCampaign.data.queued
-                        ).toLocaleString("es-PE")}
+                        ).toLocaleString("en-US")}
                       </span>
                     </li>
                   )}
                   {sendCampaign.data.couponCode && (
                     <li className="flex items-center gap-1.5">
                       <Ticket className="h-3.5 w-3.5" />
-                      Cupón adjunto:{" "}
+                      Attached coupon:{" "}
                       <span className="font-mono font-medium text-foreground">
                         {sendCampaign.data.couponCode}
                       </span>
@@ -635,9 +635,9 @@ export function SendCampaignDialog({
                   )}
                 </ul>
                 <p className="text-xs text-muted-foreground">
-                  La entrega es asíncrona: los correos salen en lotes durante los
-                  próximos minutos. Hay un minuto de espera antes de poder volver a
-                  anunciar esta misma campaña.
+                  Delivery is asynchronous: emails go out in batches over the next
+                  few minutes. There is a one-minute cooldown before you can announce
+                  this same campaign again.
                 </p>
               </section>
             )}
@@ -662,7 +662,7 @@ export function SendCampaignDialog({
               className="h-10"
               onClick={() => onOpenChange(false)}
             >
-              {sent ? "Cerrar" : "Cancelar"}
+              {sent ? "Close" : "Cancel"}
             </Button>
             <Button
               type="button"
@@ -673,10 +673,10 @@ export function SendCampaignDialog({
             >
               <Eye className="mr-2 h-4 w-4" />
               {previewLoading
-                ? "Calculando..."
+                ? "Calculating..."
                 : previewed
-                  ? "Volver a previsualizar"
-                  : "Previsualizar"}
+                  ? "Refresh preview"
+                  : "Preview"}
             </Button>
             <Button
               type="button"
@@ -686,16 +686,16 @@ export function SendCampaignDialog({
             >
               <Send className="mr-2 h-4 w-4" />
               {sent
-                ? "Ya anunciada"
+                ? "Already announced"
                 : previewed
-                  ? `Enviar a ${willSend.toLocaleString("es-PE")} clientes`
-                  : "Previsualiza antes de enviar"}
+                  ? `Send to ${willSend.toLocaleString("en-US")} customers`
+                  : "Preview before sending"}
             </Button>
           </DialogFooter>
 
           {!canSend && (
             <p className="text-xs text-muted-foreground">
-              Tu rol no puede enviar anuncios de campañas.
+              Your role cannot send campaign announcements.
             </p>
           )}
         </DialogContent>
@@ -704,13 +704,13 @@ export function SendCampaignDialog({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="¿Enviar este anuncio?"
+        title="Send this announcement?"
         description={
-          `Se enviará «${campaign.name}» por correo a ${willSend.toLocaleString("es-PE")} cliente(s) ` +
-          "con correo y consentimiento de marketing. Los correos ya enviados no se pueden retirar." +
-          (couponId ? " El cupón elegido quedará asignado a cada destinatario." : "")
+          `“${campaign.name}” will be emailed to ${willSend.toLocaleString("en-US")} customer(s) ` +
+          "with email and marketing consent. Sent emails cannot be recalled." +
+          (couponId ? " The selected coupon will be assigned to each recipient." : "")
         }
-        confirmLabel={`Sí, enviar a ${willSend.toLocaleString("es-PE")}`}
+        confirmLabel={`Yes, send to ${willSend.toLocaleString("en-US")}`}
         variant="default"
         loading={sendCampaign.isPending}
         onConfirm={handleConfirmSend}

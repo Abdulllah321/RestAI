@@ -96,25 +96,25 @@ export function RewardDialog({
 
   function buildPayload(): Record<string, any> | null {
     if (!form.name.trim()) {
-      toast.error("El nombre es obligatorio");
+      toast.error("Name is required");
       return null;
     }
 
     const isDiscount = form.rewardType === "discount";
 
     if (!isDiscount && !form.menuItemId) {
-      toast.error("Selecciona el producto gratis");
+      toast.error("Select the free product");
       return null;
     }
 
     if (isDiscount && form.discountType === "percentage") {
       if (form.discountValue < 1 || form.discountValue > 100) {
-        toast.error("El porcentaje debe estar entre 1 y 100");
+        toast.error("Percentage must be between 1 and 100");
         return null;
       }
     }
     if (isDiscount && form.discountValue < 1) {
-      toast.error("El valor del descuento debe ser mayor a 0");
+      toast.error("Discount value must be greater than 0");
       return null;
     }
 
@@ -128,11 +128,11 @@ export function RewardDialog({
     const stockRemaining = parseOptionalInt(form.stockRemaining);
     const maxPerCustomer = parseOptionalInt(form.maxPerCustomer);
     if (stockRemaining != null && stockRemaining < 0) {
-      toast.error("El stock no puede ser negativo");
+      toast.error("Stock cannot be negative");
       return null;
     }
     if (maxPerCustomer != null && maxPerCustomer < 1) {
-      toast.error("El limite por cliente debe ser mayor o igual a 1");
+      toast.error("Limit per customer must be at least 1");
       return null;
     }
 
@@ -163,7 +163,7 @@ export function RewardDialog({
         {
           onSuccess: () => {
             onOpenChange(false);
-            toast.success("Recompensa actualizada");
+            toast.success("Reward updated");
           },
           onError: (err) => toast.error(`Error: ${(err as Error).message}`),
         },
@@ -175,7 +175,7 @@ export function RewardDialog({
           onSuccess: () => {
             setForm(defaultForm);
             onOpenChange(false);
-            toast.success("Recompensa creada exitosamente");
+            toast.success("Reward created successfully");
           },
           onError: (err) => toast.error(`Error: ${(err as Error).message}`),
         },
@@ -190,31 +190,31 @@ export function RewardDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar Recompensa" : "Crear Recompensa"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Reward" : "Create Reward"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="rwd-name">Nombre *</Label>
+            <Label htmlFor="rwd-name">Name *</Label>
             <Input id="rwd-name" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="rwd-desc">Descripción</Label>
+            <Label htmlFor="rwd-desc">Description</Label>
             <Input id="rwd-desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="rwd-cost">Costo en puntos</Label>
+            <Label htmlFor="rwd-cost">Points cost</Label>
             <Input id="rwd-cost" type="number" min={1} value={form.pointsCost} onChange={(e) => setForm((p) => ({ ...p, pointsCost: parseInt(e.target.value) || 1 }))} />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="rwd-type">Tipo de recompensa</Label>
+            <Label htmlFor="rwd-type">Reward type</Label>
             <Select value={form.rewardType} onValueChange={(v) => setForm((p) => ({ ...p, rewardType: v as RewardType }))}>
               <SelectTrigger>
-                <SelectValue placeholder="Tipo de recompensa" />
+                <SelectValue placeholder="Reward type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="discount">Descuento</SelectItem>
-                <SelectItem value="free_item">Producto gratis</SelectItem>
+                <SelectItem value="discount">Discount</SelectItem>
+                <SelectItem value="free_item">Free product</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -222,19 +222,19 @@ export function RewardDialog({
           {isDiscount ? (
             <>
               <div className="space-y-2">
-                <Label htmlFor="rwd-dtype">Tipo de descuento</Label>
+                <Label htmlFor="rwd-dtype">Discount type</Label>
                 <Select value={form.discountType} onValueChange={(v) => setForm((p) => ({ ...p, discountType: v as "percentage" | "fixed" }))}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Tipo de descuento" />
+                    <SelectValue placeholder="Discount type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="percentage">Porcentaje (%)</SelectItem>
-                    <SelectItem value="fixed">Monto fijo (centimos)</SelectItem>
+                    <SelectItem value="percentage">Percentage (%)</SelectItem>
+                    <SelectItem value="fixed">Fixed amount (cents)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="rwd-dval">Valor del descuento</Label>
+                <Label htmlFor="rwd-dval">Discount value</Label>
                 <Input
                   id="rwd-dval"
                   type="number"
@@ -244,20 +244,20 @@ export function RewardDialog({
                   onChange={(e) => setForm((p) => ({ ...p, discountValue: parseInt(e.target.value) || 1 }))}
                 />
                 <p className="text-xs text-muted-foreground">
-                  {form.discountType === "percentage" ? "Porcentaje de descuento (1 a 100)" : "Monto en centimos (ej. 500 = S/ 5.00)"}
+                  {form.discountType === "percentage" ? "Discount percentage (1 to 100)" : "Amount in cents (e.g., 500 = S/ 5.00)"}
                 </p>
               </div>
             </>
           ) : (
             <div className="space-y-2">
-              <Label htmlFor="rwd-item">Producto gratis *</Label>
+              <Label htmlFor="rwd-item">Free product *</Label>
               <Select value={form.menuItemId || undefined} onValueChange={(v) => setForm((p) => ({ ...p, menuItemId: v }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Selecciona un producto" />
+                  <SelectValue placeholder="Select a product" />
                 </SelectTrigger>
                 <SelectContent>
                   {menuItemsList.length === 0 ? (
-                    <SelectItem value="__none" disabled>No hay productos disponibles</SelectItem>
+                    <SelectItem value="__none" disabled>No products available</SelectItem>
                   ) : (
                     menuItemsList.map((item: any) => (
                       <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>
@@ -265,60 +265,60 @@ export function RewardDialog({
                   )}
                 </SelectContent>
               </Select>
-              <p className="text-xs text-muted-foreground">El cliente recibe este producto sin costo al canjear</p>
+              <p className="text-xs text-muted-foreground">The customer receives this product for free upon redeeming</p>
             </div>
           )}
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="rwd-stock">Stock disponible</Label>
+              <Label htmlFor="rwd-stock">Available stock</Label>
               <Input
                 id="rwd-stock"
                 type="number"
                 min={0}
-                placeholder="Ilimitado"
+                placeholder="Unlimited"
                 value={form.stockRemaining}
                 onChange={(e) => setForm((p) => ({ ...p, stockRemaining: e.target.value }))}
               />
-              <p className="text-xs text-muted-foreground">Vacio = ilimitado</p>
+              <p className="text-xs text-muted-foreground">Empty = unlimited</p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="rwd-maxpc">Limite por cliente</Label>
+              <Label htmlFor="rwd-maxpc">Limit per customer</Label>
               <Input
                 id="rwd-maxpc"
                 type="number"
                 min={1}
-                placeholder="Ilimitado"
+                placeholder="Unlimited"
                 value={form.maxPerCustomer}
                 onChange={(e) => setForm((p) => ({ ...p, maxPerCustomer: e.target.value }))}
               />
-              <p className="text-xs text-muted-foreground">Vacio = ilimitado</p>
+              <p className="text-xs text-muted-foreground">Empty = unlimited</p>
             </div>
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label>Disponible desde</Label>
+              <Label>Available from</Label>
               <DatePicker
                 value={form.startsAt}
                 onChange={(v) => setForm((p) => ({ ...p, startsAt: v ?? "" }))}
-                placeholder="Seleccionar..."
+                placeholder="Select..."
               />
             </div>
             <div className="space-y-2">
-              <Label>Disponible hasta</Label>
+              <Label>Available until</Label>
               <DatePicker
                 value={form.expiresAt}
                 onChange={(v) => setForm((p) => ({ ...p, expiresAt: v ?? "" }))}
-                placeholder="Seleccionar..."
+                placeholder="Select..."
               />
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={isPending || !form.name}>
-              {isPending ? (isEdit ? "Guardando..." : "Creando...") : (isEdit ? "Guardar" : "Crear Recompensa")}
+              {isPending ? (isEdit ? "Saving..." : "Creating...") : (isEdit ? "Save" : "Create Reward")}
             </Button>
           </DialogFooter>
         </form>

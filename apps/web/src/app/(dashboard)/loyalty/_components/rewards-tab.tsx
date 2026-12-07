@@ -22,23 +22,23 @@ function formatDate(value: any): string {
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleDateString("es-PE", { day: "2-digit", month: "short", year: "numeric" });
+  return d.toLocaleDateString("en-US", { day: "2-digit", month: "short", year: "numeric" });
 }
 
 // A reward is "available" now if active, has stock (or unlimited), and within its date window.
 function getAvailability(reward: any): { available: boolean; reason: string } {
-  if (!reward.is_active) return { available: false, reason: "Inactiva" };
+  if (!reward.is_active) return { available: false, reason: "Inactive" };
   if (reward.stock_remaining != null && reward.stock_remaining <= 0) {
-    return { available: false, reason: "Agotada" };
+    return { available: false, reason: "Out of stock" };
   }
   const now = Date.now();
   if (reward.starts_at && new Date(reward.starts_at).getTime() > now) {
-    return { available: false, reason: "Proximamente" };
+    return { available: false, reason: "Upcoming" };
   }
   if (reward.expires_at && new Date(reward.expires_at).getTime() < now) {
-    return { available: false, reason: "Vencida" };
+    return { available: false, reason: "Expired" };
   }
-  return { available: true, reason: "Disponible" };
+  return { available: true, reason: "Available" };
 }
 
 export function RewardsTab() {
@@ -68,7 +68,7 @@ export function RewardsTab() {
     deleteReward.mutate(deletingRewardId, {
       onSuccess: () => {
         setDeletingRewardId(null);
-        toast.success("Recompensa eliminada");
+        toast.success("Reward deleted");
       },
       onError: (err) => toast.error(`Error: ${(err as Error).message}`),
     });
@@ -94,7 +94,7 @@ export function RewardsTab() {
     <div className="space-y-4">
       <div className="flex justify-end">
         <Button onClick={handleCreate} disabled={!programId}>
-          <Plus className="h-4 w-4 mr-2" />Crear Recompensa
+          <Plus className="h-4 w-4 mr-2" />Create Reward
         </Button>
       </div>
 
@@ -102,7 +102,7 @@ export function RewardsTab() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Award className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground">Debes crear un programa de fidelizacion primero</p>
+            <p className="text-muted-foreground">You must create a loyalty program first</p>
           </CardContent>
         </Card>
       )}
@@ -111,8 +111,8 @@ export function RewardsTab() {
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
             <Gift className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-muted-foreground mb-1">No hay recompensas creadas</p>
-            <p className="text-xs text-muted-foreground">Crea recompensas para que tus clientes canjeen sus puntos</p>
+            <p className="text-muted-foreground mb-1">No rewards created</p>
+            <p className="text-xs text-muted-foreground">Create rewards for your customers to redeem with their points</p>
           </CardContent>
         </Card>
       )}
@@ -135,14 +135,14 @@ export function RewardsTab() {
                 </div>
                 <div className="mt-4 flex flex-wrap items-center gap-2">
                   {isFreeItem ? (
-                    <Badge variant="secondary" className="text-xs">Producto gratis</Badge>
+                    <Badge variant="secondary" className="text-xs">Free product</Badge>
                   ) : (
                     <Badge variant="secondary" className="text-xs">
-                      {reward.discount_type === "percentage" ? `${reward.discount_value}% descuento` : `${formatCurrency(reward.discount_value)} descuento`}
+                      {reward.discount_type === "percentage" ? `${reward.discount_value}% off` : `${formatCurrency(reward.discount_value)} off`}
                     </Badge>
                   )}
                   {availability.available ? (
-                    <Badge variant="outline" className="text-xs text-green-600 border-green-300 dark:text-green-400 dark:border-green-700">Disponible</Badge>
+                    <Badge variant="outline" className="text-xs text-green-600 border-green-300 dark:text-green-400 dark:border-green-700">Available</Badge>
                   ) : (
                     <Badge variant="outline" className="text-xs text-red-600 border-red-300 dark:text-red-400 dark:border-red-700">{availability.reason}</Badge>
                   )}
@@ -150,11 +150,11 @@ export function RewardsTab() {
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <Badge variant="outline" className="text-xs gap-1 font-normal">
                     <Package className="h-3 w-3" />
-                    {reward.stock_remaining != null ? `${reward.stock_remaining.toLocaleString()} en stock` : "Stock ilimitado"}
+                    {reward.stock_remaining != null ? `${reward.stock_remaining.toLocaleString()} in stock` : "Unlimited stock"}
                   </Badge>
                   <Badge variant="outline" className="text-xs gap-1 font-normal">
                     <User className="h-3 w-3" />
-                    {reward.max_per_customer != null ? `Max ${reward.max_per_customer}/cliente` : "Sin limite/cliente"}
+                    {reward.max_per_customer != null ? `Max ${reward.max_per_customer}/customer` : "No limit/customer"}
                   </Badge>
                   {(startsLabel || expiresLabel) && (
                     <Badge variant="outline" className="text-xs gap-1 font-normal">
@@ -162,17 +162,17 @@ export function RewardsTab() {
                       {startsLabel && expiresLabel
                         ? `${startsLabel} - ${expiresLabel}`
                         : startsLabel
-                          ? `Desde ${startsLabel}`
-                          : `Hasta ${expiresLabel}`}
+                          ? `From ${startsLabel}`
+                          : `Until ${expiresLabel}`}
                     </Badge>
                   )}
                 </div>
                 <div className="mt-3 flex gap-2">
                   <Button variant="outline" size="sm" onClick={() => handleEdit(reward)}>
-                    <Pencil className="h-3.5 w-3.5 mr-1" />Editar
+                    <Pencil className="h-3.5 w-3.5 mr-1" />Edit
                   </Button>
                   <Button variant="outline" size="sm" onClick={() => setDeletingRewardId(reward.id)}>
-                    <Trash2 className="h-3.5 w-3.5 mr-1" />Eliminar
+                    <Trash2 className="h-3.5 w-3.5 mr-1" />Delete
                   </Button>
                 </div>
               </CardContent>
@@ -193,10 +193,10 @@ export function RewardsTab() {
       <ConfirmDialog
         open={!!deletingRewardId}
         onOpenChange={(open) => { if (!open) setDeletingRewardId(null); }}
-        title="Eliminar recompensa"
-        description="Si la recompensa tiene canjes, se desactivara en vez de eliminarse."
+        title="Delete reward"
+        description="If the reward has redemptions, it will be deactivated instead of deleted."
         onConfirm={handleDelete}
-        confirmLabel="Eliminar"
+        confirmLabel="Delete"
         variant="destructive"
       />
     </div>

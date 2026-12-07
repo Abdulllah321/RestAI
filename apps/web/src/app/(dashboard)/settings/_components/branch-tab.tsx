@@ -126,11 +126,11 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
 
   const handleBranchSave = async () => {
     if (!branchForm.name.trim()) {
-      toast.error("El nombre de la sede no puede estar vacío");
+      toast.error("Branch name cannot be empty");
       return;
     }
     if (taxRateInvalido) {
-      toast.error("El IGV debe ser un porcentaje entre 0 y 100");
+      toast.error("IGV / VAT must be a percentage between 0 and 100");
       return;
     }
     try {
@@ -147,18 +147,18 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         // el resto (series de SUNAT, otros interruptores).
         settings: { auto_approve_sessions: branchForm.autoApproveSessions },
       });
-      toast.success("Configuración de la sede guardada");
+      toast.success("Branch settings saved");
     } catch (err: any) {
-      toast.error(err.message || "No se pudo guardar la configuración de la sede");
+      toast.error(err.message || "Could not save branch settings");
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Sede actual</CardTitle>
+        <CardTitle>Current branch</CardTitle>
         <CardDescription>
-          Datos y comportamiento del local que tienes seleccionado arriba.
+          Details and behavior of the location currently selected above.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -168,11 +168,11 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
           >
             <p className="text-sm text-destructive">
-              No se pudo cargar la sede: {(branchError as Error).message}
+              Could not load branch: {(branchError as Error).message}
             </p>
             <Button variant="outline" size="sm" className="h-10" onClick={() => void refetchBranch()}>
               <RefreshCw className={cn("h-4 w-4 mr-2", branchFetching && "animate-spin")} />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : branchLoading ? (
@@ -185,13 +185,13 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
           <>
             {!canWrite && (
               <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                No tienes permiso para modificar la configuración de esta sede.
+                You do not have permission to modify this branch&apos;s settings.
               </p>
             )}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="branchName">Nombre de la sede</Label>
+                <Label htmlFor="branchName">Branch name</Label>
                 <Input
                   id="branchName"
                   className="h-10"
@@ -201,7 +201,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="branchPhone">Teléfono</Label>
+                <Label htmlFor="branchPhone">Phone</Label>
                 <Input
                   id="branchPhone"
                   className="h-10"
@@ -215,7 +215,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="branchAddress">Dirección</Label>
+              <Label htmlFor="branchAddress">Address</Label>
               <Input
                 id="branchAddress"
                 className="h-10"
@@ -227,28 +227,28 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="branchCurrency">Moneda</Label>
+                <Label htmlFor="branchCurrency">Currency</Label>
                 <Select
                   value={branchForm.currency}
                   disabled={!canWrite}
                   onValueChange={(v) => setBranchForm({ ...branchForm, currency: v })}
                 >
                   <SelectTrigger id="branchCurrency" className="h-10">
-                    <SelectValue placeholder="Selecciona la moneda" />
+                    <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="PEN">PEN — Soles</SelectItem>
-                    <SelectItem value="USD">USD — Dólares</SelectItem>
+                    <SelectItem value="PEN">PEN — Peruvian Soles</SelectItem>
+                    <SelectItem value="USD">USD — US Dollars</SelectItem>
                     <SelectItem value="EUR">EUR — Euros</SelectItem>
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Símbolo y formato de todos los importes del sistema.
+                  Symbol and format for all amounts across the system.
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="branchTaxRate">IGV (%)</Label>
+                <Label htmlFor="branchTaxRate">IGV / VAT (%)</Label>
                 <Input
                   id="branchTaxRate"
                   className="h-10"
@@ -265,11 +265,11 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 />
                 {taxRateInvalido ? (
                   <p id="branchTaxRateHelp" role="alert" className="text-xs text-destructive">
-                    Escribe un porcentaje entre 0 y 100 (ej. 18.00).
+                    Enter a percentage between 0 and 100 (e.g. 18.00).
                   </p>
                 ) : (
                   <p id="branchTaxRateHelp" className="text-xs text-muted-foreground">
-                    En Perú es 18.00. Afecta a los importes de todos los comprobantes nuevos.
+                    In Peru this is 18.00. Applies to all new receipts and invoices.
                   </p>
                 )}
               </div>
@@ -287,11 +287,11 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
               <div className="flex items-start gap-3">
                 <Clock className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
                 <div className="min-w-0 space-y-1">
-                  <p className="text-sm font-medium">Zona horaria: hora de Perú (UTC-5)</p>
+                  <p className="text-sm font-medium">Time zone: Peru Time (UTC-5)</p>
                   <p className="text-xs text-muted-foreground">
-                    Los cierres de caja, los reportes y el resumen diario de SUNAT usan el
-                    día civil peruano. Todavía no es configurable por sede: si operas fuera
-                    de Perú, escríbenos antes de abrir el local.
+                    Cash register closings, reports, and SUNAT daily summaries use the
+                    Peruvian civil day. It is not yet configurable per branch: if you
+                    operate outside Peru, contact us before opening.
                   </p>
                 </div>
               </div>
@@ -303,10 +303,10 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 solo lectura no hay sesiones que aprobar ni mesas que asignar.
               */}
               <div className="rounded-lg border border-border p-4">
-                <p className="text-sm font-medium">¿Para qué sirve tu QR?</p>
+                <p className="text-sm font-medium">How should your QR code work?</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Lo decides tú y puedes cambiarlo cuando quieras. No hay que
-                  reimprimir nada: los mismos códigos QR valen para los dos.
+                  Your choice, and you can switch anytime. No reprinting needed:
+                  the same QR codes work for both modes.
                 </p>
 
                 <div className="mt-3 grid gap-2 sm:grid-cols-2">
@@ -314,15 +314,15 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                     activo={branchForm.menuMode === "dynamic"}
                     disabled={!canWrite}
                     onSelect={() => setBranchForm({ ...branchForm, menuMode: "dynamic" })}
-                    titulo="Pedir desde la mesa"
-                    descripcion="El comensal escanea, entra a la mesa y hace su pedido desde el móvil. Necesita que alguien apruebe su entrada, salvo que actives la entrada directa."
+                    titulo="Order from the table"
+                    descripcion="Diners scan, join the table, and place their order from their phone. Requires staff approval unless direct entry is enabled."
                   />
                   <ModoCarta
                     activo={branchForm.menuMode === "static"}
                     disabled={!canWrite}
                     onSelect={() => setBranchForm({ ...branchForm, menuMode: "static" })}
-                    titulo="Solo enseñar la carta"
-                    descripcion="El comensal escanea y ve la carta al instante. No abre cuenta, no pide desde el móvil y no molesta a nadie para poder mirar. Sustituye a la carta de papel."
+                    titulo="View menu only"
+                    descripcion="Diners scan and immediately view the menu. No tab is opened, no mobile ordering, and no approval needed just to browse. Replaces the paper menu."
                   />
                 </div>
 
@@ -330,9 +330,9 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                   <div className="mt-3 flex items-start gap-2 rounded-md bg-amber-500/10 p-3">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                     <p className="text-xs text-amber-700 dark:text-amber-300">
-                      Mientras esté así, nadie puede pedir desde el móvil: los pedidos
-                      se toman como siempre, hablando con un mozo. Lo que ya estaba
-                      abierto se puede seguir cobrando con normalidad.
+                      While in this mode, no one can order from their phone: orders
+                      are taken as usual by a waiter. Any already open tabs can still
+                      be paid normally.
                     </p>
                   </div>
                 )}
@@ -340,8 +340,8 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 {branchData?.public_code && (
                   <div className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-muted/40 p-3">
                     <p className="min-w-0 flex-1 text-xs text-muted-foreground">
-                      Tu carta también tiene una dirección propia, sin mesa, para
-                      imprimir en la puerta o en el mostrador.
+                      Your menu also has its own standalone link, without a table, to
+                      print at the entrance or counter.
                     </p>
                     <a
                       href={`/${branchData.slug}/carta/${branchData.public_code}`}
@@ -350,7 +350,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                       className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
-                      Ver mi carta
+                      View my menu
                     </a>
                   </div>
                 )}
@@ -364,8 +364,8 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 // haría creer que se puede pedir.
                 oculto={branchForm.menuMode === "static"}
                 disabled={!canWrite}
-                title="Entrada directa del comensal (auto-aprobación)"
-                description="Activado: quien escanea el QR pasa a la carta al instante. Desactivado: su solicitud queda en espera hasta que un mozo la aprueba, y caduca a los 10 minutos."
+                title="Direct diner entry (auto-approve)"
+                description="Enabled: anyone scanning the QR enters the menu immediately. Disabled: their request waits until a waiter approves it, and expires after 10 minutes."
               />
               <div
                 className={
@@ -377,8 +377,8 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 <Info className="h-4 w-4 mt-0.5 shrink-0 text-muted-foreground" />
                 <p className="text-xs text-muted-foreground">
                   {branchForm.autoApproveSessions
-                    ? "Con la entrada directa el comensal nunca espera, pero cualquiera con el QR (o el código corto) puede abrir cuenta en la mesa. Recomendado en locales con rotación alta."
-                    : "Con la aprobación manual controlas quién se sienta en cada mesa, a costa de que el comensal espere hasta 10 minutos si el mozo está ocupado. Es la causa número uno de abandono en la carta digital."}
+                    ? "With direct entry diners never wait, though anyone with the QR (or short code) can open a tab at the table. Recommended for high-turnover venues."
+                    : "With manual approval you control who sits at each table, at the cost of diners waiting up to 10 minutes if the waiter is busy. This is the #1 cause of digital menu drop-off."}
                 </p>
               </div>
 
@@ -387,8 +387,8 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 checked={branchForm.inventoryEnabled}
                 onChange={(v) => setBranchForm({ ...branchForm, inventoryEnabled: v })}
                 disabled={!canWrite}
-                title="Control de inventario"
-                description="Descuenta ingredientes por receta al cerrar cada pedido y habilita el módulo de stock."
+                title="Inventory tracking"
+                description="Deducts ingredients per recipe when each order closes and enables the stock module."
               />
 
               <SettingSwitch
@@ -398,8 +398,8 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                   setBranchForm({ ...branchForm, waiterTableAssignmentEnabled: v })
                 }
                 disabled={!canWrite}
-                title="Asignación de mozos a mesas"
-                description="Cada mozo ve y recibe los avisos únicamente de las mesas que tiene asignadas."
+                title="Waiter table assignment"
+                description="Each waiter only sees and receives notifications for the tables assigned to them."
               />
             </div>
 
@@ -409,7 +409,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 onClick={handleBranchSave}
                 disabled={updateBranch.isPending || taxRateInvalido}
               >
-                {updateBranch.isPending ? "Guardando..." : "Guardar cambios"}
+                {updateBranch.isPending ? "Saving..." : "Save changes"}
               </Button>
             )}
           </>

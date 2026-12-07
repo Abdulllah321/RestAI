@@ -62,7 +62,7 @@ export function SegmentBuilder({
     <section className="space-y-4">
       <div className="flex items-center gap-2">
         <Users className="h-4 w-4 text-muted-foreground" />
-        <h3 className="text-sm font-medium text-foreground">1. ¿A quién le llega?</h3>
+        <h3 className="text-sm font-medium text-foreground">1. Who should receive it?</h3>
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -93,18 +93,18 @@ export function SegmentBuilder({
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="space-y-2">
-          <Label htmlFor="seg-tier">Nivel</Label>
+          <Label htmlFor="seg-tier">Tier</Label>
           <Select
             value={value.tierId || "all"}
             onValueChange={(v) => patch({ tierId: v === "all" ? "" : v })}
             disabled={disabled}
           >
             <SelectTrigger id="seg-tier" className="h-10">
-              <SelectValue placeholder="Todos los niveles" />
+              <SelectValue placeholder="All tiers" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los niveles</SelectItem>
-              <SelectItem value="none">Sin nivel asignado</SelectItem>
+              <SelectItem value="all">All tiers</SelectItem>
+              <SelectItem value="none">No assigned tier</SelectItem>
               {tiers.map((tier) => (
                 <SelectItem key={tier.id} value={tier.id}>
                   {tier.name}
@@ -116,17 +116,17 @@ export function SegmentBuilder({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="seg-birthday">Cumpleaños del mes</Label>
+          <Label htmlFor="seg-birthday">Birthday month</Label>
           <Select
             value={value.birthdayMonth || "any"}
             onValueChange={(v) => patch({ birthdayMonth: v === "any" ? "" : v })}
             disabled={disabled}
           >
             <SelectTrigger id="seg-birthday" className="h-10">
-              <SelectValue placeholder="Cualquier mes" />
+              <SelectValue placeholder="Any month" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="any">Cualquier mes</SelectItem>
+              <SelectItem value="any">Any month</SelectItem>
               {monthNames.map((name, i) => (
                 <SelectItem key={name} value={String(i + 1)}>
                   {name.charAt(0).toUpperCase() + name.slice(1)}
@@ -137,12 +137,12 @@ export function SegmentBuilder({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="seg-min-points">Puntos mínimos</Label>
+          <Label htmlFor="seg-min-points">Minimum points</Label>
           <Input
             id="seg-min-points"
             className="h-10"
             inputMode="numeric"
-            placeholder="Sin mínimo"
+            placeholder="No minimum"
             value={value.minPoints}
             disabled={disabled}
             onChange={(e) => patch({ minPoints: e.target.value })}
@@ -150,12 +150,12 @@ export function SegmentBuilder({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="seg-max-points">Puntos máximos</Label>
+          <Label htmlFor="seg-max-points">Maximum points</Label>
           <Input
             id="seg-max-points"
             className="h-10"
             inputMode="numeric"
-            placeholder="Sin máximo"
+            placeholder="No maximum"
             value={value.maxPoints}
             disabled={disabled}
             onChange={(e) => patch({ maxPoints: e.target.value })}
@@ -164,12 +164,12 @@ export function SegmentBuilder({
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="seg-last-visit">No vienen desde hace (días)</Label>
+        <Label htmlFor="seg-last-visit">Haven&apos;t visited in (days)</Label>
         <Input
           id="seg-last-visit"
           className="h-10 sm:max-w-[12rem]"
           inputMode="numeric"
-          placeholder="Sin filtro"
+          placeholder="No filter"
           value={value.lastVisitBeforeDays}
           disabled={disabled}
           onChange={(e) => patch({ lastVisitBeforeDays: e.target.value })}
@@ -190,7 +190,7 @@ export function SegmentBuilder({
               onChange={(e) => patch({ includeNeverVisited: e.target.checked })}
             />
             <span className="text-sm text-foreground">
-              Incluir también a quienes nunca han pedido
+              Also include those who have never ordered
             </span>
           </label>
         )}

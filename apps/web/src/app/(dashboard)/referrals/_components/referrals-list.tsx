@@ -15,11 +15,11 @@ const statusConfig: Record<
   }
 > = {
   completed: {
-    label: "Completado",
+    label: "Completed",
     variant: "default",
     className: "bg-green-600 hover:bg-green-600",
   },
-  pending: { label: "Pendiente", variant: "outline" },
+  pending: { label: "Pending", variant: "outline" },
 };
 
 function Skeleton({ className }: { className?: string }) {
@@ -46,9 +46,9 @@ function pointsFor(r: ReferralRow): number {
 function pointsLabel(r: ReferralRow): string {
   const total = pointsFor(r);
   if (r.status === "completed") {
-    return `${total.toLocaleString("es-PE")} pts otorgados`;
+    return `${total.toLocaleString("en-US")} pts awarded`;
   }
-  return total > 0 ? `Pagará ${total.toLocaleString("es-PE")} pts` : "Pagará 0 pts";
+  return total > 0 ? `Will pay ${total.toLocaleString("en-US")} pts` : "Will pay 0 pts";
 }
 
 function dateFor(r: ReferralRow): string {
@@ -92,11 +92,11 @@ export function ReferralsList({
       <Card>
         <CardContent className="flex flex-col items-center justify-center gap-2 py-12 text-center">
           <Users className="h-10 w-10 text-muted-foreground" />
-          <p className="font-medium text-foreground">Aún no hay referidos</p>
+          <p className="font-medium text-foreground">No referrals yet</p>
           <p className="max-w-md text-sm text-muted-foreground">
-            Cada cliente registrado tiene un código para invitar. Los referidos aparecen
-            aquí en cuanto alguien se registra con uno, y se completan cuando el invitado
-            paga su primer pedido.
+            Every registered customer has an invite code. Referrals appear here as
+            soon as someone signs up with one, and complete when the invitee pays
+            for their first order.
           </p>
         </CardContent>
       </Card>
@@ -120,9 +120,9 @@ export function ReferralsList({
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
           <p className="text-sm text-amber-900 dark:text-amber-200">
             {zeroPending === 1
-              ? "Hay 1 referido pendiente sellado en 0 puntos: se registró cuando el programa no premiaba, así que no pagará nada al completarse."
-              : `Hay ${zeroPending.toLocaleString("es-PE")} referidos pendientes sellados en 0 puntos: se registraron cuando el programa no premiaba, así que no pagarán nada al completarse.`}{" "}
-            Los puntos que configures arriba solo se aplican a los referidos nuevos.
+              ? "There is 1 pending referral locked at 0 points: it was registered when the program offered no reward, so it will pay nothing when completed."
+              : `There are ${zeroPending.toLocaleString("en-US")} pending referrals locked at 0 points: they were registered when the program offered no reward, so they will pay nothing when completed.`}{" "}
+            The points you configure above only apply to new referrals.
           </p>
         </div>
       )}
@@ -137,10 +137,10 @@ export function ReferralsList({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate font-medium text-foreground">
-                      {r.referrer_name || "Cliente"}
+                      {r.referrer_name || "Customer"}
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
-                      invitó a {r.referee_name || "Cliente"}
+                      invited {r.referee_name || "Customer"}
                     </p>
                   </div>
                   <Badge variant={config.variant} className={config.className}>
@@ -174,22 +174,22 @@ export function ReferralsList({
               <thead>
                 <tr className="border-b bg-muted/50">
                   <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                    Quien invita
+                    Referrer
                   </th>
                   <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                    Invitado
+                    Invitee
                   </th>
                   <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                    Código
+                    Code
                   </th>
                   <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                    Estado
+                    Status
                   </th>
                   <th className="p-3 text-right text-sm font-medium text-muted-foreground">
-                    Puntos
+                    Points
                   </th>
                   <th className="p-3 text-right text-sm font-medium text-muted-foreground">
-                    Fecha
+                    Date
                   </th>
                 </tr>
               </thead>
@@ -202,9 +202,9 @@ export function ReferralsList({
                       className="border-b transition-colors last:border-0 hover:bg-muted/50"
                     >
                       <td className="p-3 text-sm font-medium">
-                        {r.referrer_name || "Cliente"}
+                        {r.referrer_name || "Customer"}
                       </td>
-                      <td className="p-3 text-sm">{r.referee_name || "Cliente"}</td>
+                      <td className="p-3 text-sm">{r.referee_name || "Customer"}</td>
                       <td className="p-3">
                         <Badge variant="outline" className="font-mono text-[10px]">
                           {r.code}

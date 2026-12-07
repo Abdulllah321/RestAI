@@ -36,9 +36,9 @@ export default function StaffPage() {
   const handleEndShift = async (shiftId: string) => {
     try {
       await endShift.mutateAsync(shiftId);
-      toast.success("Turno finalizado");
+      toast.success("Shift ended");
     } catch (err: any) {
-      toast.error(err.message || "Error al finalizar turno");
+      toast.error(err.message || "Error ending shift");
     }
   };
 
@@ -48,9 +48,9 @@ export default function StaffPage() {
         id: member.id,
         isActive: !member.isActive,
       });
-      toast.success(member.isActive ? "Empleado desactivado" : "Empleado activado");
+      toast.success(member.isActive ? "Staff member deactivated" : "Staff member activated");
     } catch (err: any) {
-      toast.error(err.message || "Error al cambiar estado");
+      toast.error(err.message || "Error updating status");
     }
   };
 
@@ -68,13 +68,13 @@ export default function StaffPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold">Personal</h1>
+          <h1 className="text-2xl font-bold">Staff</h1>
         </div>
         <div className="p-4 rounded-lg border border-destructive/50 bg-destructive/5 flex items-center justify-between">
-          <p className="text-sm text-destructive">Error al cargar staff: {(error as Error).message}</p>
+          <p className="text-sm text-destructive">Error loading staff: {(error as Error).message}</p>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -84,8 +84,8 @@ export default function StaffPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Personal"
-        description={isLoading ? "Cargando..." : `${activeCount} miembros activos`}
+        title="Staff"
+        description={isLoading ? "Loading..." : `${activeCount} active members`}
         actions={
           <>
             {/* Un solo control de fichaje en toda la aplicación: el mismo que
@@ -93,7 +93,7 @@ export default function StaffPage() {
             <ShiftClockButton />
             <Button onClick={() => setDialogOpen(true)}>
               <UserPlus className="h-4 w-4 mr-2" />
-              Agregar empleado
+              Add staff member
             </Button>
           </>
         }

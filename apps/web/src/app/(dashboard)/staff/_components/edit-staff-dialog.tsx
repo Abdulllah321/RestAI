@@ -40,7 +40,7 @@ export function EditStaffDialog({ open, onOpenChange, member }: EditStaffDialogP
 
   const handleEdit = async () => {
     if (!member || !editForm.name) {
-      toast.error("El nombre es requerido");
+      toast.error("Name is required");
       return;
     }
     try {
@@ -50,10 +50,10 @@ export function EditStaffDialog({ open, onOpenChange, member }: EditStaffDialogP
         role: editForm.role,
         branchIds: editForm.branchIds,
       });
-      toast.success("Staff actualizado");
+      toast.success("Staff member updated");
       onOpenChange(false);
     } catch (err: any) {
-      toast.error(err.message || "Error al actualizar staff");
+      toast.error(err.message || "Error updating staff member");
     }
   };
 
@@ -61,34 +61,34 @@ export function EditStaffDialog({ open, onOpenChange, member }: EditStaffDialogP
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Editar Staff</DialogTitle>
+          <DialogTitle>Edit Staff Member</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label>Nombre</Label>
+            <Label>Name</Label>
             <Input
               value={editForm.name}
               onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-              placeholder="Nombre completo"
+              placeholder="Full name"
             />
           </div>
           <div className="space-y-2">
-            <Label>Rol</Label>
+            <Label>Role</Label>
             <Select value={editForm.role} onValueChange={(v) => setEditForm({ ...editForm, role: v })}>
               <SelectTrigger>
-                <SelectValue placeholder="Seleccionar rol" />
+                <SelectValue placeholder="Select role" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="org_admin">Admin</SelectItem>
-                <SelectItem value="branch_manager">Gerente</SelectItem>
-                <SelectItem value="cashier">Cajero</SelectItem>
-                <SelectItem value="waiter">Mesero</SelectItem>
-                <SelectItem value="kitchen">Cocina</SelectItem>
+                <SelectItem value="branch_manager">Manager</SelectItem>
+                <SelectItem value="cashier">Cashier</SelectItem>
+                <SelectItem value="waiter">Waiter</SelectItem>
+                <SelectItem value="kitchen">Kitchen</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-2">
-            <Label>Sedes asignadas *</Label>
+            <Label>Assigned branches *</Label>
             <div className="border rounded-md max-h-40 overflow-y-auto">
               {branches.map((branch) => {
                 const isChecked = editForm.branchIds.includes(branch.id);
@@ -119,7 +119,7 @@ export function EditStaffDialog({ open, onOpenChange, member }: EditStaffDialogP
               })}
             </div>
             {editForm.branchIds.length === 0 && (
-              <p className="text-xs text-destructive">Selecciona al menos una sede</p>
+              <p className="text-xs text-destructive">Select at least one branch</p>
             )}
           </div>
           <Button
@@ -127,7 +127,7 @@ export function EditStaffDialog({ open, onOpenChange, member }: EditStaffDialogP
             onClick={handleEdit}
             disabled={updateStaff.isPending || editForm.branchIds.length === 0}
           >
-            {updateStaff.isPending ? "Guardando..." : "Guardar Cambios"}
+            {updateStaff.isPending ? "Saving..." : "Save Changes"}
           </Button>
         </div>
       </DialogContent>

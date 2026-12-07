@@ -108,11 +108,11 @@ export default function ReportsPage() {
 
   const exportDailySales = () => {
     downloadCsv(
-      `ventas_${startDate}_${endDate}`,
+      `sales_${startDate}_${endDate}`,
       [
-        { header: "Fecha", value: (d: SalesReportDay) => d.date },
-        { header: "Órdenes", value: (d: SalesReportDay) => d.orders },
-        { header: "Ingresos (S/)", value: (d: SalesReportDay) => csvMoney(d.revenue) },
+        { header: "Date", value: (d: SalesReportDay) => d.date },
+        { header: "Orders", value: (d: SalesReportDay) => d.orders },
+        { header: "Revenue (S/)", value: (d: SalesReportDay) => csvMoney(d.revenue) },
       ],
       days,
     );
@@ -120,11 +120,11 @@ export default function ReportsPage() {
 
   const exportTopItems = () => {
     downloadCsv(
-      `productos_${startDate}_${endDate}`,
+      `products_${startDate}_${endDate}`,
       [
-        { header: "Producto", value: (i: TopItemReport) => i.name },
-        { header: "Cantidad", value: (i: TopItemReport) => i.totalQuantity },
-        { header: "Ingresos (S/)", value: (i: TopItemReport) => csvMoney(i.totalRevenue) },
+        { header: "Product", value: (i: TopItemReport) => i.name },
+        { header: "Quantity", value: (i: TopItemReport) => i.totalQuantity },
+        { header: "Revenue (S/)", value: (i: TopItemReport) => csvMoney(i.totalRevenue) },
       ],
       topItems,
     );
@@ -134,12 +134,12 @@ export default function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold">Reportes</h1>
-          <p className="text-muted-foreground">Análisis de ventas, productos y equipo</p>
+          <h1 className="text-2xl font-bold">Reports</h1>
+          <p className="text-muted-foreground">Sales, products, and team analytics</p>
         </div>
         <div className="flex flex-col sm:flex-row items-start sm:items-end gap-4">
           <div className="space-y-2 min-w-[220px]">
-            <Label className="text-xs text-muted-foreground block pl-0.5">Desde</Label>
+            <Label className="text-xs text-muted-foreground block pl-0.5">From</Label>
             <DatePicker
               value={draftStartDate}
               onChange={(d) => setDraftStartDate(d ?? "")}
@@ -147,7 +147,7 @@ export default function ReportsPage() {
             />
           </div>
           <div className="space-y-2 min-w-[220px]">
-            <Label className="text-xs text-muted-foreground block pl-0.5">Hasta</Label>
+            <Label className="text-xs text-muted-foreground block pl-0.5">To</Label>
             <DatePicker
               value={draftEndDate}
               onChange={(d) => setDraftEndDate(d ?? "")}
@@ -160,12 +160,12 @@ export default function ReportsPage() {
             onClick={applyFilters}
           >
             <Check className="h-4 w-4" aria-hidden="true" />
-            Aplicar
+            Apply
           </Button>
           <Button
             variant="outline"
             className="h-10 active:translate-y-px active:scale-[0.98]"
-            aria-label="Actualizar los reportes"
+            aria-label="Refresh reports"
             disabled={isRefreshing}
             onClick={refreshAll}
           >
@@ -173,7 +173,7 @@ export default function ReportsPage() {
               className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
-            Actualizar
+            Refresh
           </Button>
         </div>
       </div>
@@ -185,7 +185,7 @@ export default function ReportsPage() {
           className="h-10 active:translate-y-px active:scale-[0.98]"
           onClick={() => applyRange(getTodayRange())}
         >
-          Hoy
+          Today
         </Button>
         <Button
           type="button"
@@ -193,7 +193,7 @@ export default function ReportsPage() {
           className="h-10 active:translate-y-px active:scale-[0.98]"
           onClick={() => applyRange(getLastDaysRange(7))}
         >
-          Últimos 7 días
+          Last 7 days
         </Button>
         <Button
           type="button"
@@ -201,7 +201,7 @@ export default function ReportsPage() {
           className="h-10 active:translate-y-px active:scale-[0.98]"
           onClick={() => applyRange(getLastDaysRange(30))}
         >
-          Últimos 30 días
+          Last 30 days
         </Button>
         <Button
           type="button"
@@ -209,19 +209,19 @@ export default function ReportsPage() {
           className="h-10 active:translate-y-px active:scale-[0.98]"
           onClick={() => applyRange(getCurrentMonthRange())}
         >
-          Este mes
+          This month
         </Button>
         {isRefreshing && (
           <span className="text-xs text-muted-foreground inline-flex items-center gap-2">
             <span className="h-1.5 w-6 rounded-full bg-muted-foreground/40 animate-pulse" />
-            Actualizando reportes…
+            Updating reports…
           </span>
         )}
       </div>
 
       {invalidDateRange && (
         <p role="alert" className="text-sm text-destructive">
-          El rango de fechas no es válido: «Desde» debe ser menor o igual a «Hasta».
+          Invalid date range: &ldquo;From&rdquo; must be earlier than or equal to &ldquo;To&rdquo;.
         </p>
       )}
 
@@ -229,10 +229,10 @@ export default function ReportsPage() {
         {isMultiBranch && (
           <TabsList className="h-auto flex-wrap">
             <TabsTrigger value="sede" className="h-10">
-              Esta sede
+              This branch
             </TabsTrigger>
             <TabsTrigger value="cadena" className="h-10">
-              Todas las sedes
+              All branches
             </TabsTrigger>
           </TabsList>
         )}
@@ -244,7 +244,7 @@ export default function ReportsPage() {
               className="p-4 rounded-lg border border-destructive/50 bg-destructive/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
             >
               <p className="text-sm text-destructive">
-                No se pudieron cargar los reportes: {(branchError as Error).message}
+                Could not load reports: {(branchError as Error).message}
               </p>
               <Button
                 variant="outline"
@@ -259,7 +259,7 @@ export default function ReportsPage() {
                   className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`}
                   aria-hidden="true"
                 />
-                Reintentar
+                Retry
               </Button>
             </div>
           ) : (
@@ -273,7 +273,7 @@ export default function ReportsPage() {
                   onClick={exportDailySales}
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  Exportar ventas (CSV)
+                  Export sales (CSV)
                 </Button>
                 <Button
                   type="button"
@@ -283,7 +283,7 @@ export default function ReportsPage() {
                   onClick={exportTopItems}
                 >
                   <Download className="h-4 w-4" aria-hidden="true" />
-                  Exportar productos (CSV)
+                  Export products (CSV)
                 </Button>
               </div>
 

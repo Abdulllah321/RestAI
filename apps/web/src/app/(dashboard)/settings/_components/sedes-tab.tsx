@@ -122,10 +122,10 @@ export function SedesTab({
             tables: result.affected_tables ?? 0,
           });
           toast.warning(
-            `Sede guardada. Los QR de ${result.affected_tables} mesa(s) dejaron de funcionar: reimprímelos.`,
+            `Branch saved. QR codes for ${result.affected_tables} table(s) stopped working: reprint them.`,
           );
         } else {
-          toast.success("Sede actualizada correctamente");
+          toast.success("Branch updated successfully");
         }
       } else {
         await createBranch.mutateAsync({
@@ -135,29 +135,29 @@ export function SedesTab({
           phone: branchDialogForm.phone.trim() || undefined,
         });
         setBranchDialogOpen(false);
-        toast.success("Sede creada correctamente");
+        toast.success("Branch created successfully");
       }
     } catch (err: any) {
       setConfirmSlugOpen(false);
       if (err?.code === "CONFLICT") {
-        toast.error("Ese slug ya lo usa otra sede de tu organización. Elige otro.");
+        toast.error("That slug is already used by another branch in your organization. Choose another.");
         return;
       }
       if (err?.code === "FORBIDDEN") {
-        toast.error("No tienes acceso a esta sede.");
+        toast.error("You do not have access to this branch.");
         return;
       }
-      toast.error(err?.message || "No se pudo guardar la sede");
+      toast.error(err?.message || "Could not save branch");
     }
   };
 
   const handleBranchDialogSave = () => {
     if (!nombreLimpio || nombreInvalido) {
-      toast.error("El nombre de la sede necesita al menos 2 caracteres");
+      toast.error("Branch name must be at least 2 characters");
       return;
     }
     if (!slugLimpio || slugInvalido) {
-      toast.error("El slug admite minúsculas, números y guiones, con 2 caracteres como mínimo");
+      toast.error("Slug allows lowercase letters, numbers, and hyphens, with at least 2 characters");
       return;
     }
     // Cambiar el slug se confirma SIEMPRE: es la única acción de esta pantalla
@@ -173,15 +173,15 @@ export function SedesTab({
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold">Todas las sedes</h2>
+          <h2 className="text-lg font-semibold">All branches</h2>
           <p className="text-sm text-muted-foreground">
-            Cada sede tiene su propia carta, sus mesas y sus series de comprobantes.
+            Each branch has its own menu, tables, and invoice series.
           </p>
         </div>
         {canCreate && (
           <Button className="h-10" onClick={openCreateBranchDialog}>
             <Plus className="h-4 w-4 mr-2" />
-            Nueva sede
+            New branch
           </Button>
         )}
       </div>
@@ -195,16 +195,16 @@ export function SedesTab({
             <QrCode className="h-5 w-5 mt-0.5 shrink-0 text-amber-600" />
             <div className="min-w-0 space-y-2">
               <p className="text-sm font-medium">
-                Los códigos QR de {qrAviso.branchName} ya no funcionan
+                QR codes for {qrAviso.branchName} no longer work
               </p>
               <p className="text-sm text-muted-foreground">
-                La dirección de la sede pasó a ser <span className="font-mono">/{qrAviso.slug}</span>.
-                Los stickers impresos de {qrAviso.tables} mesa(s) apuntan a la anterior y llevan a
-                una página de error. Reimprímelos desde Mesas antes del próximo servicio.
+                The branch URL changed to <span className="font-mono">/{qrAviso.slug}</span>.
+                The printed stickers for {qrAviso.tables} table(s) point to the old URL and
+                lead to an error page. Reprint them from Tables before the next service.
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button size="sm" className="h-10" onClick={() => router.push("/tables")}>
-                  Ir a Mesas y reimprimir
+                  Go to Tables and reprint
                 </Button>
                 <Button
                   variant="outline"
@@ -212,7 +212,7 @@ export function SedesTab({
                   className="h-10"
                   onClick={() => setQrAviso(null)}
                 >
-                  Entendido
+                  Got it
                 </Button>
               </div>
             </div>
@@ -226,11 +226,11 @@ export function SedesTab({
           className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
         >
           <p className="text-sm text-destructive">
-            No se pudieron cargar las sedes: {(branchesError as Error).message}
+            Could not load branches: {(branchesError as Error).message}
           </p>
           <Button variant="outline" size="sm" className="h-10" onClick={() => void refetchBranches()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Reintentar
+            Retry
           </Button>
         </div>
       ) : branchesLoading ? (
@@ -242,19 +242,19 @@ export function SedesTab({
         <Card className="mt-4">
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <Store className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="font-medium">Todavía no hay sedes</p>
+            <p className="font-medium">No branches yet</p>
             <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-              Una sede es un local físico: tiene sus mesas, su carta y su numeración de
-              comprobantes. Crea la primera para empezar a operar.
+              A branch is a physical location: it has its own tables, menu, and receipt
+              numbering. Create the first one to start operating.
             </p>
             {canCreate ? (
               <Button className="mt-4 h-10" onClick={openCreateBranchDialog}>
                 <Plus className="h-4 w-4 mr-2" />
-                Crear primera sede
+                Create first branch
               </Button>
             ) : (
               <p className="mt-4 text-xs text-muted-foreground">
-                Pide al administrador de la organización que cree la primera sede.
+                Ask the organization administrator to create the first branch.
               </p>
             )}
           </CardContent>
@@ -285,11 +285,11 @@ export function SedesTab({
                       variant="outline"
                       size="sm"
                       className="h-10"
-                      aria-label={`Editar la sede ${branch.name}`}
+                      aria-label={`Edit branch ${branch.name}`}
                       onClick={() => openEditBranchDialog(branch)}
                     >
                       <Pencil className="h-4 w-4 sm:mr-2" />
-                      <span className="hidden sm:inline">Editar</span>
+                      <span className="hidden sm:inline">Edit</span>
                     </Button>
                   )}
                 </div>
@@ -302,20 +302,20 @@ export function SedesTab({
       <Dialog open={branchDialogOpen} onOpenChange={setBranchDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>{editingBranch ? "Editar sede" : "Nueva sede"}</DialogTitle>
+            <DialogTitle>{editingBranch ? "Edit branch" : "New branch"}</DialogTitle>
             <DialogDescription>
               {editingBranch
-                ? "Modifica los datos del local."
-                : "Añade un local nuevo a tu organización."}
+                ? "Update location details."
+                : "Add a new location to your organization."}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="space-y-2">
-              <Label htmlFor="dialogBranchName">Nombre</Label>
+              <Label htmlFor="dialogBranchName">Name</Label>
               <Input
                 id="dialogBranchName"
                 className="h-10"
-                placeholder="Sede Centro"
+                placeholder="Downtown Branch"
                 value={branchDialogForm.name}
                 aria-invalid={nombreInvalido}
                 aria-describedby="dialogBranchNameHelp"
@@ -330,16 +330,16 @@ export function SedesTab({
               />
               {nombreInvalido && (
                 <p id="dialogBranchNameHelp" role="alert" className="text-xs text-destructive">
-                  El nombre necesita al menos 2 caracteres.
+                  Name must be at least 2 characters.
                 </p>
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dialogBranchSlug">Slug (dirección web)</Label>
+              <Label htmlFor="dialogBranchSlug">Slug (web URL)</Label>
               <Input
                 id="dialogBranchSlug"
                 className="h-10 font-mono"
-                placeholder="sede-centro"
+                placeholder="downtown-branch"
                 value={branchDialogForm.slug}
                 aria-invalid={slugInvalido}
                 aria-describedby="dialogBranchSlugHelp"
@@ -350,12 +350,12 @@ export function SedesTab({
               />
               {slugInvalido ? (
                 <p id="dialogBranchSlugHelp" role="alert" className="text-xs text-destructive">
-                  Solo minúsculas, números y guiones, con 2 caracteres como mínimo. Sin espacios
-                  ni tildes.
+                  Only lowercase letters, numbers, and hyphens, at least 2 characters. No spaces
+                  or accents.
                 </p>
               ) : (
                 <p id="dialogBranchSlugHelp" className="text-xs text-muted-foreground">
-                  Forma parte del enlace del comensal y de todos los códigos QR de las mesas.
+                  Part of the diner link and all table QR codes.
                 </p>
               )}
               {slugCambia && (
@@ -365,20 +365,20 @@ export function SedesTab({
                 >
                   <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
                   <p className="text-xs">
-                    Vas a cambiar el slug de{" "}
-                    <span className="font-mono">{editingBranch?.slug}</span> a{" "}
-                    <span className="font-mono">{slugLimpio || "…"}</span>. Todos los códigos QR
-                    impresos de esta sede dejarán de funcionar y habrá que reimprimirlos.
+                    You are changing the slug from{" "}
+                    <span className="font-mono">{editingBranch?.slug}</span> to{" "}
+                    <span className="font-mono">{slugLimpio || "…"}</span>. All printed QR codes
+                    for this branch will stop working and will need to be reprinted.
                   </p>
                 </div>
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dialogBranchAddress">Dirección</Label>
+              <Label htmlFor="dialogBranchAddress">Address</Label>
               <Input
                 id="dialogBranchAddress"
                 className="h-10"
-                placeholder="Av. Principal 123"
+                placeholder="123 Main St"
                 value={branchDialogForm.address}
                 onChange={(e) =>
                   setBranchDialogForm({ ...branchDialogForm, address: e.target.value })
@@ -386,7 +386,7 @@ export function SedesTab({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="dialogBranchPhone">Teléfono</Label>
+              <Label htmlFor="dialogBranchPhone">Phone</Label>
               <Input
                 id="dialogBranchPhone"
                 className="h-10"
@@ -406,7 +406,7 @@ export function SedesTab({
               onClick={() => setBranchDialogOpen(false)}
               disabled={guardando}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               className="h-10"
@@ -415,7 +415,7 @@ export function SedesTab({
                 !nombreLimpio || nombreInvalido || !slugLimpio || slugInvalido || guardando
               }
             >
-              {guardando ? "Guardando..." : editingBranch ? "Guardar" : "Crear sede"}
+              {guardando ? "Saving..." : editingBranch ? "Save" : "Create branch"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -424,9 +424,9 @@ export function SedesTab({
       <ConfirmDialog
         open={confirmSlugOpen}
         onOpenChange={setConfirmSlugOpen}
-        title="Esto invalida los QR impresos"
-        description={`El enlace del comensal pasará de /${editingBranch?.slug} a /${slugLimpio}. Todos los códigos QR pegados en las mesas de ${editingBranch?.name ?? "esta sede"} dejarán de funcionar y tendrás que reimprimirlos desde Mesas. ¿Continuar?`}
-        confirmLabel="Sí, cambiar el slug"
+        title="This invalidates printed QR codes"
+        description={`The diner link will change from /${editingBranch?.slug} to /${slugLimpio}. All QR codes placed on tables at ${editingBranch?.name ?? "this branch"} will stop working and you will have to reprint them from Tables. Continue?`}
+        confirmLabel="Yes, change slug"
         variant="destructive"
         loading={updateBranchById.isPending}
         onConfirm={() => void persistirSede()}

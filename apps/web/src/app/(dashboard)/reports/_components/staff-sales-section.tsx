@@ -34,7 +34,7 @@ interface StaffSalesSectionProps {
  * etiquetadas como "Personal", que es justo lo contrario de lo que son.
  */
 function waiterRoleLabel(row: StaffWaiterRow): string {
-  if (!row.userId) return "Comensal";
+  if (!row.userId) return "Diner";
   return row.role ? roleLabel(row.role) : "—";
 }
 
@@ -74,14 +74,14 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
 
   const exportWaiters = () => {
     downloadCsv(
-      `ventas_por_mozo_${fileSuffix}`,
+      `sales_by_waiter_${fileSuffix}`,
       [
-        { header: "Mozo", value: (r: StaffWaiterRow) => r.name },
-        { header: "Rol", value: (r: StaffWaiterRow) => waiterRoleLabel(r) },
-        { header: "Órdenes", value: (r: StaffWaiterRow) => r.totalOrders },
-        { header: "Ingresos (S/)", value: (r: StaffWaiterRow) => csvMoney(r.totalRevenue) },
+        { header: "Waiter", value: (r: StaffWaiterRow) => r.name },
+        { header: "Role", value: (r: StaffWaiterRow) => waiterRoleLabel(r) },
+        { header: "Orders", value: (r: StaffWaiterRow) => r.totalOrders },
+        { header: "Revenue (S/)", value: (r: StaffWaiterRow) => csvMoney(r.totalRevenue) },
         {
-          header: "Ticket promedio (S/)",
+          header: "Avg. ticket (S/)",
           value: (r: StaffWaiterRow) => csvMoney(r.averageOrderValue),
         },
       ],
@@ -91,15 +91,15 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
 
   const exportCashiers = () => {
     downloadCsv(
-      `cobros_por_cajero_${fileSuffix}`,
+      `collections_by_cashier_${fileSuffix}`,
       [
-        { header: "Cajero", value: (r: StaffCashierRow) => r.name },
-        { header: "Rol", value: (r: StaffCashierRow) => staffRoleLabel(r.userId, r.role) },
-        { header: "Cobros", value: (r: StaffCashierRow) => r.paymentsCount },
-        { header: "Total cobrado (S/)", value: (r: StaffCashierRow) => csvMoney(r.totalCollected) },
-        { header: "Propinas (S/)", value: (r: StaffCashierRow) => csvMoney(r.totalTips) },
+        { header: "Cashier", value: (r: StaffCashierRow) => r.name },
+        { header: "Role", value: (r: StaffCashierRow) => staffRoleLabel(r.userId, r.role) },
+        { header: "Payments", value: (r: StaffCashierRow) => r.paymentsCount },
+        { header: "Total collected (S/)", value: (r: StaffCashierRow) => csvMoney(r.totalCollected) },
+        { header: "Tips (S/)", value: (r: StaffCashierRow) => csvMoney(r.totalTips) },
         {
-          header: "Desglose por método",
+          header: "Breakdown by method",
           value: (r: StaffCashierRow) =>
             r.byMethod
               .map((m) => `${methodLabel(m.method)}: ${csvMoney(m.amount)} (${m.count})`)
@@ -112,12 +112,12 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
 
   const exportVoids = () => {
     downloadCsv(
-      `anulaciones_${fileSuffix}`,
+      `voids_${fileSuffix}`,
       [
-        { header: "Usuario", value: (r: StaffVoidRow) => r.name },
-        { header: "Rol", value: (r: StaffVoidRow) => staffRoleLabel(r.userId, r.role) },
-        { header: "Anulaciones", value: (r: StaffVoidRow) => r.count },
-        { header: "Importe anulado (S/)", value: (r: StaffVoidRow) => csvMoney(r.amount) },
+        { header: "User", value: (r: StaffVoidRow) => r.name },
+        { header: "Role", value: (r: StaffVoidRow) => staffRoleLabel(r.userId, r.role) },
+        { header: "Voids", value: (r: StaffVoidRow) => r.count },
+        { header: "Voided amount (S/)", value: (r: StaffVoidRow) => csvMoney(r.amount) },
       ],
       voids,
     );
@@ -126,36 +126,36 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
   const waiterColumns: SortColumn<StaffWaiterRow>[] = [
     {
       key: "name",
-      header: "Mozo",
+      header: "Waiter",
       value: (r) => r.name,
       defaultDirection: "asc",
       cell: (r) => (
         <div>
           <p className="font-medium">{r.name}</p>
           {r.userId === null && (
-            <p className="text-xs text-muted-foreground">Pedidos hechos por el propio comensal</p>
+            <p className="text-xs text-muted-foreground">Self-service orders placed by diner</p>
           )}
         </div>
       ),
     },
     {
       key: "role",
-      header: "Rol",
+      header: "Role",
       value: (r) => waiterRoleLabel(r),
       defaultDirection: "asc",
       cell: (r) => waiterRoleLabel(r),
     },
-    { key: "orders", header: "Órdenes", value: (r) => r.totalOrders, align: "right" },
+    { key: "orders", header: "Orders", value: (r) => r.totalOrders, align: "right" },
     {
       key: "revenue",
-      header: "Ingresos",
+      header: "Revenue",
       value: (r) => r.totalRevenue,
       align: "right",
       cell: (r) => <span className="font-medium">{formatCurrency(r.totalRevenue)}</span>,
     },
     {
       key: "avg",
-      header: "Ticket promedio",
+      header: "Avg. ticket",
       value: (r) => r.averageOrderValue,
       align: "right",
       cell: (r) => formatCurrency(r.averageOrderValue),
@@ -165,36 +165,36 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
   const cashierColumns: SortColumn<StaffCashierRow>[] = [
     {
       key: "name",
-      header: "Cajero",
+      header: "Cashier",
       value: (r) => r.name,
       defaultDirection: "asc",
       cell: (r) => <span className="font-medium">{r.name}</span>,
     },
     {
       key: "role",
-      header: "Rol",
+      header: "Role",
       value: (r) => staffRoleLabel(r.userId, r.role),
       defaultDirection: "asc",
       cell: (r) => staffRoleLabel(r.userId, r.role),
     },
-    { key: "count", header: "Cobros", value: (r) => r.paymentsCount, align: "right" },
+    { key: "count", header: "Payments", value: (r) => r.paymentsCount, align: "right" },
     {
       key: "collected",
-      header: "Total cobrado",
+      header: "Total collected",
       value: (r) => r.totalCollected,
       align: "right",
       cell: (r) => <span className="font-medium">{formatCurrency(r.totalCollected)}</span>,
     },
     {
       key: "tips",
-      header: "Propinas",
+      header: "Tips",
       value: (r) => r.totalTips,
       align: "right",
       cell: (r) => formatCurrency(r.totalTips),
     },
     {
       key: "methods",
-      header: "Por método",
+      header: "By method",
       value: (r) => r.byMethod.length,
       sortable: false,
       cell: (r) => (
@@ -212,22 +212,22 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
   const voidColumns: SortColumn<StaffVoidRow>[] = [
     {
       key: "name",
-      header: "Usuario",
+      header: "User",
       value: (r) => r.name,
       defaultDirection: "asc",
       cell: (r) => <span className="font-medium">{r.name}</span>,
     },
     {
       key: "role",
-      header: "Rol",
+      header: "Role",
       value: (r) => staffRoleLabel(r.userId, r.role),
       defaultDirection: "asc",
       cell: (r) => staffRoleLabel(r.userId, r.role),
     },
-    { key: "count", header: "Anulaciones", value: (r) => r.count, align: "right" },
+    { key: "count", header: "Voids", value: (r) => r.count, align: "right" },
     {
       key: "amount",
-      header: "Importe anulado",
+      header: "Voided amount",
       value: (r) => r.amount,
       align: "right",
       cell: (r) => <span className="font-medium">{formatCurrency(r.amount)}</span>,
@@ -238,15 +238,15 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
     <Card>
       <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <CardTitle>Ventas por empleado</CardTitle>
+          <CardTitle>Sales by staff</CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Quién levantó cada pedido y quién registró cada cobro, del {periodLabel}.
+            Who took each order and who recorded each payment, from {periodLabel}.
           </p>
         </div>
         {isFetching && !isLoading && (
           <span className="text-xs text-muted-foreground inline-flex items-center gap-2">
             <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Actualizando…
+            Updating…
           </span>
         )}
       </CardHeader>
@@ -257,11 +257,11 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
             className="p-4 rounded-lg border border-destructive/50 bg-destructive/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <p className="text-sm text-destructive">
-              No se pudieron cargar las ventas por empleado: {(error as Error).message}
+              Could not load staff sales: {(error as Error).message}
             </p>
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : isLoading ? (
@@ -279,28 +279,28 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
             {totals && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                 <Figure
-                  label="Órdenes completadas"
+                  label="Completed orders"
                   value={String(totals.totalOrders)}
-                  hint="Repartidas entre quienes las tomaron"
+                  hint="Distributed among those who took them"
                 />
-                <Figure label="Ingresos" value={formatCurrency(totals.totalRevenue)} />
+                <Figure label="Revenue" value={formatCurrency(totals.totalRevenue)} />
                 <Figure
-                  label="Cobrado en caja"
+                  label="Collected at register"
                   value={formatCurrency(totals.totalCollected)}
-                  hint="Sin contar cobros anulados"
+                  hint="Excluding voided payments"
                 />
-                <Figure label="Propinas" value={formatCurrency(totals.totalTips)} />
+                <Figure label="Tips" value={formatCurrency(totals.totalTips)} />
                 <Figure
-                  label="Anulado"
+                  label="Voided"
                   value={formatCurrency(totals.voidedAmount)}
-                  hint="Cobros revertidos en el periodo"
+                  hint="Payments reversed in the period"
                 />
               </div>
             )}
 
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">Ventas por mozo</h3>
+                <h3 className="font-semibold">Sales by waiter</h3>
                 <Button
                   type="button"
                   variant="outline"
@@ -309,7 +309,7 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                   onClick={exportWaiters}
                 >
                   <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Exportar (CSV)
+                  Export (CSV)
                 </Button>
               </div>
               <SortableTable
@@ -317,14 +317,14 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                 rows={waiters}
                 rowKey={(r) => r.userId ?? "autoservicio"}
                 initialSort={{ key: "revenue", direction: "desc" }}
-                caption="Ventas por mozo en el periodo seleccionado"
-                emptyMessage="No hay órdenes completadas en este periodo, así que no hay ventas que repartir."
+                caption="Sales by waiter in the selected period"
+                emptyMessage="No completed orders in this period, so there are no sales to attribute."
               />
             </section>
 
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-semibold">Cobros por cajero</h3>
+                <h3 className="font-semibold">Collections by cashier</h3>
                 <Button
                   type="button"
                   variant="outline"
@@ -333,7 +333,7 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                   onClick={exportCashiers}
                 >
                   <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Exportar (CSV)
+                  Export (CSV)
                 </Button>
               </div>
               <SortableTable
@@ -341,17 +341,17 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                 rows={cashiers}
                 rowKey={(r) => r.userId ?? "sin-registrar"}
                 initialSort={{ key: "collected", direction: "desc" }}
-                caption="Cobros por cajero en el periodo seleccionado"
-                emptyMessage="No se registró ningún cobro en este periodo."
+                caption="Collections by cashier in the selected period"
+                emptyMessage="No payments recorded in this period."
               />
             </section>
 
             <section className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h3 className="font-semibold">Anulaciones de cobro</h3>
+                  <h3 className="font-semibold">Payment voids</h3>
                   <p className="text-xs text-muted-foreground">
-                    Un cajero que anula mucho es la señal de alarma clásica: conviene revisarlo.
+                    A cashier with many voids is a classic red flag worth reviewing.
                   </p>
                 </div>
                 <Button
@@ -362,7 +362,7 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                   onClick={exportVoids}
                 >
                   <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Exportar (CSV)
+                  Export (CSV)
                 </Button>
               </div>
               <SortableTable
@@ -370,8 +370,8 @@ export function StaffSalesSection({ startDate, endDate }: StaffSalesSectionProps
                 rows={voids}
                 rowKey={(r) => r.userId ?? "sin-registrar"}
                 initialSort={{ key: "amount", direction: "desc" }}
-                caption="Anulaciones de cobro en el periodo seleccionado"
-                emptyMessage="Ningún cobro fue anulado en este periodo."
+                caption="Payment voids in the selected period"
+                emptyMessage="No payments were voided in this period."
               />
             </section>
           </>

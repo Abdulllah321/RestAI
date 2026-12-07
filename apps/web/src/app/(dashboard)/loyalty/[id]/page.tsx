@@ -47,22 +47,22 @@ import { toast } from "sonner";
 
 const tierConfig: Record<string, { label: string; color: string }> = {
   Bronce: {
-    label: "Bronce",
+    label: "Bronze",
     color:
       "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
   },
   Plata: {
-    label: "Plata",
+    label: "Silver",
     color:
       "bg-gray-100 text-gray-800 dark:bg-gray-700/40 dark:text-gray-300",
   },
   Oro: {
-    label: "Oro",
+    label: "Gold",
     color:
       "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
   },
   Platino: {
-    label: "Platino",
+    label: "Platinum",
     color:
       "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
   },
@@ -70,22 +70,22 @@ const tierConfig: Record<string, { label: string; color: string }> = {
 
 const txTypeConfig: Record<string, { label: string; color: string }> = {
   earned: {
-    label: "Ganado",
+    label: "Earned",
     color:
       "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300",
   },
   redeemed: {
-    label: "Canjeado",
+    label: "Redeemed",
     color:
       "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300",
   },
   adjusted: {
-    label: "Ajuste",
+    label: "Adjusted",
     color:
       "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
   },
   expired: {
-    label: "Expirado",
+    label: "Expired",
     color: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300",
   },
 };
@@ -130,7 +130,7 @@ export default function CustomerDetailPage({
         onSuccess: () => {
           setRedeemOpen(false);
           setSelectedRewardId("none");
-          toast.success("Recompensa canjeada exitosamente");
+          toast.success("Reward redeemed successfully");
           refetch();
         },
         onError: (err) => {
@@ -148,15 +148,15 @@ export default function CustomerDetailPage({
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Volver
+          Back
         </Link>
         <div className="p-4 rounded-lg border border-destructive/50 bg-destructive/10 flex items-center justify-between">
           <p className="text-sm text-destructive">
-            Error al cargar cliente: {(error as Error).message}
+            Error loading customer: {(error as Error).message}
           </p>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -171,7 +171,7 @@ export default function CustomerDetailPage({
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Volver
+          Back
         </Link>
         <div className="grid gap-4 md:grid-cols-2">
           <Skeleton className="h-48" />
@@ -190,9 +190,9 @@ export default function CustomerDetailPage({
           className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
         >
           <ArrowLeft className="h-4 w-4 mr-1" />
-          Volver
+          Back
         </Link>
-        <p className="text-muted-foreground">Cliente no encontrado</p>
+        <p className="text-muted-foreground">Customer not found</p>
       </div>
     );
   }
@@ -207,7 +207,7 @@ export default function CustomerDetailPage({
         className="inline-flex items-center text-sm text-muted-foreground hover:text-foreground"
       >
         <ArrowLeft className="h-4 w-4 mr-1" />
-        Volver a clientes
+        Back to customers
       </Link>
 
       {/* Customer Info + Loyalty Cards */}
@@ -222,7 +222,7 @@ export default function CustomerDetailPage({
               </CardTitle>
               <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
                 <Pencil className="h-4 w-4 mr-2" />
-                Editar
+                Edit
               </Button>
             </div>
           </CardHeader>
@@ -249,21 +249,21 @@ export default function CustomerDetailPage({
             {customer.marketing_opt_in ? (
               <div className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="h-4 w-4" />
-                Acepta marketing
+                Marketing opt-in
                 {customer.consent_at && (
                   <span className="text-xs text-muted-foreground">
-                    (desde {formatDate(customer.consent_at)})
+                    (since {formatDate(customer.consent_at)})
                   </span>
                 )}
               </div>
             ) : (
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                 <ShieldOff className="h-4 w-4" />
-                No acepta marketing
+                Marketing opt-out
               </div>
             )}
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              Cliente desde {formatDate(customer.created_at)}
+              Customer since {formatDate(customer.created_at)}
             </div>
           </CardContent>
         </Card>
@@ -274,7 +274,7 @@ export default function CustomerDetailPage({
             <div className="flex items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Star className="h-5 w-5" />
-                Puntos de Lealtad
+                Loyalty Points
               </CardTitle>
               <span
                 className={`text-xs px-2 py-1 rounded-full font-medium ${tier.color}`}
@@ -294,7 +294,7 @@ export default function CustomerDetailPage({
                     {(loyalty.points_balance || 0).toLocaleString()}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    puntos disponibles
+                    available points
                   </p>
                 </div>
                 <div className="flex justify-center gap-6 text-sm">
@@ -303,20 +303,20 @@ export default function CustomerDetailPage({
                       {(loyalty.total_points_earned || 0).toLocaleString()}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      total ganados
+                      total earned
                     </p>
                   </div>
                 </div>
                 <div className="flex justify-center">
                   <Button onClick={() => setRedeemOpen(true)} size="sm">
                     <Gift className="h-4 w-4 mr-2" />
-                    Canjear Recompensa
+                    Redeem Reward
                   </Button>
                 </div>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground text-center py-4">
-                No inscrito en programa de lealtad
+                Not enrolled in loyalty program
               </p>
             )}
           </CardContent>
@@ -329,7 +329,7 @@ export default function CustomerDetailPage({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Gift className="h-5 w-5" />
-              Recompensas Disponibles
+              Available Rewards
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -374,10 +374,10 @@ export default function CustomerDetailPage({
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-base">
               <Gift className="h-5 w-5" />
-              Canjes de Recompensas
+              Reward Redemptions
             </CardTitle>
             <CardDescription>
-              Recompensas que este cliente ha canjeado con sus puntos.
+              Rewards this customer has redeemed with their points.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-0">
@@ -386,13 +386,13 @@ export default function CustomerDetailPage({
                 <thead>
                   <tr className="border-b border-border bg-muted/50">
                     <th className="text-left p-3 text-sm font-medium text-muted-foreground">
-                      Fecha
+                      Date
                     </th>
                     <th className="text-left p-3 text-sm font-medium text-muted-foreground">
-                      Recompensa
+                      Reward
                     </th>
                     <th className="text-right p-3 text-sm font-medium text-muted-foreground">
-                      Puntos usados
+                      Points used
                     </th>
                   </tr>
                 </thead>
@@ -403,7 +403,7 @@ export default function CustomerDetailPage({
                         colSpan={3}
                         className="p-8 text-center text-sm text-muted-foreground"
                       >
-                        Este cliente aun no ha canjeado recompensas
+                        This customer has not redeemed any rewards yet
                       </td>
                     </tr>
                   ) : (
@@ -416,7 +416,7 @@ export default function CustomerDetailPage({
                           {formatDate(rx.created_at)}
                         </td>
                         <td className="p-3 text-sm text-foreground">
-                          {rx.description || "Recompensa canjeada"}
+                          {rx.description || "Reward redeemed"}
                         </td>
                         <td className="p-3 text-sm font-medium text-right text-red-600 dark:text-red-400">
                           {Math.abs(rx.points || 0).toLocaleString()} pts
@@ -436,7 +436,7 @@ export default function CustomerDetailPage({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
             <Trophy className="h-5 w-5" />
-            Historial de Puntos
+            Points History
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -445,16 +445,16 @@ export default function CustomerDetailPage({
               <thead>
                 <tr className="border-b border-border bg-muted/50">
                   <th className="text-left p-3 text-sm font-medium text-muted-foreground">
-                    Fecha
+                    Date
                   </th>
                   <th className="text-center p-3 text-sm font-medium text-muted-foreground">
-                    Tipo
+                    Type
                   </th>
                   <th className="text-right p-3 text-sm font-medium text-muted-foreground">
-                    Puntos
+                    Points
                   </th>
                   <th className="text-left p-3 text-sm font-medium text-muted-foreground hidden sm:table-cell">
-                    Descripción
+                    Description
                   </th>
                 </tr>
               </thead>
@@ -465,7 +465,7 @@ export default function CustomerDetailPage({
                       colSpan={4}
                       className="p-8 text-center text-sm text-muted-foreground"
                     >
-                      No hay transacciones registradas
+                      No transactions recorded
                     </td>
                   </tr>
                 ) : (
@@ -525,18 +525,18 @@ export default function CustomerDetailPage({
       <Dialog open={redeemOpen} onOpenChange={setRedeemOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Canjear Recompensa</DialogTitle>
+            <DialogTitle>Redeem Reward</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              Puntos disponibles:{" "}
+              Available points:{" "}
               <span className="font-bold text-foreground">
                 {(loyalty?.points_balance || 0).toLocaleString()}
               </span>
             </p>
             <Select value={selectedRewardId} onValueChange={setSelectedRewardId}>
               <SelectTrigger>
-                <SelectValue placeholder="Seleccionar recompensa..." />
+                <SelectValue placeholder="Select reward..." />
               </SelectTrigger>
               <SelectContent>
                 {rewards.map((r: any) => (
@@ -549,7 +549,7 @@ export default function CustomerDetailPage({
                   >
                     {r.name} - {r.points_cost.toLocaleString()} pts
                     {r.points_cost > (loyalty?.points_balance || 0)
-                      ? " (insuficientes)"
+                      ? " (insufficient)"
                       : ""}
                   </SelectItem>
                 ))}
@@ -562,13 +562,13 @@ export default function CustomerDetailPage({
               variant="outline"
               onClick={() => setRedeemOpen(false)}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               onClick={handleRedeem}
               disabled={redeemReward.isPending || !selectedRewardId || selectedRewardId === "none"}
             >
-              {redeemReward.isPending ? "Canjeando..." : "Canjear"}
+              {redeemReward.isPending ? "Redeeming..." : "Redeem"}
             </Button>
           </DialogFooter>
         </DialogContent>

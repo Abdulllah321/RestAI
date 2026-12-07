@@ -45,30 +45,30 @@ export function LoyaltyStats() {
     <div className="space-y-4">
       <StatsGrid>
         <StatCard
-          title="Clientes registrados"
+          title="Registered customers"
           value={(stats?.totalCustomers ?? 0).toLocaleString()}
           icon={Users}
           iconColor="text-blue-600 dark:text-blue-400"
           iconBg="bg-blue-100 dark:bg-blue-900/30"
         />
         <StatCard
-          title="Puntos en circulacion"
+          title="Points in circulation"
           value={(stats?.totalPointsBalance ?? 0).toLocaleString()}
           icon={Star}
           iconColor="text-yellow-600 dark:text-yellow-400"
           iconBg="bg-yellow-100 dark:bg-yellow-900/30"
         />
         <StatCard
-          title="Recompensas canjeadas"
+          title="Rewards redeemed"
           value={appliedRedemptions.toLocaleString()}
-          description="canjes aplicados a pedidos"
+          description="redemptions applied to orders"
           icon={Gift}
           iconColor="text-green-600 dark:text-green-400"
           iconBg="bg-green-100 dark:bg-green-900/30"
         />
         <StatCard
-          title="Programa activo"
-          value={stats?.activeProgram ? "Si" : "No"}
+          title="Active program"
+          value={stats?.activeProgram ? "Yes" : "No"}
           icon={CheckCircle2}
           iconColor={
             stats?.activeProgram
@@ -89,34 +89,34 @@ export function LoyaltyStats() {
       ) : (
         <StatsGrid>
           <StatCard
-            title="Pasivo de puntos"
+            title="Points liability"
             value={formatCurrency(analytics?.pointsLiabilityCents ?? 0)}
-            description="valor de puntos no canjeados"
+            description="value of unredeemed points"
             icon={Wallet}
             iconColor="text-rose-600 dark:text-rose-400"
             iconBg="bg-rose-100 dark:bg-rose-900/30"
           />
           <StatCard
-            title="Miembros activos"
+            title="Active members"
             value={(analytics?.activeMembers ?? 0).toLocaleString()}
             icon={UserCheck}
             iconColor="text-indigo-600 dark:text-indigo-400"
             iconBg="bg-indigo-100 dark:bg-indigo-900/30"
           />
           <StatCard
-            title="Tasa de canje"
+            title="Redemption rate"
             value={`${redemptionRatePct.toFixed(1)}%`}
-            description="miembros que canjearon"
+            description="members who redeemed"
             icon={Percent}
             iconColor="text-cyan-600 dark:text-cyan-400"
             iconBg="bg-cyan-100 dark:bg-cyan-900/30"
           />
           <StatCard
-            title="Recompensa top"
+            title="Top reward"
             value={topRewardName}
             description={
               topReward?.redemptions != null
-                ? `${Number(topReward.redemptions).toLocaleString()} canjes`
+                ? `${Number(topReward.redemptions).toLocaleString()} redemptions`
                 : undefined
             }
             icon={Trophy}

@@ -21,95 +21,95 @@ import { formatDate } from "@/lib/utils";
 
 /** Campo -> cómo se llama en la pantalla. Lo que no esté aquí se humaniza solo. */
 export const FIELD_LABELS: Record<string, string> = {
-  // Dinero y totales
-  amount: "Importe",
+  // Money and totals
+  amount: "Amount",
   subtotal: "Subtotal",
   total: "Total",
-  tax: "IGV",
-  discount: "Descuento",
-  delivery_fee: "Costo de envío",
-  tip: "Propina",
-  billed: "Facturado",
-  paid: "Cobrado",
-  order_total: "Total de la orden",
-  order_total_paid: "Cobrado de la orden",
-  order_remaining: "Pendiente de la orden",
-  forgiven_amount: "Importe perdonado",
-  voided_total: "Total anulado",
-  live_collected: "Cobrado real",
-  // Caja
-  opening_float: "Fondo de apertura",
-  counted_cash: "Efectivo contado",
-  expected_cash: "Efectivo esperado",
-  difference: "Descuadre",
-  cash_sales: "Ventas en efectivo",
-  non_cash_sales: "Ventas sin efectivo",
-  cash_tips: "Propinas en efectivo",
-  opening_notes: "Nota de apertura",
-  closing_notes: "Nota de cierre",
-  opened_at: "Abierta el",
-  business_date: "Día de operación",
-  cash_session_id: "Caja",
-  payment_count: "Cobros incluidos",
-  // Orden
-  order: "Orden",
-  order_id: "Orden",
-  orders: "Órdenes",
-  status: "Estado",
-  order_status: "Estado de la orden",
-  item: "Plato",
-  items_released: "Platos liberados",
-  released_items: "Platos liberados",
-  completed_orders: "Órdenes completadas",
-  order_needs_review: "Requiere revisión",
-  customer_name: "Cliente",
-  number: "Número",
+  tax: "IGV / VAT",
+  discount: "Discount",
+  delivery_fee: "Delivery fee",
+  tip: "Tip",
+  billed: "Billed",
+  paid: "Paid",
+  order_total: "Order total",
+  order_total_paid: "Order paid",
+  order_remaining: "Order remaining",
+  forgiven_amount: "Forgiven amount",
+  voided_total: "Voided total",
+  live_collected: "Live collected",
+  // Cash register
+  opening_float: "Opening float",
+  counted_cash: "Counted cash",
+  expected_cash: "Expected cash",
+  difference: "Difference",
+  cash_sales: "Cash sales",
+  non_cash_sales: "Non-cash sales",
+  cash_tips: "Cash tips",
+  opening_notes: "Opening notes",
+  closing_notes: "Closing notes",
+  opened_at: "Opened at",
+  business_date: "Business date",
+  cash_session_id: "Cash session",
+  payment_count: "Included payments",
+  // Order
+  order: "Order",
+  order_id: "Order",
+  orders: "Orders",
+  status: "Status",
+  order_status: "Order status",
+  item: "Dish",
+  items_released: "Released dishes",
+  released_items: "Released dishes",
+  completed_orders: "Completed orders",
+  order_needs_review: "Needs review",
+  customer_name: "Customer",
+  number: "Number",
   ticket: "Ticket",
-  // Cobros
-  method: "Medio de pago",
-  reference: "Referencia",
-  charged_by: "Cobrado por",
-  voided_by: "Anulado por",
-  voided_at: "Anulado el",
-  void_reason: "Motivo de la anulación",
-  reason: "Motivo",
-  motivo: "Motivo",
-  motivo_codigo: "Código del motivo",
-  motivo_via: "Origen del motivo",
-  // Comprobantes / SUNAT
-  invoice_id: "Comprobante",
-  series: "Serie",
-  sunat_code: "Código SUNAT",
-  sunat_description: "Respuesta de SUNAT",
-  sunat_status: "Estado en SUNAT",
-  nota_credito: "Nota de crédito",
-  nota_id: "Nota de crédito",
+  // Payments
+  method: "Payment method",
+  reference: "Reference",
+  charged_by: "Charged by",
+  voided_by: "Voided by",
+  voided_at: "Voided at",
+  void_reason: "Void reason",
+  reason: "Reason",
+  motivo: "Reason",
+  motivo_codigo: "Reason code",
+  motivo_via: "Reason source",
+  // Invoices / SUNAT
+  invoice_id: "Document",
+  series: "Series",
+  sunat_code: "SUNAT code",
+  sunat_description: "SUNAT response",
+  sunat_status: "SUNAT status",
+  nota_credito: "Credit note",
+  nota_id: "Credit note",
   ruc: "RUC",
-  legal_name: "Razón social",
-  tax_rate: "Tasa de IGV",
-  currency: "Moneda",
-  // Organización / sede
-  name: "Nombre",
-  address: "Dirección",
-  phone: "Teléfono",
-  logo_url: "Logotipo",
-  timezone: "Zona horaria",
-  settings: "Configuración",
-  // Carta
-  is_available: "Disponible",
-  repriced: "Precio actualizado",
-  // Fidelización y campañas
-  points_reversed: "Puntos devueltos",
-  reversed: "Revertido",
-  segment: "Segmento",
-  audience: "Público",
-  recipients: "Destinatarios",
-  sources: "Orígenes",
-  // Reparto
-  via: "Canal",
-  type: "Tipo",
-  delivery_incluido: "Incluye reparto",
-  exito: "Resultado",
+  legal_name: "Legal name",
+  tax_rate: "IGV / VAT rate",
+  currency: "Currency",
+  // Organization / branch
+  name: "Name",
+  address: "Address",
+  phone: "Phone",
+  logo_url: "Logo",
+  timezone: "Time zone",
+  settings: "Settings",
+  // Menu
+  is_available: "Available",
+  repriced: "Price updated",
+  // Loyalty and campaigns
+  points_reversed: "Points reversed",
+  reversed: "Reversed",
+  segment: "Segment",
+  audience: "Audience",
+  recipients: "Recipients",
+  sources: "Sources",
+  // Delivery
+  via: "Channel",
+  type: "Type",
+  delivery_incluido: "Includes delivery",
+  exito: "Result",
 };
 
 /** Campos guardados en CÉNTIMOS. Se muestran como soles. */
@@ -155,34 +155,34 @@ const OPAQUE_ID_FIELDS = new Set(["cash_session_id", "invoice_id", "nota_id", "o
 
 /** Valores de enumeración -> etiqueta. La clave es `campo:valor` o solo `valor`. */
 const VALUE_LABELS: Record<string, string> = {
-  // Estados de orden
-  pending: "Pendiente",
-  confirmed: "Confirmada",
-  preparing: "En preparación",
-  ready: "Lista",
-  served: "Servida",
-  completed: "Completada",
-  cancelled: "Cancelada",
-  // Estados de caja / sesión
-  open: "Abierta",
-  closed: "Cerrada",
-  active: "Activa",
-  // Medios de pago
-  "method:cash": "Efectivo",
-  "method:card": "Tarjeta",
+  // Order statuses
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  // Register / session statuses
+  open: "Open",
+  closed: "Closed",
+  active: "Active",
+  // Payment methods
+  "method:cash": "Cash",
+  "method:card": "Card",
   "method:yape": "Yape",
   "method:plin": "Plin",
-  "method:transfer": "Transferencia",
-  "method:other": "Otro",
+  "method:transfer": "Transfer",
+  "method:other": "Other",
   // SUNAT
-  "sunat_status:accepted": "Aceptado",
-  "sunat_status:rejected": "Rechazado",
-  "sunat_status:error": "Con error",
-  "sunat_status:pending": "Pendiente de envío",
-  // Tipos de pedido
-  "type:dine_in": "En el local",
-  "type:takeout": "Para llevar",
-  "type:delivery": "Reparto",
+  "sunat_status:accepted": "Accepted",
+  "sunat_status:rejected": "Rejected",
+  "sunat_status:error": "Error",
+  "sunat_status:pending": "Pending submission",
+  // Order types
+  "type:dine_in": "Dine-in",
+  "type:takeout": "Takeout",
+  "type:delivery": "Delivery",
 };
 
 // ── Formateo ────────────────────────────────────────────────────────────────
@@ -209,9 +209,9 @@ export function labelFor(key: string): string {
  * incrusta componentes.
  */
 export function formatValue(key: string, value: unknown): string {
-  if (value === null || value === undefined || value === "") return "sin definir";
+  if (value === null || value === undefined || value === "") return "not set";
 
-  if (typeof value === "boolean") return value ? "Sí" : "No";
+  if (typeof value === "boolean") return value ? "Yes" : "No";
 
   if (typeof value === "number") {
     if (MONEY_FIELDS.has(key)) return soles(value);
@@ -236,11 +236,11 @@ export function formatValue(key: string, value: unknown): string {
   }
 
   if (Array.isArray(value)) {
-    if (value.length === 0) return "ninguno";
+    if (value.length === 0) return "none";
     if (value.every((v) => typeof v !== "object" || v === null)) {
       return value.map((v) => formatValue(key, v)).join(", ");
     }
-    return `${value.length} ${value.length === 1 ? "elemento" : "elementos"}`;
+    return `${value.length} ${value.length === 1 ? "item" : "items"}`;
   }
 
   if (typeof value === "object") {
@@ -249,7 +249,7 @@ export function formatValue(key: string, value: unknown): string {
     for (const nameKey of ["name", "number", "title", "label"]) {
       if (typeof obj[nameKey] === "string") return obj[nameKey] as string;
     }
-    return "(varios datos)";
+    return "(multiple values)";
   }
 
   return String(value);
@@ -354,7 +354,7 @@ export function buildChanges(before: unknown, after: unknown): ChangeRow[] {
         changed: informadoDespues && !sameValue(b, a),
       };
     })
-    .sort((x, y) => Number(y.changed) - Number(x.changed) || x.label.localeCompare(y.label, "es"));
+    .sort((x, y) => Number(y.changed) - Number(x.changed) || x.label.localeCompare(y.label, "en"));
 }
 
 /** ¿El payload venía recortado por tamaño? */

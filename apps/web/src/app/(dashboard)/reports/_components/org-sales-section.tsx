@@ -67,20 +67,20 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
       });
     }
     downloadCsv(
-      `consolidado_sedes_${startDate}_${endDate}`,
+      `branch_summary_${startDate}_${endDate}`,
       [
-        { header: "Sede", value: (r: OrgBranchSalesRow & { isTotal?: boolean }) => r.branchName },
+        { header: "Branch", value: (r: OrgBranchSalesRow & { isTotal?: boolean }) => r.branchName },
         {
-          header: "Estado",
+          header: "Status",
           value: (r: OrgBranchSalesRow & { isTotal?: boolean }) =>
-            r.isTotal ? "" : r.isActive ? "Activa" : "Inactiva",
+            r.isTotal ? "" : r.isActive ? "Active" : "Inactive",
         },
-        { header: "Órdenes", value: (r: OrgBranchSalesRow) => r.totalOrders },
-        { header: "Ingresos (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalRevenue) },
-        { header: "IGV (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalTax) },
-        { header: "Descuentos (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalDiscount) },
+        { header: "Orders", value: (r: OrgBranchSalesRow) => r.totalOrders },
+        { header: "Revenue (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalRevenue) },
+        { header: "IGV / VAT (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalTax) },
+        { header: "Discounts (S/)", value: (r: OrgBranchSalesRow) => csvMoney(r.totalDiscount) },
         {
-          header: "Ticket promedio (S/)",
+          header: "Avg. ticket (S/)",
           value: (r: OrgBranchSalesRow) => csvMoney(r.averageOrderValue),
         },
       ],
@@ -91,43 +91,43 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
   const columns: SortColumn<OrgBranchSalesRow>[] = [
     {
       key: "name",
-      header: "Sede",
+      header: "Branch",
       value: (r) => r.branchName,
       defaultDirection: "asc",
       cell: (r) => (
         <div>
           <p className="font-medium">{r.branchName}</p>
           {!r.isActive && (
-            <p className="text-xs text-muted-foreground">Sede desactivada</p>
+            <p className="text-xs text-muted-foreground">Branch deactivated</p>
           )}
         </div>
       ),
     },
-    { key: "orders", header: "Órdenes", value: (r) => r.totalOrders, align: "right" },
+    { key: "orders", header: "Orders", value: (r) => r.totalOrders, align: "right" },
     {
       key: "revenue",
-      header: "Ingresos",
+      header: "Revenue",
       value: (r) => r.totalRevenue,
       align: "right",
       cell: (r) => <span className="font-medium">{formatCurrency(r.totalRevenue)}</span>,
     },
     {
       key: "tax",
-      header: "IGV",
+      header: "IGV / VAT",
       value: (r) => r.totalTax,
       align: "right",
       cell: (r) => formatCurrency(r.totalTax),
     },
     {
       key: "discount",
-      header: "Descuentos",
+      header: "Discounts",
       value: (r) => r.totalDiscount,
       align: "right",
       cell: (r) => formatCurrency(r.totalDiscount),
     },
     {
       key: "avg",
-      header: "Ticket promedio",
+      header: "Avg. ticket",
       value: (r) => r.averageOrderValue,
       align: "right",
       cell: (r) => formatCurrency(r.averageOrderValue),
@@ -138,15 +138,15 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
     <Card>
       <CardHeader className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
         <div>
-          <CardTitle>Consolidado de todas las sedes</CardTitle>
+          <CardTitle>All branches summary</CardTitle>
           <p className="text-sm text-muted-foreground mt-1">
-            Ventas completadas del {periodLabel}, sede por sede y con el total de la cadena.
+            Completed sales from {periodLabel}, branch by branch with organization total.
           </p>
         </div>
         {isFetching && !isLoading && (
           <span className="text-xs text-muted-foreground inline-flex items-center gap-2">
             <RefreshCw className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-            Actualizando…
+            Updating…
           </span>
         )}
       </CardHeader>
@@ -157,11 +157,11 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
             className="p-4 rounded-lg border border-destructive/50 bg-destructive/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
           >
             <p className="text-sm text-destructive">
-              No se pudo cargar el consolidado: {(error as Error).message}
+              Could not load summary: {(error as Error).message}
             </p>
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : isLoading ? (
@@ -175,29 +175,29 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
           </div>
         ) : branches.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-6">
-            No tienes sedes asignadas, así que no hay nada que consolidar.
+            You have no assigned branches, so there is nothing to summarize.
           </p>
         ) : (
           <>
             {totals && (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                 <Figure
-                  label="Sedes"
+                  label="Branches"
                   value={String(totals.branches)}
-                  hint="Incluidas las que no vendieron"
+                  hint="Includes branches with no sales"
                 />
-                <Figure label="Órdenes completadas" value={String(totals.totalOrders)} />
-                <Figure label="Ingresos de la cadena" value={formatCurrency(totals.totalRevenue)} />
+                <Figure label="Completed orders" value={String(totals.totalOrders)} />
+                <Figure label="Chain revenue" value={formatCurrency(totals.totalRevenue)} />
                 <Figure
-                  label="Ticket promedio"
+                  label="Avg. ticket"
                   value={formatCurrency(totals.averageOrderValue)}
-                  hint="Ingresos ÷ órdenes de toda la cadena"
+                  hint="Revenue ÷ orders across the chain"
                 />
               </div>
             )}
 
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-semibold">Detalle por sede</h3>
+              <h3 className="font-semibold">Breakdown by branch</h3>
               <Button
                 type="button"
                 variant="outline"
@@ -205,7 +205,7 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
                 onClick={exportBranches}
               >
                 <Download className="h-4 w-4 mr-2" aria-hidden="true" />
-                Exportar consolidado (CSV)
+                Export summary (CSV)
               </Button>
             </div>
 
@@ -214,12 +214,12 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
               rows={branches}
               rowKey={(r) => r.branchId}
               initialSort={{ key: "revenue", direction: "desc" }}
-              caption="Ventas por sede en el periodo seleccionado"
-              emptyMessage="No hay sedes que mostrar."
+              caption="Sales by branch in the selected period"
+              emptyMessage="No branches to display."
               footer={
                 totals && (
                   <tr className="font-semibold">
-                    <td className="py-2 px-2">Total de la cadena</td>
+                    <td className="py-2 px-2">Chain total</td>
                     <td className="py-2 px-2 text-right tabular-nums">{totals.totalOrders}</td>
                     <td className="py-2 px-2 text-right tabular-nums">
                       {formatCurrency(totals.totalRevenue)}
@@ -239,10 +239,10 @@ export function OrgSalesSection({ startDate, endDate, enabled }: OrgSalesSection
             />
 
             <section className="space-y-3">
-              <h3 className="font-semibold">Métodos de cobro de la cadena</h3>
+              <h3 className="font-semibold">Chain payment methods</h3>
               {paymentMethods.length === 0 ? (
                 <p className="text-sm text-muted-foreground">
-                  No se registraron cobros en este periodo.
+                  No payments recorded in this period.
                 </p>
               ) : (
                 <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">

@@ -56,11 +56,11 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
 
   const handleOrgSave = async () => {
     if (rucInvalido) {
-      toast.error("El RUC debe tener 11 dígitos y empezar por 10, 15, 17 o 20");
+      toast.error("RUC must be 11 digits and start with 10, 15, 17, or 20");
       return;
     }
     if (!orgForm.name.trim()) {
-      toast.error("El nombre de la organización no puede estar vacío");
+      toast.error("Organization name cannot be empty");
       return;
     }
     try {
@@ -70,19 +70,19 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
         ruc: rucLimpio || null,
         legalName: orgForm.legalName.trim() || null,
       });
-      toast.success("Datos de la organización guardados");
+      toast.success("Organization details saved");
     } catch (err: any) {
-      toast.error(err.message || "No se pudieron guardar los datos de la organización");
+      toast.error(err.message || "Could not save organization details");
     }
   };
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Organización</CardTitle>
+        <CardTitle>Organization</CardTitle>
         <CardDescription>
-          Nombre, logo y datos fiscales del negocio. El RUC y la razón social se
-          imprimen en los tickets y son obligatorios para emitir comprobantes.
+          Business name, logo, and tax details. RUC and legal name are printed on
+          receipts and are required to issue electronic invoices.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -92,11 +92,11 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
           >
             <p className="text-sm text-destructive">
-              No se pudieron cargar los datos: {(orgError as Error).message}
+              Could not load data: {(orgError as Error).message}
             </p>
             <Button variant="outline" size="sm" className="h-10" onClick={() => void refetchOrg()}>
               <RefreshCw className={`h-4 w-4 mr-2 ${orgFetching ? "animate-spin" : ""}`} />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : orgLoading ? (
@@ -109,12 +109,12 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
           <>
             {!canWrite && (
               <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-                Solo el administrador de la organización puede modificar estos datos.
+                Only the organization administrator can modify these details.
               </p>
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="orgName">Nombre comercial</Label>
+              <Label htmlFor="orgName">Trade name</Label>
               <Input
                 id="orgName"
                 className="h-10"
@@ -123,15 +123,15 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                 onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                El nombre con el que te conoce el cliente. Aparece en la carta y en el panel.
+                The name customers know you by. Shown on the menu and in the dashboard.
               </p>
             </div>
 
             <div className="rounded-lg border p-4 space-y-4">
               <div>
-                <p className="text-sm font-medium">Datos del emisor</p>
+                <p className="text-sm font-medium">Issuer details</p>
                 <p className="text-xs text-muted-foreground">
-                  Identifican al negocio ante SUNAT y ante el cliente.
+                  Identify your business to SUNAT and to customers.
                 </p>
               </div>
 
@@ -142,15 +142,16 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                 >
                   <AlertTriangle className="h-4 w-4 mt-0.5 shrink-0 text-amber-600" />
                   <p className="text-xs">
-                    Todavía no has registrado el RUC. Los tickets se imprimen sin el dato
-                    que identifica al negocio y no podrás emitir comprobantes electrónicos.
+                    You have not registered a RUC yet. Receipts print without the tax ID
+                    identifying your business, and you will not be able to issue electronic
+                    invoices.
                   </p>
                 </div>
               )}
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="orgRuc">RUC</Label>
+                  <Label htmlFor="orgRuc">RUC (Tax ID)</Label>
                   <Input
                     id="orgRuc"
                     className="h-10 font-mono"
@@ -167,16 +168,16 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                   />
                   {rucInvalido ? (
                     <p id="orgRucHelp" role="alert" className="text-xs text-destructive">
-                      El RUC debe tener 11 dígitos y empezar por 10, 15, 17 o 20.
+                      RUC must be 11 digits and start with 10, 15, 17, or 20.
                     </p>
                   ) : (
                     <p id="orgRucHelp" className="text-xs text-muted-foreground">
-                      11 dígitos. Déjalo vacío solo si aún no estás formalizado.
+                      11 digits. Leave blank only if you are not yet registered.
                     </p>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="orgLegalName">Razón social</Label>
+                  <Label htmlFor="orgLegalName">Legal name</Label>
                   <Input
                     id="orgLegalName"
                     className="h-10"
@@ -187,7 +188,7 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                     onChange={(e) => setOrgForm({ ...orgForm, legalName: e.target.value })}
                   />
                   <p className="text-xs text-muted-foreground">
-                    Tal como figura en tu ficha RUC. Puede diferir del nombre comercial.
+                    Exactly as it appears on your SUNAT RUC record. May differ from trade name.
                   </p>
                 </div>
               </div>
@@ -200,7 +201,7 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                   <div className="flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/30">
                     <img
                       src={orgForm.logoUrl}
-                      alt="Logo de la organización"
+                      alt="Organization logo"
                       className="h-full w-full object-contain p-1.5"
                     />
                   </div>
@@ -215,28 +216,28 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
                   >
                     <Upload className="h-4 w-4 mr-2" />
                     {uploadImage.isPending
-                      ? "Subiendo..."
+                      ? "Uploading..."
                       : orgForm.logoUrl
-                        ? "Cambiar logo"
-                        : "Subir logo"}
+                        ? "Change logo"
+                        : "Upload logo"}
                   </Button>
-                  <p className="text-xs text-muted-foreground">JPEG, PNG, WebP o GIF. Máximo 5 MB.</p>
+                  <p className="text-xs text-muted-foreground">JPEG, PNG, WebP, or GIF. Max 5 MB.</p>
                 </div>
                 <input
                   ref={logoFileRef}
                   type="file"
                   accept="image/jpeg,image/png,image/webp,image/gif"
                   className="hidden"
-                  aria-label="Archivo del logo"
+                  aria-label="Logo file"
                   onChange={async (e) => {
                     const file = e.target.files?.[0];
                     if (!file) return;
                     try {
                       const result = await uploadImage.mutateAsync({ file, type: "logo" });
                       setOrgForm((prev) => ({ ...prev, logoUrl: result.url }));
-                      toast.success("Logo subido correctamente");
+                      toast.success("Logo uploaded successfully");
                     } catch (err: any) {
-                      toast.error(err.message || "No se pudo subir el logo");
+                      toast.error(err.message || "Could not upload logo");
                     }
                     if (logoFileRef.current) logoFileRef.current.value = "";
                   }}
@@ -246,7 +247,7 @@ export function OrgTab({ canWrite }: { canWrite: boolean }) {
 
             {canWrite && (
               <Button className="h-10" onClick={handleOrgSave} disabled={updateOrg.isPending}>
-                {updateOrg.isPending ? "Guardando..." : "Guardar cambios"}
+                {updateOrg.isPending ? "Saving..." : "Save changes"}
               </Button>
             )}
           </>

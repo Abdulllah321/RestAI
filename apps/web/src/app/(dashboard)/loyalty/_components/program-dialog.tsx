@@ -28,11 +28,11 @@ export function ProgramDialog({
   const isEdit = !!editData;
 
   const [form, setForm] = useState({
-    name: editData?.name || "Programa de Puntos",
+    name: editData?.name || "Points Program",
     pointsPerCurrencyUnit: editData?.points_per_currency_unit || 1,
     currencyPerPoint: editData?.currency_per_point || 100,
     isActive: editData?.is_active ?? true,
-    // Empty string = nunca expira
+    // Empty string = never expires
     pointsExpireAfterDays:
       editData?.points_expire_after_days != null
         ? String(editData.points_expire_after_days)
@@ -45,7 +45,7 @@ export function ProgramDialog({
     const trimmedDays = form.pointsExpireAfterDays.trim();
     const parsedDays = trimmedDays === "" ? null : parseInt(trimmedDays, 10);
     if (parsedDays != null && (Number.isNaN(parsedDays) || parsedDays < 1)) {
-      toast.error("Los dias de expiracion deben ser un numero mayor o igual a 1");
+      toast.error("Expiration days must be a number greater than or equal to 1");
       return;
     }
 
@@ -63,7 +63,7 @@ export function ProgramDialog({
     mutation.mutate(data, {
       onSuccess: () => {
         onOpenChange(false);
-        toast.success(isEdit ? "Programa actualizado" : "Programa creado exitosamente");
+        toast.success(isEdit ? "Program updated" : "Program created successfully");
       },
       onError: (err) => toast.error(`Error: ${(err as Error).message}`),
     });
@@ -78,15 +78,15 @@ export function ProgramDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar Programa" : "Crear Programa de Fidelización"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Program" : "Create Loyalty Program"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="prog-name">Nombre del programa</Label>
+            <Label htmlFor="prog-name">Program name</Label>
             <Input id="prog-name" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="prog-ppu">Puntos por sol gastado</Label>
+            <Label htmlFor="prog-ppu">Points per sol spent</Label>
             <Input
               id="prog-ppu"
               type="number"
@@ -94,10 +94,10 @@ export function ProgramDialog({
               value={form.pointsPerCurrencyUnit}
               onChange={(e) => setForm((p) => ({ ...p, pointsPerCurrencyUnit: parseInt(e.target.value) || 1 }))}
             />
-            <p className="text-xs text-muted-foreground">Cuantos puntos gana el cliente por cada S/ 1.00 gastado</p>
+            <p className="text-xs text-muted-foreground">How many points the customer earns per S/ 1.00 spent</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="prog-cpp">Valor por punto (centimos)</Label>
+            <Label htmlFor="prog-cpp">Value per point (cents)</Label>
             <Input
               id="prog-cpp"
               type="number"
@@ -105,26 +105,26 @@ export function ProgramDialog({
               value={form.currencyPerPoint}
               onChange={(e) => setForm((p) => ({ ...p, currencyPerPoint: parseInt(e.target.value) || 100 }))}
             />
-            <p className="text-xs text-muted-foreground">Valor en centimos de cada punto al canjear (100 = S/ 1.00)</p>
+            <p className="text-xs text-muted-foreground">Value in cents of each point when redeemed (100 = S/ 1.00)</p>
           </div>
           <div className="space-y-2">
-            <Label htmlFor="prog-expiry">Puntos expiran a los (dias)</Label>
+            <Label htmlFor="prog-expiry">Points expire after (days)</Label>
             <Input
               id="prog-expiry"
               type="number"
               min={1}
-              placeholder="Nunca"
+              placeholder="Never"
               value={form.pointsExpireAfterDays}
               onChange={(e) => setForm((p) => ({ ...p, pointsExpireAfterDays: e.target.value }))}
             />
-            <p className="text-xs text-muted-foreground">Deja vacio para que los puntos nunca expiren</p>
+            <p className="text-xs text-muted-foreground">Leave empty so points never expire</p>
           </div>
 
           {/* Active toggle */}
           <div className="flex items-center justify-between rounded-lg border border-border p-3">
             <div>
-              <Label htmlFor="prog-active" className="cursor-pointer">Programa activo</Label>
-              <p className="text-xs text-muted-foreground">Si esta inactivo, los clientes no acumulan puntos</p>
+              <Label htmlFor="prog-active" className="cursor-pointer">Active program</Label>
+              <p className="text-xs text-muted-foreground">If inactive, customers will not earn points</p>
             </div>
             <label className="flex items-center gap-2 text-sm cursor-pointer">
               <input
@@ -134,27 +134,27 @@ export function ProgramDialog({
                 onChange={(e) => setForm((p) => ({ ...p, isActive: e.target.checked }))}
                 className="h-4 w-4 rounded border-input accent-primary"
               />
-              {form.isActive ? "Activo" : "Inactivo"}
+              {form.isActive ? "Active" : "Inactive"}
             </label>
           </div>
 
           {/* Simulator */}
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
-            <p className="text-sm font-medium text-foreground">Vista previa</p>
+            <p className="text-sm font-medium text-foreground">Preview</p>
             <p className="text-xs text-muted-foreground">
-              Si tu cliente gasta <span className="font-bold text-foreground">S/ {exampleSpend}.00</span>, gana{" "}
-              <span className="font-bold text-primary">{pointsEarned} puntos</span>.
+              If your customer spends <span className="font-bold text-foreground">S/ {exampleSpend}.00</span>, they earn{" "}
+              <span className="font-bold text-primary">{pointsEarned} points</span>.
             </p>
             <p className="text-xs text-muted-foreground">
-              Con <span className="font-bold text-foreground">100 puntos</span> acumulados, puede canjear{" "}
-              <span className="font-bold text-primary">S/ {(100 * pointValue).toFixed(2)}</span> en descuentos.
+              With <span className="font-bold text-foreground">100 points</span> accumulated, they can redeem{" "}
+              <span className="font-bold text-primary">S/ {(100 * pointValue).toFixed(2)}</span> in discounts.
             </p>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button type="submit" disabled={createProgram.isPending || updateProgram.isPending}>
-              {(createProgram.isPending || updateProgram.isPending) ? "Guardando..." : isEdit ? "Guardar Cambios" : "Crear Programa"}
+              {(createProgram.isPending || updateProgram.isPending) ? "Saving..." : isEdit ? "Save Changes" : "Create Program"}
             </Button>
           </DialogFooter>
         </form>

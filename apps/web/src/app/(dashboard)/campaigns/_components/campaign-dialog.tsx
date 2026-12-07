@@ -91,27 +91,27 @@ type Errors = Partial<Record<"name" | "multiplier" | "bonusPoints" | "dates" | "
 function validate(form: FormState): Errors {
   const errors: Errors = {};
 
-  if (!form.name.trim()) errors.name = "Ponle un nombre a la campaña.";
+  if (!form.name.trim()) errors.name = "Give the campaign a name.";
 
   const multiplier = parseIntOrNull(form.multiplier);
   if (multiplier === null) {
-    errors.multiplier = "Escribe un número entero (100 = sin extra).";
+    errors.multiplier = "Enter a whole number (100 = no extra).";
   } else if (multiplier < 100) {
-    errors.multiplier = "Debe ser 100 o más: por debajo restarías puntos al cliente.";
+    errors.multiplier = "Must be 100 or more: anything lower would deduct points from the customer.";
   } else if (multiplier > 10_000) {
-    errors.multiplier = "El máximo es 10000 (100x). Revisa el número.";
+    errors.multiplier = "The maximum is 10000 (100x). Check the number.";
   }
 
   const bonus = parseIntOrNull(form.bonusPoints);
-  if (bonus === null) errors.bonusPoints = "Escribe un número entero mayor o igual a 0.";
-  else if (bonus > 100_000) errors.bonusPoints = "El máximo es 100000 puntos.";
+  if (bonus === null) errors.bonusPoints = "Enter a whole number greater than or equal to 0.";
+  else if (bonus > 100_000) errors.bonusPoints = "The maximum is 100000 points.";
 
   if (form.startsAt && form.endsAt && form.endsAt < form.startsAt) {
-    errors.dates = "La fecha de fin no puede ser anterior a la de inicio.";
+    errors.dates = "End date cannot be earlier than start date.";
   }
 
   if (form.startTime && form.endTime && form.startTime === form.endTime) {
-    errors.times = "La hora de inicio y la de fin no pueden ser la misma.";
+    errors.times = "Start time and end time cannot be the same.";
   }
 
   return errors;
@@ -198,10 +198,10 @@ export function CampaignDialog({
       updateCampaign.mutate(payload, {
         onSuccess: () => {
           onOpenChange(false);
-          toast.success("Campaña actualizada");
+          toast.success("Campaign updated");
         },
         onError: (err) =>
-          toast.error(`No se pudo actualizar la campaña: ${(err as Error).message}`),
+          toast.error(`Could not update campaign: ${(err as Error).message}`),
       });
       return;
     }
@@ -225,10 +225,10 @@ export function CampaignDialog({
       onSuccess: () => {
         setForm(emptyForm());
         onOpenChange(false);
-        toast.success("Campaña creada");
+        toast.success("Campaign created");
       },
       onError: (err) =>
-        toast.error(`No se pudo crear la campaña: ${(err as Error).message}`),
+        toast.error(`Could not create campaign: ${(err as Error).message}`),
     });
   }
 
@@ -236,10 +236,10 @@ export function CampaignDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar campaña" : "Crear campaña"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit campaign" : "Create campaign"}</DialogTitle>
           <DialogDescription>
-            Define el beneficio de puntos y cuándo se aplica. Después podrás anunciarla
-            por correo a un segmento de clientes.
+            Define the points benefit and when it applies. You can then announce it
+            by email to a customer segment.
           </DialogDescription>
         </DialogHeader>
 
@@ -248,13 +248,13 @@ export function CampaignDialog({
           className="max-h-[65vh] space-y-4 overflow-y-auto pr-1"
         >
           <div className="space-y-2">
-            <Label htmlFor="cmp-name">Nombre *</Label>
+            <Label htmlFor="cmp-name">Name *</Label>
             <Input
               id="cmp-name"
               className="h-10"
               value={form.name}
               onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
-              placeholder="Ej.: Happy Hour doble puntos"
+              placeholder="e.g., Happy Hour double points"
               aria-invalid={touched && !!errors.name}
             />
             {touched && errors.name && (
@@ -265,52 +265,52 @@ export function CampaignDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cmp-desc">Descripción</Label>
+            <Label htmlFor="cmp-desc">Description</Label>
             <Input
               id="cmp-desc"
               className="h-10"
               value={form.description}
               onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))}
-              placeholder="Se usa como texto del anuncio si no escribes otro"
+              placeholder="Used as the announcement text if you don't write another"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cmp-status">Estado</Label>
+            <Label htmlFor="cmp-status">Status</Label>
             <Select
               value={form.status}
               onValueChange={(v) => setForm((p) => ({ ...p, status: v as CampaignStatus }))}
             >
               <SelectTrigger id="cmp-status" className="h-10">
-                <SelectValue placeholder="Estado" />
+                <SelectValue placeholder="Status" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Borrador</SelectItem>
-                <SelectItem value="active">Activa</SelectItem>
-                <SelectItem value="paused">Pausada</SelectItem>
-                <SelectItem value="ended">Finalizada</SelectItem>
+                <SelectItem value="draft">Draft</SelectItem>
+                <SelectItem value="active">Active</SelectItem>
+                <SelectItem value="paused">Paused</SelectItem>
+                <SelectItem value="ended">Ended</SelectItem>
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Solo las campañas activas otorgan el beneficio de puntos.
+              Only active campaigns grant the points benefit.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label>Fecha de inicio</Label>
+              <Label>Start date</Label>
               <DatePicker
                 value={form.startsAt}
                 onChange={(v) => setForm((p) => ({ ...p, startsAt: v ?? "" }))}
-                placeholder="Seleccionar..."
+                placeholder="Select..."
               />
             </div>
             <div className="space-y-2">
-              <Label>Fecha de fin</Label>
+              <Label>End date</Label>
               <DatePicker
                 value={form.endsAt}
                 onChange={(v) => setForm((p) => ({ ...p, endsAt: v ?? "" }))}
-                placeholder="Seleccionar..."
+                placeholder="Select..."
               />
             </div>
           </div>
@@ -320,12 +320,12 @@ export function CampaignDialog({
             </p>
           )}
           <p className="-mt-2 text-xs text-muted-foreground">
-            Se guardan como días completos en horario de Lima: la campaña vale hasta el
-            final del día de fin.
+            Saved as full days in Lima time: the campaign stays valid until the
+            end of the end date.
           </p>
 
           <div className="space-y-2">
-            <Label>Días de la semana</Label>
+            <Label>Days of the week</Label>
             <div className="flex flex-wrap gap-2">
               {daysOfWeek.map((day) => {
                 const selected = form.daysOfWeek.includes(day.value);
@@ -348,13 +348,13 @@ export function CampaignDialog({
               })}
             </div>
             <p className="text-xs text-muted-foreground">
-              Sin selección se aplica todos los días.
+              With none selected, it applies every day.
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="cmp-start-time">Hora de inicio</Label>
+              <Label htmlFor="cmp-start-time">Start time</Label>
               <Input
                 id="cmp-start-time"
                 className="h-10"
@@ -364,7 +364,7 @@ export function CampaignDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="cmp-end-time">Hora de fin</Label>
+              <Label htmlFor="cmp-end-time">End time</Label>
               <Input
                 id="cmp-end-time"
                 className="h-10"
@@ -380,14 +380,14 @@ export function CampaignDialog({
             </p>
           )}
           <p className="-mt-2 text-xs text-muted-foreground">
-            Hora de Lima (UTC-5). Déjalo vacío para aplicar todo el día.
+            Lima time (UTC-5). Leave blank to apply all day.
           </p>
 
           <div className="space-y-4 border-t border-border pt-4">
-            <p className="text-sm font-medium text-foreground">Beneficio de puntos</p>
+            <p className="text-sm font-medium text-foreground">Points benefit</p>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
-                <Label htmlFor="cmp-mult">Multiplicador (x100)</Label>
+                <Label htmlFor="cmp-mult">Multiplier (x100)</Label>
                 <Input
                   id="cmp-mult"
                   className="h-10"
@@ -402,12 +402,12 @@ export function CampaignDialog({
                   </p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    100 = 1x (sin extra); 200 = el doble de puntos.
+                    100 = 1x (no extra); 200 = double points.
                   </p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cmp-bonus">Puntos extra</Label>
+                <Label htmlFor="cmp-bonus">Bonus points</Label>
                 <Input
                   id="cmp-bonus"
                   className="h-10"
@@ -422,7 +422,7 @@ export function CampaignDialog({
                   </p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Puntos fijos que se suman a cada pedido.
+                    Fixed points added to every order.
                   </p>
                 )}
               </div>
@@ -435,24 +435,24 @@ export function CampaignDialog({
               >
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
                 <p className="text-xs text-amber-900 dark:text-amber-200">
-                  Con multiplicador 100 y 0 puntos extra, la campaña no da ningún
-                  beneficio: el cliente no notará nada.
+                  With multiplier 100 and 0 bonus points, the campaign gives no
+                  benefit: the customer won&apos;t notice anything.
                 </p>
               </div>
             )}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cmp-tier">Nivel (opcional)</Label>
+            <Label htmlFor="cmp-tier">Tier (optional)</Label>
             <Select
               value={form.tierId || "all"}
               onValueChange={(v) => setForm((p) => ({ ...p, tierId: v === "all" ? "" : v }))}
             >
               <SelectTrigger id="cmp-tier" className="h-10">
-                <SelectValue placeholder="Todos los clientes" />
+                <SelectValue placeholder="All customers" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">Todos los clientes</SelectItem>
+                <SelectItem value="all">All customers</SelectItem>
                 {tiers.map((tier: any) => (
                   <SelectItem key={tier.id} value={tier.id}>
                     {tier.name}
@@ -462,7 +462,7 @@ export function CampaignDialog({
               </SelectContent>
             </Select>
             <p className="text-xs text-muted-foreground">
-              Limita el beneficio a los clientes de un nivel concreto.
+              Restricts the benefit to customers in a specific tier.
             </p>
           </div>
 
@@ -474,16 +474,16 @@ export function CampaignDialog({
               onClick={() => onOpenChange(false)}
               disabled={isPending}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" className="h-10" disabled={isPending}>
               {isEdit
                 ? isPending
-                  ? "Guardando..."
-                  : "Guardar cambios"
+                  ? "Saving..."
+                  : "Save changes"
                 : isPending
-                  ? "Creando..."
-                  : "Crear campaña"}
+                  ? "Creating..."
+                  : "Create campaign"}
             </Button>
           </DialogFooter>
         </form>

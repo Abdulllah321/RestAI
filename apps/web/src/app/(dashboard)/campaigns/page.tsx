@@ -44,10 +44,10 @@ export default function CampaignsPage() {
       { id: campaign.id, status: next },
       {
         onSuccess: () =>
-          toast.success(next === "active" ? "Campaña activada" : "Campaña pausada"),
+          toast.success(next === "active" ? "Campaign activated" : "Campaign paused"),
         onError: (err) =>
           toast.error(
-            `No se pudo cambiar el estado de la campaña: ${(err as Error).message}`,
+            `Could not update campaign status: ${(err as Error).message}`,
           ),
         onSettled: () => setTogglingId(null),
       },
@@ -59,18 +59,18 @@ export default function CampaignsPage() {
     deleteCampaign.mutate(deleteConfirm.id, {
       onSuccess: () => {
         setDeleteConfirm(null);
-        toast.success("Campaña eliminada");
+        toast.success("Campaign deleted");
       },
       onError: (err) =>
-        toast.error(`No se pudo eliminar la campaña: ${(err as Error).message}`),
+        toast.error(`Could not delete campaign: ${(err as Error).message}`),
     });
   }
 
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Campañas"
-        description="Promociones de puntos por horario, día o nivel de cliente, y su anuncio por correo"
+        title="Campaigns"
+        description="Points promotions by schedule, day, or customer tier, and email announcements"
         actions={
           <div className="flex gap-2">
             <Button
@@ -78,15 +78,15 @@ export default function CampaignsPage() {
               className="h-10"
               onClick={() => refetch()}
               disabled={isFetching}
-              aria-label="Actualizar campañas"
+              aria-label="Refresh campaigns"
             >
               <RefreshCw className={`h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-              <span className="ml-2 hidden sm:inline">Actualizar</span>
+              <span className="ml-2 hidden sm:inline">Refresh</span>
             </Button>
             {canCreate && (
               <Button className="h-10" onClick={() => setShowCreate(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                Nueva campaña
+                New campaign
               </Button>
             )}
           </div>
@@ -100,8 +100,8 @@ export default function CampaignsPage() {
       */}
       {!canSend && !isLoading && !error && campaigns.length > 0 && (
         <p className="text-sm text-muted-foreground">
-          Tu rol puede consultar las campañas, pero no crearlas ni anunciarlas por
-          correo.
+          Your role can view campaigns, but cannot create or announce them by
+          email.
         </p>
       )}
 
@@ -111,7 +111,7 @@ export default function CampaignsPage() {
           className="flex flex-col gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <p className="text-sm text-destructive">
-            No se pudieron cargar las campañas: {(error as Error).message}
+            Could not load campaigns: {(error as Error).message}
           </p>
           <Button
             variant="outline"
@@ -120,7 +120,7 @@ export default function CampaignsPage() {
             disabled={isFetching}
           >
             <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-            Reintentar
+            Retry
           </Button>
         </div>
       ) : isLoading ? (
@@ -138,17 +138,17 @@ export default function CampaignsPage() {
           <CardContent className="flex flex-col items-center justify-center py-12 text-center">
             <Megaphone className="mb-4 h-12 w-12 text-muted-foreground" />
             <p className="mb-1 font-medium text-foreground">
-              Todavía no hay campañas creadas
+              No campaigns created yet
             </p>
             <p className="mb-4 max-w-md text-sm text-muted-foreground">
-              Una campaña multiplica los puntos o regala puntos extra en los días y
-              horarios que elijas. Después puedes anunciarla por correo a los clientes
-              que quieras traer de vuelta.
+              A campaign multiplies points or awards bonus points on the days and
+              hours you choose. You can then announce it by email to the customers
+              you want to bring back.
             </p>
             {canCreate && (
               <Button className="h-10" onClick={() => setShowCreate(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                Crear campaña
+                Create campaign
               </Button>
             )}
           </CardContent>
@@ -200,8 +200,8 @@ export default function CampaignsPage() {
         onOpenChange={(v) => {
           if (!v) setDeleteConfirm(null);
         }}
-        title="¿Eliminar esta campaña?"
-        description={`Se eliminará «${deleteConfirm?.name ?? ""}» y dejará de aplicar su beneficio de puntos. Esta acción no se puede deshacer.`}
+        title="Delete this campaign?"
+        description={`"${deleteConfirm?.name ?? ""}" will be deleted and its points benefit will stop applying. This action cannot be undone.`}
         onConfirm={handleDelete}
         loading={deleteCampaign.isPending}
       />

@@ -27,23 +27,23 @@ describe("formatValue", () => {
   });
 
   test("los booleanos se dicen en español", () => {
-    expect(formatValue("is_available", true)).toBe("Sí");
+    expect(formatValue("is_available", true)).toBe("Yes");
     expect(formatValue("is_available", false)).toBe("No");
   });
 
   test("la ausencia de dato se nombra, no se deja en blanco", () => {
-    expect(formatValue("name", null)).toBe("sin definir");
-    expect(formatValue("name", undefined)).toBe("sin definir");
-    expect(formatValue("name", "")).toBe("sin definir");
+    expect(formatValue("name", null)).toBe("not set");
+    expect(formatValue("name", undefined)).toBe("not set");
+    expect(formatValue("name", "")).toBe("not set");
   });
 
   test("los estados y medios de pago se traducen", () => {
-    expect(formatValue("status", "preparing")).toBe("En preparación");
-    expect(formatValue("order_status", "cancelled")).toBe("Cancelada");
-    expect(formatValue("method", "cash")).toBe("Efectivo");
+    expect(formatValue("status", "preparing")).toBe("Preparing");
+    expect(formatValue("order_status", "cancelled")).toBe("Cancelled");
+    expect(formatValue("method", "cash")).toBe("Cash");
     expect(formatValue("method", "yape")).toBe("Yape");
-    expect(formatValue("sunat_status", "accepted")).toBe("Aceptado");
-    expect(formatValue("type", "takeout")).toBe("Para llevar");
+    expect(formatValue("sunat_status", "accepted")).toBe("Accepted");
+    expect(formatValue("type", "takeout")).toBe("Takeout");
   });
 
   test("el día de operación se lee como fecha, no como cadena ISO", () => {
@@ -55,10 +55,10 @@ describe("formatValue", () => {
   });
 
   test("las listas se resumen en vez de volcarse", () => {
-    expect(formatValue("sources", [])).toBe("ninguno");
+    expect(formatValue("sources", [])).toBe("none");
     expect(formatValue("sources", ["qr", "pos"])).toBe("qr, pos");
-    expect(formatValue("orders", [{ id: 1 }, { id: 2 }])).toBe("2 elementos");
-    expect(formatValue("orders", [{ id: 1 }])).toBe("1 elemento");
+    expect(formatValue("orders", [{ id: 1 }, { id: 2 }])).toBe("2 items");
+    expect(formatValue("orders", [{ id: 1 }])).toBe("1 item");
   });
 
   test("un objeto con nombre propio se muestra por su nombre", () => {
@@ -83,10 +83,10 @@ describe("buildChanges", () => {
       completed_orders: 0,
     });
     const porEtiqueta = Object.fromEntries(rows.map((r) => [r.label, r.after]));
-    expect(porEtiqueta["Importe perdonado"]).toBe("S/ 0.00");
-    expect(porEtiqueta["Cobrado"]).toBe("S/ 0.00");
-    expect(porEtiqueta["Facturado"]).toBe("S/ 0.00");
-    expect(porEtiqueta["Órdenes completadas"]).toBe("0");
+    expect(porEtiqueta["Forgiven amount"]).toBe("S/ 0.00");
+    expect(porEtiqueta["Paid"]).toBe("S/ 0.00");
+    expect(porEtiqueta["Billed"]).toBe("S/ 0.00");
+    expect(porEtiqueta["Completed orders"]).toBe("0");
   });
 
   test("solo se marcan como cambiados los campos que de verdad cambiaron", () => {
@@ -96,7 +96,7 @@ describe("buildChanges", () => {
     );
     const cambiados = rows.filter((r) => r.changed);
     expect(cambiados).toHaveLength(1);
-    expect(cambiados[0]!.label).toBe("Nombre");
+    expect(cambiados[0]!.label).toBe("Name");
     expect(cambiados[0]!.before).toBe("Mi Resto");
     expect(cambiados[0]!.after).toBe("Mi Resto Cevichería");
   });
@@ -104,7 +104,7 @@ describe("buildChanges", () => {
   test("los cambios reales van primero", () => {
     const rows = buildChanges({ a_igual: "x", status: "pending" }, { a_igual: "x", status: "ready" });
     expect(rows[0]!.changed).toBe(true);
-    expect(rows[0]!.label).toBe("Estado");
+    expect(rows[0]!.label).toBe("Status");
   });
 
   test("nulo, ausente y vacío significan lo mismo: no hay cambio fantasma", () => {
@@ -116,7 +116,7 @@ describe("buildChanges", () => {
     const rows = buildChanges({ name: "Sede Centro" }, { name: "Sede Centro", phone: "987654321" });
     const cambiados = rows.filter((r) => r.changed);
     expect(cambiados).toHaveLength(1);
-    expect(cambiados[0]!.before).toBe("sin definir");
+    expect(cambiados[0]!.before).toBe("not set");
     expect(cambiados[0]!.after).toBe("987654321");
   });
 
@@ -130,10 +130,10 @@ describe("buildChanges", () => {
     );
     const cambiados = rows.filter((r) => r.changed);
     expect(cambiados.map((r) => r.label).sort()).toEqual([
-      "Plato › Estado",
-      "Plato › Motivo",
+      "Dish › Reason",
+      "Dish › Status",
     ]);
-    expect(cambiados.find((r) => r.label === "Plato › Motivo")!.after).toBe("Se acabó");
+    expect(cambiados.find((r) => r.label === "Dish › Reason")!.after).toBe("Se acabó");
   });
 
   test("los objetos anidados se aplanan con su ruta legible", () => {
@@ -143,7 +143,7 @@ describe("buildChanges", () => {
     );
     const cambiados = rows.filter((r) => r.changed);
     expect(cambiados).toHaveLength(1);
-    expect(cambiados[0]!.label).toBe("Configuración › Tasa de IGV");
+    expect(cambiados[0]!.label).toBe("Settings › IGV / VAT rate");
     expect(cambiados[0]!.before).toBe("18 %");
     expect(cambiados[0]!.after).toBe("10 %");
   });

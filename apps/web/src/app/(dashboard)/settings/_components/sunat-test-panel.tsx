@@ -21,7 +21,7 @@ function Paso({ titulo, ok, detalle, codigo }: PasoProps) {
       )}
       <div className="min-w-0">
         <p className="text-sm font-medium">
-          {titulo}: <span className={ok ? "text-green-600" : "text-destructive"}>{ok ? "correcto" : "falla"}</span>
+          {titulo}: <span className={ok ? "text-green-600" : "text-destructive"}>{ok ? "passed" : "failed"}</span>
         </p>
         {(detalle || codigo) && (
           <p className="mt-0.5 break-words text-xs text-muted-foreground">
@@ -62,7 +62,7 @@ export function SunatTestPanel({ resultado }: { resultado: SunatTestResult }) {
       <div>
         <p className="text-sm font-medium">{resultado.mensaje}</p>
         <p className="mt-1 text-xs text-muted-foreground">
-          Ambiente {resultado.ambiente === "production" ? "producción" : "pruebas (beta)"} ·{" "}
+          Environment: {resultado.ambiente === "production" ? "production" : "testing (beta)"} ·{" "}
           <span className="font-mono break-all">{resultado.endpoint}</span> ·{" "}
           {Math.round(resultado.duracion_ms)} ms
         </p>
@@ -70,22 +70,22 @@ export function SunatTestPanel({ resultado }: { resultado: SunatTestResult }) {
 
       <ul className="grid gap-2 sm:grid-cols-2">
         <Paso
-          titulo="Certificado digital"
+          titulo="Digital certificate"
           ok={!!cert?.presente && !!cert?.valido}
           detalle={
             cert?.motivo ??
-            (cert?.presente ? sujeto || "Certificado válido" : "No hay ningún certificado guardado")
+            (cert?.presente ? sujeto || "Valid certificate" : "No certificate saved")
           }
         />
-        <Paso titulo="Firma del comprobante" ok={resultado.firma.ok} detalle={resultado.firma.motivo} />
+        <Paso titulo="Document signing" ok={resultado.firma.ok} detalle={resultado.firma.motivo} />
         <Paso
-          titulo="Conexión con SUNAT"
+          titulo="SUNAT connection"
           ok={resultado.conexion.ok}
           detalle={resultado.conexion.motivo}
           codigo={resultado.conexion.codigo}
         />
         <Paso
-          titulo="Usuario y clave SOL"
+          titulo="SOL user and password"
           ok={resultado.credenciales.ok}
           detalle={resultado.credenciales.motivo}
           codigo={resultado.credenciales.codigo}
@@ -94,8 +94,8 @@ export function SunatTestPanel({ resultado }: { resultado: SunatTestResult }) {
 
       {!resultado.habilitado && (
         <p className="text-xs text-muted-foreground">
-          Recuerda que el envío a SUNAT sigue desactivado: aunque la prueba salga correcta, los
-          comprobantes no se declararán hasta que actives el interruptor y guardes.
+          Remember that sending to SUNAT is still disabled: even if the test passes,
+          documents will not be reported until you enable the toggle and save.
         </p>
       )}
     </div>

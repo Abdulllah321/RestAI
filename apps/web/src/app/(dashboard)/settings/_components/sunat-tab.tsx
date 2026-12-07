@@ -65,11 +65,11 @@ function leerCertificado(file: File): Promise<CertificadoElegido> {
   const esPem = /\.(pem|crt|cer|key)$/i.test(nombre);
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("No se pudo leer el archivo del certificado"));
+    reader.onerror = () => reject(new Error("Could not read certificate file"));
     reader.onload = () => {
       const resultado = reader.result;
       if (typeof resultado !== "string") {
-        reject(new Error("No se pudo leer el archivo del certificado"));
+        reject(new Error("Could not read certificate file"));
         return;
       }
       if (esPem) {
@@ -209,9 +209,9 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
         ruc: rucEmisor,
         legalName: config?.razon_social || null,
       });
-      toast.success("RUC y razón social copiados a los datos del negocio");
+      toast.success("RUC and legal name copied to business details");
     } catch (err: any) {
-      toast.error(err?.message || "No se pudieron copiar los datos a la organización");
+      toast.error(err?.message || "Could not copy details to organization");
     }
   };
 
@@ -244,13 +244,13 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
   };
 
   const validar = (): string | null => {
-    if (!rucLimpio) return "El RUC del emisor es obligatorio";
-    if (rucInvalido) return "El RUC debe tener 11 dígitos y empezar por 10, 15, 16, 17 o 20";
-    if (!form.razonSocial.trim()) return "La razón social es obligatoria";
-    if (ubigeoInvalido) return "El ubigeo son exactamente 6 dígitos";
-    if (endpointInvalido) return "El endpoint personalizado debe ser una URL válida (https://...)";
+    if (!rucLimpio) return "Issuer RUC is required";
+    if (rucInvalido) return "RUC must be 11 digits and start with 10, 15, 16, 17, or 20";
+    if (!form.razonSocial.trim()) return "Legal name is required";
+    if (ubigeoInvalido) return "Ubigeo must be exactly 6 digits";
+    if (endpointInvalido) return "Custom endpoint must be a valid URL (https://...)";
     if (form.enabled && !puedeActivar) {
-      return "Para activar el envío hacen falta el usuario SOL, la clave SOL y el certificado digital";
+      return "To enable sending, you need a SOL user, SOL password, and digital certificate";
     }
     return null;
   };
@@ -260,10 +260,10 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
       await guardar.mutateAsync(construirPayload());
       setConfirmProduccion(false);
       setResultado(null);
-      toast.success("Configuración de facturación electrónica guardada");
+      toast.success("Electronic invoicing settings saved");
     } catch (err: any) {
       setConfirmProduccion(false);
-      toast.error(err?.message || "No se pudo guardar la configuración de SUNAT");
+      toast.error(err?.message || "Could not save SUNAT settings");
     }
   };
 
@@ -291,22 +291,22 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
       else toast.error(res.mensaje);
     } catch (err: any) {
       setResultado(null);
-      toast.error(err?.message || "No se pudo ejecutar la prueba de conexión");
+      toast.error(err?.message || "Could not run connection test");
     }
   };
 
   const handleCertFile = async (file: File | undefined) => {
     if (!file) return;
     if (file.size > CERT_MAX_BYTES) {
-      toast.error("El certificado no puede pesar más de 1 MB. ¿Seguro que es el archivo correcto?");
+      toast.error("Certificate cannot exceed 1 MB. Are you sure this is the right file?");
       return;
     }
     try {
       const elegido = await leerCertificado(file);
       setCert(elegido);
-      toast.success(`Certificado ${elegido.nombre} listo para guardar`);
+      toast.success(`Certificate ${elegido.nombre} ready to save`);
     } catch (err: any) {
-      toast.error(err?.message || "No se pudo leer el certificado");
+      toast.error(err?.message || "Could not read certificate");
     } finally {
       if (certInputRef.current) certInputRef.current.value = "";
     }
@@ -319,11 +319,11 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
         className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
       >
         <p className="text-sm text-destructive">
-          No se pudo cargar la configuración de SUNAT: {(error as Error).message}
+          Could not load SUNAT settings: {(error as Error).message}
         </p>
         <Button variant="outline" size="sm" className="h-10" onClick={() => void refetch()}>
           <RefreshCw className={cn("h-4 w-4 mr-2", isFetching && "animate-spin")} />
-          Reintentar
+          Retry
         </Button>
       </div>
     );
@@ -345,8 +345,8 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
 
       {!canWrite && (
         <p className="rounded-md border bg-muted/40 p-3 text-xs text-muted-foreground">
-          Puedes consultar la configuración, pero solo el administrador de la organización puede
-          modificarla o probar la conexión.
+          You can view settings, but only the organization administrator can
+          modify them or test the connection.
         </p>
       )}
 
@@ -354,11 +354,11 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Building2 className="h-4 w-4" />
-            Datos del emisor electrónico
+            Electronic issuer details
           </CardTitle>
           <CardDescription>
-            Tal como figuran en tu ficha RUC. Viajan dentro de cada comprobante: un dato
-            equivocado provoca el rechazo de SUNAT.
+            Exactly as shown on your RUC record. These are included in every document:
+            an incorrect value will cause SUNAT rejection.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -371,8 +371,8 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               <div className="min-w-0 space-y-2">
                 <p className="text-xs">
                   {rucDescuadrado
-                    ? `El RUC de los datos del negocio (${rucOrg}) no coincide con el del emisor electrónico (${rucEmisor}). Los tickets impresos llevarían un RUC y los comprobantes electrónicos otro. Corrige el que esté mal antes de emitir.`
-                    : `Tienes ${rucEmisor} como emisor electrónico, pero los datos del negocio siguen sin RUC: los tickets impresos saldrán sin el dato que identifica al local.`}
+                    ? `Your business RUC (${rucOrg}) does not match the electronic issuer RUC (${rucEmisor}). Printed receipts would show one RUC and electronic invoices another. Fix the wrong one before issuing.`
+                    : `You have ${rucEmisor} as electronic issuer, but your business details still have no RUC: printed receipts will omit your business tax ID.`}
                 </p>
                 {puedeEditarOrg && puedeCopiarRuc ? (
                   <Button
@@ -384,14 +384,14 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                     onClick={() => void copiarRucALaOrganizacion()}
                   >
                     {actualizarOrg.isPending
-                      ? "Guardando..."
-                      : "Usar este RUC también en los datos del negocio"}
+                      ? "Saving..."
+                      : "Use this RUC in business details too"}
                   </Button>
                 ) : (
                   <p className="text-xs text-muted-foreground">
                     {puedeEditarOrg
-                      ? "Corrígelo en la pestaña Organización: allí el RUC debe empezar por 10, 15, 17 o 20."
-                      : "Pide al administrador de la organización que lo corrija en la pestaña Organización."}
+                      ? "Fix it in the Organization tab: there, RUC must start with 10, 15, 17, or 20."
+                      : "Ask your organization administrator to fix it in the Organization tab."}
                   </p>
                 )}
               </div>
@@ -400,7 +400,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sunatRuc">RUC del emisor</Label>
+              <Label htmlFor="sunatRuc">Issuer RUC</Label>
               <Input
                 id="sunatRuc"
                 className="h-10 font-mono"
@@ -417,16 +417,16 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               />
               {rucInvalido ? (
                 <p id="sunatRucHelp" role="alert" className="text-xs text-destructive">
-                  11 dígitos que empiezan por 10, 15, 16, 17 o 20.
+                  11 digits starting with 10, 15, 16, 17, or 20.
                 </p>
               ) : (
                 <p id="sunatRucHelp" className="text-xs text-muted-foreground">
-                  Debe ser el mismo RUC con el que están emitidas tus credenciales SOL.
+                  Must be the same RUC your SOL credentials were issued for.
                 </p>
               )}
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatRazonSocial">Razón social</Label>
+              <Label htmlFor="sunatRazonSocial">Legal name</Label>
               <Input
                 id="sunatRazonSocial"
                 className="h-10"
@@ -441,7 +441,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sunatNombreComercial">Nombre comercial (opcional)</Label>
+              <Label htmlFor="sunatNombreComercial">Trade name (optional)</Label>
               <Input
                 id="sunatNombreComercial"
                 className="h-10"
@@ -452,7 +452,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatDireccion">Domicilio fiscal</Label>
+              <Label htmlFor="sunatDireccion">Tax address</Label>
               <Input
                 id="sunatDireccion"
                 className="h-10"
@@ -487,11 +487,11 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 role={ubigeoInvalido ? "alert" : undefined}
                 className={cn("text-xs", ubigeoInvalido ? "text-destructive" : "text-muted-foreground")}
               >
-                {ubigeoInvalido ? "Son exactamente 6 dígitos." : "Código INEI del distrito."}
+                {ubigeoInvalido ? "Must be exactly 6 digits." : "INEI district code."}
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatDepartamento">Departamento</Label>
+              <Label htmlFor="sunatDepartamento">Department</Label>
               <Input
                 id="sunatDepartamento"
                 className="h-10"
@@ -503,7 +503,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatProvincia">Provincia</Label>
+              <Label htmlFor="sunatProvincia">Province</Label>
               <Input
                 id="sunatProvincia"
                 className="h-10"
@@ -515,7 +515,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatDistrito">Distrito</Label>
+              <Label htmlFor="sunatDistrito">District</Label>
               <Input
                 id="sunatDistrito"
                 className="h-10"
@@ -534,17 +534,17 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <KeyRound className="h-4 w-4" />
-            Credenciales y certificado
+            Credentials and certificate
           </CardTitle>
           <CardDescription>
-            Se guardan cifrados en el servidor y NUNCA vuelven a mostrarse. Deja un campo vacío
-            para conservar el valor que ya está guardado.
+            Stored encrypted on the server and NEVER shown again. Leave a field blank
+            to keep the currently saved value.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sunatSolUser">Usuario SOL (secundario)</Label>
+              <Label htmlFor="sunatSolUser">SOL User (secondary)</Label>
               <Input
                 id="sunatSolUser"
                 className="h-10"
@@ -553,19 +553,19 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 disabled={!canWrite}
                 placeholder={
                   config.tiene_credenciales_sol
-                    ? `Configurado (${config.usuario_sol_enmascarado ?? "oculto"}) — escribe para cambiarlo`
+                    ? `Configured (${config.usuario_sol_enmascarado ?? "hidden"}) — type to change`
                     : "MODDATOS"
                 }
                 value={form.solUser}
                 onChange={(e) => setForm({ ...form, solUser: e.target.value })}
               />
               <p className="text-xs text-muted-foreground">
-                Es el usuario secundario de Clave SOL con el perfil de facturación electrónica,
-                no tu usuario principal.
+                The secondary Clave SOL user with electronic invoicing permissions,
+                not your primary user.
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatSolPass">Clave SOL</Label>
+              <Label htmlFor="sunatSolPass">SOL Password</Label>
               <Input
                 id="sunatSolPass"
                 className="h-10"
@@ -575,16 +575,16 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 disabled={!canWrite}
                 placeholder={
                   config.tiene_credenciales_sol
-                    ? "Configurada — escribe para cambiarla"
-                    : "Clave del usuario secundario"
+                    ? "Configured — type to change"
+                    : "Secondary user password"
                 }
                 value={form.solPass}
                 onChange={(e) => setForm({ ...form, solPass: e.target.value })}
               />
               {config.tiene_credenciales_sol && config.secretos_actualizados_en && (
                 <p className="text-xs text-muted-foreground">
-                  Última actualización de las credenciales:{" "}
-                  {new Date(config.secretos_actualizados_en).toLocaleDateString("es-PE", {
+                  Credentials last updated:{" "}
+                  {new Date(config.secretos_actualizados_en).toLocaleDateString("en-US", {
                     day: "2-digit",
                     month: "2-digit",
                     year: "numeric",
@@ -596,10 +596,10 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
           </div>
 
           <div className="space-y-2 rounded-lg border p-4">
-            <Label>Certificado digital</Label>
+            <Label>Digital certificate</Label>
             <p className="text-xs text-muted-foreground">
-              Archivo .pfx o .p12 entregado por tu proveedor (también se admite un .pem con la
-              clave privada incluida). Es lo que firma cada comprobante.
+              .pfx or .p12 file provided by your certificate authority (.pem with private
+              key included is also accepted). Signs every issued document.
             </p>
 
             {cert ? (
@@ -608,25 +608,25 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 <span className="min-w-0 flex-1 truncate text-sm">
                   {cert.nombre}{" "}
                   <span className="text-xs text-muted-foreground">
-                    ({cert.formato.toUpperCase()}) · se subirá al guardar
+                    ({cert.formato.toUpperCase()}) · will upload on save
                   </span>
                 </span>
                 <Button
                   variant="outline"
                   size="sm"
                   className="h-10"
-                  aria-label="Quitar el certificado seleccionado"
+                  aria-label="Remove selected certificate"
                   onClick={() => setCert(null)}
                 >
                   <X className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Quitar</span>
+                  <span className="hidden sm:inline">Remove</span>
                 </Button>
               </div>
             ) : (
               <p className="text-sm">
                 {config.certificado?.presente
-                  ? "Hay un certificado guardado. Sube uno nuevo solo si lo has renovado."
-                  : "Todavía no has subido ningún certificado."}
+                  ? "A certificate is saved. Upload a new one only if you renewed it."
+                  : "You have not uploaded a certificate yet."}
               </p>
             )}
 
@@ -639,20 +639,20 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 onClick={() => certInputRef.current?.click()}
               >
                 <Upload className="h-4 w-4 mr-2" />
-                {config.certificado?.presente ? "Sustituir certificado" : "Subir certificado"}
+                {config.certificado?.presente ? "Replace certificate" : "Upload certificate"}
               </Button>
               <input
                 ref={certInputRef}
                 type="file"
                 accept=".pfx,.p12,.pem,.crt,.cer"
                 className="hidden"
-                aria-label="Archivo del certificado digital"
+                aria-label="Digital certificate file"
                 onChange={(e) => void handleCertFile(e.target.files?.[0])}
               />
             </div>
 
             <div className="space-y-2 pt-2">
-              <Label htmlFor="sunatCertPass">Clave del certificado</Label>
+              <Label htmlFor="sunatCertPass">Certificate password</Label>
               <Input
                 id="sunatCertPass"
                 className="h-10"
@@ -660,14 +660,14 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 autoComplete="new-password"
                 maxLength={200}
                 disabled={!canWrite}
-                placeholder={cert ? "Clave del archivo que acabas de elegir" : "Escribe para cambiarla"}
+                placeholder={cert ? "Password for the file you just selected" : "Type to change"}
                 value={form.certificatePassword}
                 onChange={(e) => setForm({ ...form, certificatePassword: e.target.value })}
               />
               {cert && (
                 <p role="alert" className="text-xs text-amber-600">
-                  Al subir un certificado nuevo se descarta la contraseña anterior: si el archivo
-                  lleva contraseña, escríbela aquí antes de guardar o la firma fallará.
+                  Uploading a new certificate discards the previous password: if the file
+                  has a password, enter it here before saving or signing will fail.
                 </p>
               )}
             </div>
@@ -675,32 +675,32 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="sunatAmbiente">Ambiente</Label>
+              <Label htmlFor="sunatAmbiente">Environment</Label>
               <Select
                 value={form.ambiente}
                 disabled={!canWrite}
                 onValueChange={(v) => setForm({ ...form, ambiente: v === "production" ? "production" : "beta" })}
               >
                 <SelectTrigger id="sunatAmbiente" className="h-10">
-                  <SelectValue placeholder="Selecciona el ambiente" />
+                  <SelectValue placeholder="Select environment" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="beta">Pruebas (beta) — sin validez fiscal</SelectItem>
-                  <SelectItem value="production">Producción — comprobantes reales</SelectItem>
+                  <SelectItem value="beta">Testing (beta) — no tax validity</SelectItem>
+                  <SelectItem value="production">Production — real documents</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Empieza en pruebas, comprueba que la conexión funciona y solo entonces pasa a
-                producción.
+                Start in testing, verify the connection works, and only then switch to
+                production.
               </p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="sunatEndpoint">Endpoint personalizado (opcional)</Label>
+              <Label htmlFor="sunatEndpoint">Custom endpoint (optional)</Label>
               <Input
                 id="sunatEndpoint"
                 className="h-10 font-mono text-xs"
                 disabled={!canWrite}
-                placeholder="Déjalo vacío para usar el oficial de SUNAT"
+                placeholder="Leave blank to use official SUNAT endpoint"
                 value={form.endpointOverride}
                 aria-invalid={endpointInvalido}
                 aria-describedby="sunatEndpointHelp"
@@ -712,8 +712,8 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
                 className={cn("text-xs", endpointInvalido ? "text-destructive" : "text-muted-foreground")}
               >
                 {endpointInvalido
-                  ? "Debe ser una URL completa (https://...)."
-                  : "Solo si un OSE intermedia tus envíos."}
+                  ? "Must be a full URL (https://...)."
+                  : "Only if an OSE proxies your submissions."}
               </p>
             </div>
           </div>
@@ -722,7 +722,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
             type="button"
             role="switch"
             aria-checked={form.enabled}
-            aria-label="Enviar los comprobantes a SUNAT"
+            aria-label="Send documents to SUNAT"
             disabled={!canWrite || (!form.enabled && !puedeActivar)}
             onClick={() => setForm({ ...form, enabled: !form.enabled })}
             className={cn(
@@ -732,13 +732,13 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
             )}
           >
             <span className="min-w-0">
-              <span className="block text-sm font-medium">Enviar los comprobantes a SUNAT</span>
+              <span className="block text-sm font-medium">Send documents to SUNAT</span>
               <span className="block text-xs text-muted-foreground">
                 {!puedeActivar
-                  ? "Necesitas el usuario SOL, la clave SOL y el certificado digital antes de poder activarlo."
+                  ? "You need the SOL user, SOL password, and digital certificate before enabling this."
                   : form.enabled
-                    ? "Activado: cada boleta o factura se firma y se declara a SUNAT en el momento de emitirla."
-                    : "Desactivado: los comprobantes se numeran en el sistema, pero no se declaran y no tienen valor fiscal."}
+                    ? "Enabled: every boleta or factura is signed and reported to SUNAT upon issuance."
+                    : "Disabled: documents are numbered in the system, but not reported and have no tax validity."}
               </span>
             </span>
             <span
@@ -759,7 +759,7 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
 
           <div className="flex flex-wrap items-center gap-3">
             <Button className="h-10" onClick={handleGuardar} disabled={!canWrite || guardar.isPending}>
-              {guardar.isPending ? "Guardando..." : "Guardar configuración"}
+              {guardar.isPending ? "Saving..." : "Save settings"}
             </Button>
             <Button
               variant="outline"
@@ -768,17 +768,17 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
               disabled={!canWrite || !config.configurado || probar.isPending}
             >
               <PlugZap className={cn("h-4 w-4 mr-2", probar.isPending && "animate-pulse")} />
-              {probar.isPending ? "Probando..." : "Probar conexión"}
+              {probar.isPending ? "Testing..." : "Test connection"}
             </Button>
             {!config.configurado ? (
               <span className="text-xs text-muted-foreground">
-                Guarda primero la configuración para poder probarla.
+                Save settings first in order to test them.
               </span>
             ) : (
               hayCambiosSinGuardar && (
                 <span role="alert" className="text-xs text-amber-600">
-                  La prueba usa la configuración guardada: guarda antes para probar los cambios
-                  que acabas de escribir.
+                  The test uses the saved settings: save first to test the changes you just
+                  entered.
                 </span>
               )
             )}
@@ -793,9 +793,9 @@ export function SunatTab({ canWrite }: { canWrite: boolean }) {
       <ConfirmDialog
         open={confirmProduccion}
         onOpenChange={setConfirmProduccion}
-        title="Vas a pasar a producción"
-        description="A partir de ahora los comprobantes se declararán a SUNAT con validez fiscal real: anularlos exige una comunicación de baja o una nota de crédito. Asegúrate de haber probado la conexión y de que las series son las definitivas. ¿Continuar?"
-        confirmLabel="Sí, emitir en producción"
+        title="You are about to switch to production"
+        description="From now on, documents will be reported to SUNAT with real tax validity: voiding them requires a void communication (comunicación de baja) or a credit note. Make sure you have tested the connection and your series are final. Continue?"
+        confirmLabel="Yes, issue in production"
         variant="destructive"
         loading={guardar.isPending}
         onConfirm={() => void persistir()}

@@ -19,12 +19,12 @@ import { useMenuItems, useCategories } from "@/hooks/use-menu";
 import { toast } from "sonner";
 
 const couponTypeLabels: Record<string, string> = {
-  percentage: "Porcentaje de descuento (%)",
-  fixed: "Monto fijo de descuento",
-  item_free: "Item gratis",
-  item_discount: "Descuento en item especifico",
-  category_discount: "Descuento en categoria",
-  buy_x_get_y: "Compra X lleva Y",
+  percentage: "Percentage discount (%)",
+  fixed: "Fixed discount amount",
+  item_free: "Free item",
+  item_discount: "Specific item discount",
+  category_discount: "Category discount",
+  buy_x_get_y: "Buy X get Y",
 };
 
 function generateCouponCode(): string {
@@ -203,7 +203,7 @@ export function CreateCouponDialog({
       updateCoupon.mutate(payload, {
         onSuccess: () => {
           onOpenChange(false);
-          toast.success("Cupon actualizado exitosamente");
+          toast.success("Coupon updated successfully");
         },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       });
@@ -242,7 +242,7 @@ export function CreateCouponDialog({
         setForm(emptyForm());
         setFixedDiscountInput(formatCentsToSoles(50));
         onOpenChange(false);
-        toast.success("Cupon creado exitosamente");
+        toast.success("Coupon created successfully");
       },
       onError: (err) => toast.error(`Error: ${(err as Error).message}`),
     });
@@ -252,12 +252,12 @@ export function CreateCouponDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Editar Cupon" : "Crear Cupon"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Coupon" : "Create Coupon"}</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4 max-h-[70vh] overflow-y-auto pr-1">
           {/* Code */}
           <div className="space-y-2">
-            <Label htmlFor="cpn-code">Código del cupon</Label>
+            <Label htmlFor="cpn-code">Coupon code</Label>
             {isEdit ? (
               <Input id="cpn-code" value={form.code} disabled readOnly />
             ) : (
@@ -269,29 +269,29 @@ export function CreateCouponDialog({
               </div>
             )}
             {isEdit && (
-              <p className="text-xs text-muted-foreground">El codigo no se puede modificar.</p>
+              <p className="text-xs text-muted-foreground">The code cannot be modified.</p>
             )}
           </div>
 
           {/* Name */}
           <div className="space-y-2">
-            <Label htmlFor="cpn-name">Nombre *</Label>
-            <Input id="cpn-name" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required placeholder="Ej: 10% en tu primera compra" />
+            <Label htmlFor="cpn-name">Name *</Label>
+            <Input id="cpn-name" value={form.name} onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))} required placeholder="e.g., 10% off your first purchase" />
           </div>
 
           {/* Description */}
           <div className="space-y-2">
-            <Label htmlFor="cpn-desc">Descripción</Label>
-            <Input id="cpn-desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} placeholder="Descripción opcional" />
+            <Label htmlFor="cpn-desc">Description</Label>
+            <Input id="cpn-desc" value={form.description} onChange={(e) => setForm((p) => ({ ...p, description: e.target.value }))} placeholder="Optional description" />
           </div>
 
           {/* Type */}
           <div className="space-y-2">
-            <Label htmlFor="cpn-type">Tipo de cupon</Label>
+            <Label htmlFor="cpn-type">Coupon type</Label>
             {isEdit ? (
               <>
                 <Input id="cpn-type" value={couponTypeLabels[form.type] ?? form.type} disabled readOnly />
-                <p className="text-xs text-muted-foreground">El tipo no se puede modificar.</p>
+                <p className="text-xs text-muted-foreground">The type cannot be modified.</p>
               </>
             ) : (
               <Select
@@ -313,15 +313,15 @@ export function CreateCouponDialog({
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Tipo de cupon" />
+                  <SelectValue placeholder="Coupon type" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="percentage">Porcentaje de descuento (%)</SelectItem>
-                  <SelectItem value="fixed">Monto fijo de descuento</SelectItem>
-                  <SelectItem value="item_free">Item gratis</SelectItem>
-                  <SelectItem value="item_discount">Descuento en item especifico</SelectItem>
-                  <SelectItem value="category_discount">Descuento en categoria</SelectItem>
-                  <SelectItem value="buy_x_get_y">Compra X lleva Y</SelectItem>
+                  <SelectItem value="percentage">Percentage discount (%)</SelectItem>
+                  <SelectItem value="fixed">Fixed discount amount</SelectItem>
+                  <SelectItem value="item_free">Free item</SelectItem>
+                  <SelectItem value="item_discount">Specific item discount</SelectItem>
+                  <SelectItem value="category_discount">Category discount</SelectItem>
+                  <SelectItem value="buy_x_get_y">Buy X get Y</SelectItem>
                 </SelectContent>
               </Select>
             )}
@@ -330,15 +330,15 @@ export function CreateCouponDialog({
           {/* Type-specific fields */}
           {form.type === "percentage" && (
             <div className="space-y-2">
-              <Label htmlFor="cpn-pct">Porcentaje de descuento</Label>
+              <Label htmlFor="cpn-pct">Discount percentage</Label>
               <Input id="cpn-pct" type="number" min={1} max={100} value={form.discountValue} onChange={(e) => setForm((p) => ({ ...p, discountValue: parseInt(e.target.value) || 0 }))} />
-              <p className="text-xs text-muted-foreground">Ej: 10 = 10% de descuento</p>
+              <p className="text-xs text-muted-foreground">e.g., 10 = 10% discount</p>
             </div>
           )}
 
           {form.type === "fixed" && (
             <div className="space-y-2">
-              <Label htmlFor="cpn-fixed">Monto de descuento (S/)</Label>
+              <Label htmlFor="cpn-fixed">Discount amount (S/)</Label>
               <Input
                 id="cpn-fixed"
                 type="number"
@@ -353,20 +353,20 @@ export function CreateCouponDialog({
                 }}
               />
               <p className="text-xs text-muted-foreground">
-                En soles: 0.50 = 50 centimos. Se guarda internamente como centimos.
+                In soles: 0.50 = 50 cents. Stored internally as cents.
               </p>
             </div>
           )}
 
           {(form.type === "item_discount" || form.type === "item_free") && (
             <div className="space-y-2">
-              <Label>Item del menu *</Label>
+              <Label>Menu item *</Label>
               <Select value={form.menuItemId || "none"} onValueChange={(v) => setForm((p) => ({ ...p, menuItemId: v === "none" ? "" : v }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar item..." />
+                  <SelectValue placeholder="Select item..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="none">Seleccionar item...</SelectItem>
+                  <SelectItem value="none">Select item...</SelectItem>
                   {menuItems.map((item: any) => (
                     <SelectItem key={item.id} value={item.id}>
                       {item.name} — S/ {(item.price / 100).toFixed(2)}
@@ -379,7 +379,7 @@ export function CreateCouponDialog({
 
           {form.type === "item_discount" && (
             <div className="space-y-2">
-              <Label htmlFor="cpn-dv">Descuento (%)</Label>
+              <Label htmlFor="cpn-dv">Discount (%)</Label>
               <Input id="cpn-dv" type="number" min={1} max={100} value={form.discountValue} onChange={(e) => setForm((p) => ({ ...p, discountValue: parseInt(e.target.value) || 0 }))} />
             </div>
           )}
@@ -387,13 +387,13 @@ export function CreateCouponDialog({
           {form.type === "category_discount" && (
             <>
               <div className="space-y-2">
-                <Label>Categoría *</Label>
+                <Label>Category *</Label>
                 <Select value={form.categoryId || "none"} onValueChange={(v) => setForm((p) => ({ ...p, categoryId: v === "none" ? "" : v }))}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Seleccionar categoria..." />
+                    <SelectValue placeholder="Select category..." />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="none">Seleccionar categoria...</SelectItem>
+                    <SelectItem value="none">Select category...</SelectItem>
                     {categories.map((cat: any) => (
                       <SelectItem key={cat.id} value={cat.id}>
                         {cat.name}
@@ -403,7 +403,7 @@ export function CreateCouponDialog({
                 </Select>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cpn-dv-cat">Descuento (%)</Label>
+                <Label htmlFor="cpn-dv-cat">Discount (%)</Label>
                 <Input id="cpn-dv-cat" type="number" min={1} max={100} value={form.discountValue} onChange={(e) => setForm((p) => ({ ...p, discountValue: parseInt(e.target.value) || 0 }))} />
               </div>
             </>
@@ -412,11 +412,11 @@ export function CreateCouponDialog({
           {form.type === "buy_x_get_y" && (
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="cpn-bx">Compra (X)</Label>
+                <Label htmlFor="cpn-bx">Buy (X)</Label>
                 <Input id="cpn-bx" type="number" min={1} value={form.buyQuantity} onChange={(e) => setForm((p) => ({ ...p, buyQuantity: parseInt(e.target.value) || 1 }))} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cpn-gy">Lleva gratis (Y)</Label>
+                <Label htmlFor="cpn-gy">Get free (Y)</Label>
                 <Input id="cpn-gy" type="number" min={1} value={form.getQuantity} onChange={(e) => setForm((p) => ({ ...p, getQuantity: parseInt(e.target.value) || 1 }))} />
               </div>
             </div>
@@ -424,52 +424,52 @@ export function CreateCouponDialog({
 
           {/* Common limits */}
           <div className="border-t border-border pt-4 space-y-4">
-            <p className="text-sm font-medium text-foreground">Restricciones (opcional)</p>
+            <p className="text-sm font-medium text-foreground">Restrictions (optional)</p>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="cpn-min">Pedido minimo (centimos)</Label>
+                <Label htmlFor="cpn-min">Minimum order (cents)</Label>
                 <Input id="cpn-min" type="number" min={0} value={form.minOrderAmount} onChange={(e) => setForm((p) => ({ ...p, minOrderAmount: parseInt(e.target.value) || 0 }))} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cpn-maxd">Descuento maximo (centimos)</Label>
+                <Label htmlFor="cpn-maxd">Max discount (cents)</Label>
                 <Input id="cpn-maxd" type="number" min={0} value={form.maxDiscountAmount} onChange={(e) => setForm((p) => ({ ...p, maxDiscountAmount: parseInt(e.target.value) || 0 }))} />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="cpn-uses">Usos totales (0 = ilimitado)</Label>
+                <Label htmlFor="cpn-uses">Total uses (0 = unlimited)</Label>
                 <Input id="cpn-uses" type="number" min={0} value={form.maxUsesTotal} onChange={(e) => setForm((p) => ({ ...p, maxUsesTotal: parseInt(e.target.value) || 0 }))} />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="cpn-upc">Usos por cliente</Label>
+                <Label htmlFor="cpn-upc">Uses per customer</Label>
                 <Input id="cpn-upc" type="number" min={1} value={form.maxUsesPerCustomer} onChange={(e) => setForm((p) => ({ ...p, maxUsesPerCustomer: parseInt(e.target.value) || 1 }))} />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Fecha inicio</Label>
+                <Label>Start date</Label>
                 <DatePicker
                   value={form.startsAt}
                   onChange={(v) => setForm((p) => ({ ...p, startsAt: v ?? "" }))}
-                  placeholder="Seleccionar..."
+                  placeholder="Select..."
                 />
               </div>
               <div className="space-y-2">
-                <Label>Fecha fin</Label>
+                <Label>End date</Label>
                 <DatePicker
                   value={form.expiresAt}
                   onChange={(v) => setForm((p) => ({ ...p, expiresAt: v ?? "" }))}
-                  placeholder="Seleccionar..."
+                  placeholder="Select..."
                 />
               </div>
             </div>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancelar</Button>
+            <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
             <Button
               type="submit"
               disabled={
@@ -481,8 +481,8 @@ export function CreateCouponDialog({
               }
             >
               {isEdit
-                ? (isPending ? "Guardando..." : "Guardar Cambios")
-                : (isPending ? "Creando..." : "Crear Cupon")}
+                ? (isPending ? "Saving..." : "Save Changes")
+                : (isPending ? "Creating..." : "Create Coupon")}
             </Button>
           </DialogFooter>
         </form>

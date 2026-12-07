@@ -22,10 +22,10 @@ export function PaymentMethodsChart({ paymentMethods, isLoading }: PaymentMethod
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Métodos de cobro</CardTitle>
+        <CardTitle>Payment methods</CardTitle>
         {!isLoading && paymentMethods.length > 0 && (
           <p className="text-sm text-muted-foreground">
-            {formatCurrency(total)} cobrados, sin contar los cobros anulados.
+            {formatCurrency(total)} collected, excluding voided payments.
           </p>
         )}
       </CardHeader>
@@ -55,7 +55,7 @@ export function PaymentMethodsChart({ paymentMethods, isLoading }: PaymentMethod
                   // el importe para cuadrar con la caja.
                   formatter={(value: number, _name, entry: any) => [
                     `${formatCurrency(value)} (${entry?.payload?.value ?? 0}%)`,
-                    entry?.payload?.name ?? "Importe",
+                    entry?.payload?.name ?? "Amount",
                   ]}
                   contentStyle={{
                     backgroundColor: "var(--card)",
@@ -67,7 +67,7 @@ export function PaymentMethodsChart({ paymentMethods, isLoading }: PaymentMethod
             </ResponsiveContainer>
           ) : (
             <div className="h-full flex items-center justify-center text-sm text-muted-foreground text-center px-4">
-              No se registró ningún cobro en este periodo
+              No payments recorded in this period
             </div>
           )}
         </div>

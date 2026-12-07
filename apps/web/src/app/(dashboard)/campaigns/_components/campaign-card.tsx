@@ -69,7 +69,7 @@ export function CampaignCard({
               {(campaign.multiplier / 100).toFixed(
                 campaign.multiplier % 100 === 0 ? 0 : 2,
               )}
-              x puntos
+              x points
             </Badge>
           )}
           {campaign.bonus_points > 0 && (
@@ -79,7 +79,7 @@ export function CampaignCard({
           )}
           {campaign.multiplier === 100 && campaign.bonus_points === 0 && (
             <Badge variant="outline" className="text-xs text-muted-foreground">
-              Sin beneficio de puntos
+              No points benefit
             </Badge>
           )}
         </div>
@@ -89,8 +89,8 @@ export function CampaignCard({
             <Calendar className="h-3 w-3 shrink-0" />
             <span>
               {startLabel || endLabel
-                ? `${startLabel || "Sin inicio"} — ${endLabel || "Sin fin"}`
-                : "Sin rango de fechas"}
+                ? `${startLabel || "No start"} — ${endLabel || "No end"}`
+                : "No date range"}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -102,7 +102,7 @@ export function CampaignCard({
             <span>
               {campaign.start_time || campaign.end_time
                 ? `${campaign.start_time || "00:00"} — ${campaign.end_time || "23:59"}`
-                : "Todo el día"}
+                : "All day"}
             </span>
           </div>
         </div>
@@ -114,7 +114,7 @@ export function CampaignCard({
         */}
         {isEnded && (
           <p className="text-xs text-muted-foreground">
-            Finalizada: para anunciarla por correo, cámbiala antes a activa.
+            Ended: to announce it by email, switch it to active first.
           </p>
         )}
 
@@ -126,14 +126,14 @@ export function CampaignCard({
             disabled={!canSend || isEnded}
             title={
               isEnded
-                ? "No se puede anunciar una campaña finalizada"
+                ? "Cannot announce an ended campaign"
                 : !canSend
-                  ? "Tu rol no puede enviar anuncios"
-                  : "Anunciar por correo"
+                  ? "Your role cannot send announcements"
+                  : "Announce by email"
             }
           >
             <Megaphone className="mr-2 h-4 w-4" />
-            Anunciar
+            Announce
           </Button>
 
           <Button
@@ -141,8 +141,8 @@ export function CampaignCard({
             className="h-10 w-10 p-0"
             onClick={onToggleStatus}
             disabled={!canEdit || toggling}
-            aria-label={isActive ? "Pausar campaña" : "Activar campaña"}
-            title={isActive ? "Pausar campaña" : "Activar campaña"}
+            aria-label={isActive ? "Pause campaign" : "Activate campaign"}
+            title={isActive ? "Pause campaign" : "Activate campaign"}
           >
             {isActive ? (
               <Pause className="h-4 w-4 text-yellow-600 dark:text-yellow-400" />
@@ -156,8 +156,8 @@ export function CampaignCard({
             className="h-10 w-10 p-0"
             onClick={onEdit}
             disabled={!canEdit}
-            aria-label="Editar campaña"
-            title="Editar campaña"
+            aria-label="Edit campaign"
+            title="Edit campaign"
           >
             <Pencil className="h-4 w-4 text-muted-foreground" />
           </Button>
@@ -167,8 +167,8 @@ export function CampaignCard({
             className="h-10 w-10 p-0"
             onClick={onDelete}
             disabled={!canEdit}
-            aria-label="Eliminar campaña"
-            title="Eliminar campaña"
+            aria-label="Delete campaign"
+            title="Delete campaign"
           >
             <Trash2 className="h-4 w-4 text-destructive" />
           </Button>

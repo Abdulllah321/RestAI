@@ -37,32 +37,32 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6 max-w-4xl">
       <PageHeader
-        title="Configuración"
-        description="Datos del negocio, ajustes de cada sede y facturación electrónica."
+        title="Settings"
+        description="Business details, branch settings, and electronic invoicing."
       />
 
       <Tabs value={activeTab} onValueChange={(v) => setActiveTab(v as TabId)}>
         <TabsList className="h-auto flex-wrap justify-start gap-1">
           <TabsTrigger value="org" className="h-10">
             <Building2 className="h-4 w-4 mr-2" />
-            Organización
+            Organization
           </TabsTrigger>
           <TabsTrigger value="branch" className="h-10">
             <MapPin className="h-4 w-4 mr-2" />
-            Sede
+            Branch
           </TabsTrigger>
           <TabsTrigger value="sedes" className="h-10">
             <Store className="h-4 w-4 mr-2" />
-            Sedes
+            Branches
           </TabsTrigger>
           {puedeVerSunat && (
             <TabsTrigger value="sunat" className="h-10">
               <ReceiptText className="h-4 w-4 mr-2" />
-              Facturación electrónica
+              Electronic Invoicing
               {sunatIncompleta && (
                 <span
                   role="img"
-                  aria-label="Requiere atención"
+                  aria-label="Needs attention"
                   className="ml-2 inline-block h-2 w-2 rounded-full bg-amber-500"
                 />
               )}
@@ -71,7 +71,7 @@ export default function SettingsPage() {
           {puedeVerVoz && (
             <TabsTrigger value="voz" className="h-10">
               <Mic className="h-4 w-4 mr-2" />
-              Mesero por voz
+              Voice Waiter
             </TabsTrigger>
           )}
         </TabsList>

@@ -28,34 +28,34 @@ const CAMPOS: {
 }[] = [
   {
     key: "boleta",
-    label: "Boletas de venta",
-    ayuda: "Comprobante del consumidor final (con o sin DNI).",
+    label: "Sales receipts (Boletas)",
+    ayuda: "Receipt for end consumers (with or without DNI).",
     regla: SERIE_B,
-    error: "La serie de boletas empieza por B y tiene 4 caracteres (ej. B001).",
+    error: "Boleta series starts with B and has 4 characters (e.g. B001).",
     placeholder: "B001",
   },
   {
     key: "factura",
-    label: "Facturas",
-    ayuda: "Comprobante para empresas con RUC.",
+    label: "Invoices (Facturas)",
+    ayuda: "Invoice for businesses with a RUC.",
     regla: SERIE_F,
-    error: "La serie de facturas empieza por F y tiene 4 caracteres (ej. F001).",
+    error: "Factura series starts with F and has 4 characters (e.g. F001).",
     placeholder: "F001",
   },
   {
     key: "nota_credito_boleta",
-    label: "Notas de crédito de boleta",
-    ayuda: "Se usa al anular o corregir una boleta ya aceptada.",
+    label: "Boleta credit notes",
+    ayuda: "Used when voiding or correcting an already accepted boleta.",
     regla: SERIE_B,
-    error: "Empieza por B y tiene 4 caracteres (ej. BC01).",
+    error: "Starts with B and has 4 characters (e.g. BC01).",
     placeholder: "BC01",
   },
   {
     key: "nota_credito_factura",
-    label: "Notas de crédito de factura",
-    ayuda: "Se usa al anular o corregir una factura ya aceptada.",
+    label: "Factura credit notes",
+    ayuda: "Used when voiding or correcting an already accepted factura.",
     regla: SERIE_F,
-    error: "Empieza por F y tiene 4 caracteres (ej. FC01).",
+    error: "Starts with F and has 4 characters (e.g. FC01).",
     placeholder: "FC01",
   },
 ];
@@ -95,10 +95,10 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
     try {
       await guardar.mutateAsync(form);
       setConfirmOpen(false);
-      toast.success("Series de numeración guardadas");
+      toast.success("Numbering series saved");
     } catch (err: any) {
       setConfirmOpen(false);
-      toast.error(err?.message || "No se pudieron guardar las series");
+      toast.error(err?.message || "Could not save series");
     }
   };
 
@@ -107,7 +107,7 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
   // Es irreversible de hecho, así que se confirma enseñando el cambio exacto.
   const handleGuardar = () => {
     if (errores.length > 0) {
-      toast.error("Revisa las series marcadas en rojo antes de guardar");
+      toast.error("Fix the series marked in red before saving");
       return;
     }
     if (!hayCambios) return;
@@ -123,11 +123,12 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Hash className="h-4 w-4" />
-          Series de numeración
+          Numbering series
         </CardTitle>
         <CardDescription>
-          Prefijo de los comprobantes de esta sede. Cambiarlo NO renumera lo ya emitido: el
-          correlativo continúa desde el último número usado en cada serie.
+          Prefix for this branch&apos;s documents. Changing it does NOT renumber
+          already issued documents: numbering continues from the last used number
+          in each series.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -137,11 +138,11 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
             className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4"
           >
             <p className="text-sm text-destructive">
-              No se pudieron cargar las series: {(error as Error).message}
+              Could not load series: {(error as Error).message}
             </p>
             <Button variant="outline" size="sm" className="h-10" onClick={() => void refetch()}>
               <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : isLoading ? (
@@ -196,11 +197,11 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
                 onClick={handleGuardar}
                 disabled={guardar.isPending || errores.length > 0 || !hayCambios}
               >
-                {guardar.isPending ? "Guardando..." : "Guardar series"}
+                {guardar.isPending ? "Saving..." : "Save series"}
               </Button>
             ) : (
               <p className="text-xs text-muted-foreground">
-                Solo el administrador de la organización puede cambiar las series.
+                Only the organization administrator can change numbering series.
               </p>
             )}
           </>
@@ -210,9 +211,9 @@ export function SunatSeriesCard({ canWrite }: { canWrite: boolean }) {
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="Vas a cambiar la numeración de esta sede"
-        description={`${resumenCambios}. Los comprobantes ya emitidos conservan su serie y su número: no se renumera nada. A partir de ahora los nuevos se emitirán con la serie indicada, continuando desde su último correlativo. ¿Continuar?`}
-        confirmLabel="Sí, cambiar las series"
+        title="You are about to change this branch's numbering"
+        description={`${resumenCambios}. Already issued documents keep their series and number: nothing is renumbered. From now on, new documents will be issued with the selected series, continuing from its last sequence number. Continue?`}
+        confirmLabel="Yes, change series"
         variant="destructive"
         loading={guardar.isPending}
         onConfirm={() => void persistir()}

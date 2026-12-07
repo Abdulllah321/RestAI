@@ -17,7 +17,7 @@ export function TopItemsList({ topItems, isLoading }: TopItemsListProps) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Productos más vendidos</CardTitle>
+        <CardTitle>Top-selling items</CardTitle>
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -37,7 +37,7 @@ export function TopItemsList({ topItems, isLoading }: TopItemsListProps) {
           </div>
         ) : topItems.length === 0 ? (
           <p className="text-sm text-muted-foreground text-center py-4">
-            Ningún producto se vendió en este periodo
+            No items were sold in this period
           </p>
         ) : (
           <div className="space-y-3">
@@ -53,7 +53,7 @@ export function TopItemsList({ topItems, isLoading }: TopItemsListProps) {
                   <div>
                     <p className="font-medium text-sm">{item.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {item.totalQuantity} vendidos
+                      {item.totalQuantity} sold
                     </p>
                   </div>
                 </div>

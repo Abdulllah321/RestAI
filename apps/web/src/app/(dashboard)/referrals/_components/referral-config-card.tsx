@@ -49,21 +49,21 @@ function toForm(config: ReferralConfig): FormState {
  */
 function validatePoints(raw: string, label: string): string | null {
   const trimmed = raw.trim();
-  if (trimmed === "") return `Indica cuántos puntos recibe ${label} (0 si no quieres premiarlo).`;
-  if (!/^\d+$/.test(trimmed)) return "Escribe un número entero, sin decimales ni signos.";
+  if (trimmed === "") return `Enter how many points ${label} receives (0 if you don't want to reward them).`;
+  if (!/^\d+$/.test(trimmed)) return "Enter a whole number, with no decimals or signs.";
   const value = Number(trimmed);
-  if (!Number.isFinite(value)) return "Escribe un número entero válido.";
-  if (value > MAX_POINTS) return `El máximo es ${MAX_POINTS.toLocaleString("es-PE")} puntos.`;
+  if (!Number.isFinite(value)) return "Enter a valid whole number.";
+  if (value > MAX_POINTS) return `Maximum is ${MAX_POINTS.toLocaleString("en-US")} points.`;
   return null;
 }
 
 function validateCap(raw: string): string | null {
   const trimmed = raw.trim();
-  if (trimmed === "") return "Indica el tope mensual o desactiva el límite.";
-  if (!/^\d+$/.test(trimmed)) return "Escribe un número entero, sin decimales ni signos.";
+  if (trimmed === "") return "Enter the monthly cap or disable the limit.";
+  if (!/^\d+$/.test(trimmed)) return "Enter a whole number, with no decimals or signs.";
   const value = Number(trimmed);
-  if (value < 1) return "El tope debe ser 1 o más. Para quitarlo, desactiva el límite.";
-  if (value > MAX_CAP) return `El máximo es ${MAX_CAP.toLocaleString("es-PE")} referidos al mes.`;
+  if (value < 1) return "The cap must be 1 or higher. To remove it, disable the limit.";
+  if (value > MAX_CAP) return `Maximum is ${MAX_CAP.toLocaleString("en-US")} referrals per month.`;
   return null;
 }
 
@@ -116,7 +116,7 @@ export function ReferralConfigCard() {
             className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <p className="text-sm text-destructive">
-              No se pudo cargar la configuración de referidos: {(error as Error).message}
+              Could not load referral settings: {(error as Error).message}
             </p>
             <Button
               variant="outline"
@@ -125,7 +125,7 @@ export function ReferralConfigCard() {
               disabled={isFetching}
             >
               <RefreshCw className={`mr-2 h-4 w-4 ${isFetching ? "animate-spin" : ""}`} />
-              Reintentar
+              Retry
             </Button>
           </div>
         </CardContent>
@@ -141,15 +141,15 @@ export function ReferralConfigCard() {
           <Sparkles className="h-10 w-10 text-muted-foreground" />
           <div>
             <p className="font-medium text-foreground">
-              Crea primero un programa de fidelización
+              Create a loyalty program first
             </p>
             <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
-              Los puntos de referido se pagan desde el programa activo. Sin un programa
-              de fidelización activo no hay puntos que repartir.
+              Referral points are paid out from the active program. Without an active
+              loyalty program there are no points to distribute.
             </p>
           </div>
           <Link href="/loyalty">
-            <Button className="h-10">Ir a Fidelización</Button>
+            <Button className="h-10">Go to Loyalty</Button>
           </Link>
         </CardContent>
       </Card>
@@ -158,8 +158,8 @@ export function ReferralConfigCard() {
 
   if (!form) return <CardSkeleton />;
 
-  const referrerError = validatePoints(form.referrerPoints, "quien invita");
-  const refereeError = validatePoints(form.refereePoints, "el invitado");
+  const referrerError = validatePoints(form.referrerPoints, "the referrer");
+  const refereeError = validatePoints(form.refereePoints, "the invitee");
   const capError = form.capEnabled ? validateCap(form.cap) : null;
   const hasErrors = !!(referrerError || refereeError || capError);
 
@@ -193,13 +193,13 @@ export function ReferralConfigCard() {
           setTouched(false);
           toast.success(
             data.referrerPoints === 0 && data.refereePoints === 0
-              ? "Guardado, pero el programa quedó en 0 puntos: no premiará a nadie"
-              : "Guardado. Se aplicará a los referidos que se registren desde ahora",
+              ? "Saved, but the program was left at 0 points: it will not reward anyone"
+              : "Saved. Will apply to referrals registered from now on",
           );
         },
         onError: (err) =>
           toast.error(
-            `No se pudo guardar la configuración de referidos: ${(err as Error).message}`,
+            `Could not save referral settings: ${(err as Error).message}`,
           ),
       },
     );
@@ -214,10 +214,10 @@ export function ReferralConfigCard() {
               <Gift className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <p className="font-medium text-foreground">Cuánto paga un referido</p>
+              <p className="font-medium text-foreground">Referral payout</p>
               <p className="text-sm text-muted-foreground">
-                Puntos que se otorgan cuando el invitado completa su primer pedido.
-                Programa activo: <span className="font-medium">{config.programName}</span>.
+                Points awarded when the invitee completes their first order.
+                Active program: <span className="font-medium">{config.programName}</span>.
               </p>
               {/*
                 El importe se SELLA en el momento en que el invitado se registra
@@ -226,8 +226,8 @@ export function ReferralConfigCard() {
                 referidos que ya estaban abiertos y concluye que no funciona.
               */}
               <p className="mt-1 text-xs text-muted-foreground">
-                Se aplica a los referidos que se registren a partir de ahora: los que ya
-                están pendientes conservan los puntos con los que se registraron.
+                Applies to referrals registered from now on: already pending ones
+                keep the points they were registered with.
               </p>
             </div>
           </div>
@@ -240,9 +240,9 @@ export function ReferralConfigCard() {
           >
             <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <p className="text-sm text-amber-900 dark:text-amber-200">
-              Con 0 puntos, el programa de referidos no premia a nadie: tus clientes
-              pueden invitar, pero ni ellos ni sus invitados reciben nada. Asigna puntos
-              para que el programa funcione.
+              At 0 points, the referral program rewards no one: your customers can
+              invite, but neither they nor their invitees receive anything. Assign
+              points for the program to work.
             </p>
           </div>
         )}
@@ -255,8 +255,8 @@ export function ReferralConfigCard() {
             <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
             <p className="text-sm text-amber-900 dark:text-amber-200">
               {config.referrerPoints === 0
-                ? "Quien invita no recibe nada: sin premio para el promotor, casi nadie comparte su código."
-                : "El invitado no recibe nada: sin premio de bienvenida, el código pierde gancho."}
+                ? "The referrer receives nothing: without a reward for the promoter, almost no one shares their code."
+                : "The invitee receives nothing: without a welcome reward, the code loses its appeal."}
             </p>
           </div>
         )}
@@ -264,7 +264,7 @@ export function ReferralConfigCard() {
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
-              <Label htmlFor="ref-referrer-points">Puntos para quien invita</Label>
+              <Label htmlFor="ref-referrer-points">Points for referrer</Label>
               <Input
                 id="ref-referrer-points"
                 className="h-10"
@@ -290,13 +290,13 @@ export function ReferralConfigCard() {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  El cliente que comparte su código.
+                  The customer who shares their code.
                 </p>
               )}
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="ref-referee-points">Puntos para el invitado</Label>
+              <Label htmlFor="ref-referee-points">Points for invitee</Label>
               <Input
                 id="ref-referee-points"
                 className="h-10"
@@ -322,7 +322,7 @@ export function ReferralConfigCard() {
                 </p>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  El cliente nuevo, al completar su primer pedido.
+                  The new customer, upon completing their first order.
                 </p>
               )}
             </div>
@@ -331,7 +331,7 @@ export function ReferralConfigCard() {
           <div className="space-y-2 border-t border-border pt-4">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-muted-foreground" />
-              <p className="text-sm font-medium text-foreground">Tope antifraude</p>
+              <p className="text-sm font-medium text-foreground">Anti-fraud cap</p>
             </div>
 
             <label
@@ -351,13 +351,13 @@ export function ReferralConfigCard() {
                 }
               />
               <span className="text-sm text-foreground">
-                Limitar cuántos referidos premiados al mes por cliente
+                Limit how many rewarded referrals per month per customer
               </span>
             </label>
 
             {form.capEnabled && (
               <div className="max-w-xs space-y-2 pl-8">
-                <Label htmlFor="ref-cap">Máximo de referidos premiados al mes</Label>
+                <Label htmlFor="ref-cap">Max rewarded referrals per month</Label>
                 <Input
                   id="ref-cap"
                   className="h-10"
@@ -375,8 +375,8 @@ export function ReferralConfigCard() {
                   </p>
                 ) : (
                   <p className="text-xs text-muted-foreground">
-                    Quien invita cobra hasta ese número de referidos al mes; pasado ese
-                    tope deja de cobrar, pero el invitado sigue recibiendo sus puntos.
+                    The referrer earns up to this many referrals per month; beyond this
+                    cap they stop earning, while the invitee still receives their points.
                   </p>
                 )}
               </div>
@@ -384,7 +384,7 @@ export function ReferralConfigCard() {
 
             {!form.capEnabled && (
               <p className="pl-8 text-xs text-muted-foreground">
-                Sin tope: un mismo cliente puede cobrar por todos los amigos que traiga.
+                No cap: the same customer can earn for every friend they bring in.
               </p>
             )}
           </div>
@@ -397,7 +397,7 @@ export function ReferralConfigCard() {
                 disabled={updateConfig.isPending || !dirty}
               >
                 <Save className="mr-2 h-4 w-4" />
-                {updateConfig.isPending ? "Guardando..." : "Guardar configuración"}
+                {updateConfig.isPending ? "Saving..." : "Save settings"}
               </Button>
               {dirty && !updateConfig.isPending && (
                 <Button
@@ -409,18 +409,18 @@ export function ReferralConfigCard() {
                     setTouched(false);
                   }}
                 >
-                  Descartar cambios
+                  Discard changes
                 </Button>
               )}
               {draftBothZero && dirty && (
                 <p className="text-xs text-amber-700 dark:text-amber-400">
-                  Vas a dejar el programa sin premio para nadie.
+                  You will leave the program with no reward for anyone.
                 </p>
               )}
             </div>
           ) : (
             <p className="text-xs text-muted-foreground">
-              Solo un administrador puede cambiar los puntos de referido.
+              Only an administrator can change referral points.
             </p>
           )}
         </form>

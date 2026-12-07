@@ -45,19 +45,19 @@ import { toast } from "sonner";
 
 const tierConfig: Record<string, { label: string; color: string }> = {
   Bronce: {
-    label: "Bronce",
+    label: "Bronze",
     color: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300",
   },
   Plata: {
-    label: "Plata",
+    label: "Silver",
     color: "bg-gray-100 text-gray-800 dark:bg-gray-700/40 dark:text-gray-300",
   },
   Oro: {
-    label: "Oro",
+    label: "Gold",
     color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300",
   },
   Platino: {
-    label: "Platino",
+    label: "Platinum",
     color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300",
   },
 };
@@ -92,11 +92,11 @@ function AdjustPointsDialog({
     if (!customer) return;
     const raw = parseInt(amount, 10);
     if (!Number.isFinite(raw) || raw <= 0) {
-      toast.error("Ingresa una cantidad valida mayor a 0");
+      toast.error("Enter a valid amount greater than 0");
       return;
     }
     if (!reason.trim()) {
-      toast.error("Ingresa un motivo");
+      toast.error("Enter a reason");
       return;
     }
     const signed = direction === "add" ? raw : -raw;
@@ -106,7 +106,7 @@ function AdjustPointsDialog({
         onSuccess: () => {
           reset();
           onOpenChange(false);
-          toast.success("Puntos ajustados");
+          toast.success("Points adjusted");
         },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       },
@@ -117,14 +117,14 @@ function AdjustPointsDialog({
     <Dialog open={!!customer} onOpenChange={(v) => { if (!v) { reset(); onOpenChange(false); } }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Ajustar puntos</DialogTitle>
+          <DialogTitle>Adjust Points</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Cliente: <span className="font-medium text-foreground">{customer?.name}</span>
+            Customer: <span className="font-medium text-foreground">{customer?.name}</span>
             {typeof customer?.points_balance === "number" && (
               <>
-                {" "}- saldo actual{" "}
+                {" "}- current balance{" "}
                 <span className="font-medium text-foreground">
                   {customer.points_balance.toLocaleString()} pts
                 </span>
@@ -138,19 +138,19 @@ function AdjustPointsDialog({
               variant={direction === "add" ? "default" : "outline"}
               onClick={() => setDirection("add")}
             >
-              <ArrowUp className="h-4 w-4 mr-2" />Agregar
+              <ArrowUp className="h-4 w-4 mr-2" />Add
             </Button>
             <Button
               type="button"
               variant={direction === "subtract" ? "default" : "outline"}
               onClick={() => setDirection("subtract")}
             >
-              <ArrowDown className="h-4 w-4 mr-2" />Restar
+              <ArrowDown className="h-4 w-4 mr-2" />Subtract
             </Button>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="adjust-amount">Cantidad de puntos</Label>
+            <Label htmlFor="adjust-amount">Points amount</Label>
             <Input
               id="adjust-amount"
               type="number"
@@ -163,22 +163,22 @@ function AdjustPointsDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="adjust-reason">Motivo *</Label>
+            <Label htmlFor="adjust-reason">Reason *</Label>
             <Input
               id="adjust-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              placeholder="Ej: correccion manual, cortesia, etc."
+              placeholder="e.g., manual correction, courtesy, etc."
               required
             />
           </div>
 
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => { reset(); onOpenChange(false); }}>
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" disabled={adjustPoints.isPending}>
-              {adjustPoints.isPending ? "Guardando..." : "Aplicar ajuste"}
+              {adjustPoints.isPending ? "Saving..." : "Apply adjustment"}
             </Button>
           </DialogFooter>
         </form>
@@ -228,7 +228,7 @@ function MergeDialog({
         onSuccess: () => {
           reset();
           onOpenChange(false);
-          toast.success("Clientes fusionados");
+          toast.success("Customers merged");
         },
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       },
@@ -239,26 +239,26 @@ function MergeDialog({
     <Dialog open={!!target} onOpenChange={(v) => { if (!v) { reset(); onOpenChange(false); } }}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Fusionar clientes</DialogTitle>
+          <DialogTitle>Merge Customers</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <p className="text-sm text-muted-foreground">
-            Se conservara <span className="font-medium text-foreground">{target?.name}</span> y
-            se absorbera el cliente duplicado que elijas (sus puntos, transacciones y pedidos se
-            transferiran). El duplicado sera eliminado. Esta accion no se puede deshacer.
+            <span className="font-medium text-foreground">{target?.name}</span> will be kept and
+            the duplicate customer you select will be absorbed (points, transactions, and orders
+            will be transferred). The duplicate will be deleted. This action cannot be undone.
           </p>
 
           <div className="space-y-2">
-            <Label>Cliente duplicado a fusionar</Label>
+            <Label>Duplicate customer to merge</Label>
             <SearchInput
               value={sourceSearch}
               onChange={setSourceSearch}
-              placeholder="Buscar duplicado..."
+              placeholder="Search duplicate..."
             />
             <div className="max-h-56 overflow-y-auto rounded-lg border border-border divide-y divide-border">
               {filtered.length === 0 ? (
                 <p className="p-3 text-sm text-muted-foreground text-center">
-                  No hay otros clientes en esta pagina. Usa el buscador.
+                  No other customers on this page. Use the search box.
                 </p>
               ) : (
                 filtered.map((c) => (
@@ -273,7 +273,7 @@ function MergeDialog({
                     <div className="min-w-0">
                       <p className="font-medium text-foreground truncate">{c.name}</p>
                       <p className="text-xs text-muted-foreground truncate">
-                        {c.email || c.phone || "Sin contacto"}
+                        {c.email || c.phone || "No contact"}
                       </p>
                     </div>
                     <span className="text-xs text-muted-foreground shrink-0">
@@ -287,14 +287,14 @@ function MergeDialog({
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => { reset(); onOpenChange(false); }}>
-            Cancelar
+            Cancel
           </Button>
           <Button
             variant="destructive"
             disabled={!sourceId || mergeCustomers.isPending}
             onClick={handleMerge}
           >
-            {mergeCustomers.isPending ? "Fusionando..." : "Fusionar"}
+            {mergeCustomers.isPending ? "Merging..." : "Merge"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -325,7 +325,7 @@ function AnonymizeDialog({
       onSuccess: () => {
         reset();
         onOpenChange(false);
-        toast.success("Cliente anonimizado");
+        toast.success("Customer anonymized");
       },
       onError: (err) => toast.error(`Error: ${(err as Error).message}`),
     });
@@ -337,46 +337,46 @@ function AnonymizeDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-destructive">
             <ShieldOff className="h-5 w-5" />
-            Anonimizar cliente
+            Anonymize customer
           </DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 space-y-2">
             <p className="text-sm text-destructive font-medium">
-              Esta accion es irreversible.
+              This action is irreversible.
             </p>
             <p className="text-sm text-muted-foreground">
-              Se eliminaran de forma permanente los datos personales de{" "}
+              Personal data for{" "}
               <span className="font-medium text-foreground">{customer?.name}</span>{" "}
-              (nombre, telefono, email, fecha de nacimiento) en cumplimiento de la Ley
-              29733 de Proteccion de Datos Personales. El historial de pedidos y las
-              metricas agregadas se conservan de forma anonima. No se puede deshacer.
+              (name, phone, email, birth date) will be permanently removed in compliance
+              with Personal Data Protection Law 29733. Order history and aggregated
+              metrics are preserved anonymously. This cannot be undone.
             </p>
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="anonymize-confirm">
-              Escribe <span className="font-semibold text-foreground">ANONIMIZAR</span> para confirmar
+              Type <span className="font-semibold text-foreground">ANONYMIZE</span> to confirm
             </Label>
             <Input
               id="anonymize-confirm"
               value={confirmText}
               onChange={(e) => setConfirmText(e.target.value)}
-              placeholder="ANONIMIZAR"
+              placeholder="ANONYMIZE"
               autoComplete="off"
             />
           </div>
         </div>
         <DialogFooter>
           <Button type="button" variant="outline" onClick={() => { reset(); onOpenChange(false); }}>
-            Cancelar
+            Cancel
           </Button>
           <Button
             variant="destructive"
-            disabled={confirmText.trim().toUpperCase() !== "ANONIMIZAR" || anonymize.isPending}
+            disabled={confirmText.trim().toUpperCase() !== "ANONYMIZE" || anonymize.isPending}
             onClick={handleAnonymize}
           >
-            {anonymize.isPending ? "Anonimizando..." : "Anonimizar"}
+            {anonymize.isPending ? "Anonymizing..." : "Anonymize"}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -417,7 +417,7 @@ export function CustomersTab() {
     exportCustomer.mutate(
       { id: customer.id, name: customer.name },
       {
-        onSuccess: () => toast.success("Datos del cliente exportados"),
+        onSuccess: () => toast.success("Customer data exported"),
         onError: (err) => toast.error(`Error: ${(err as Error).message}`),
       },
     );
@@ -426,9 +426,9 @@ export function CustomersTab() {
   if (error) {
     return (
       <div className="p-4 rounded-lg border border-destructive/50 bg-destructive/10 flex items-center justify-between">
-        <p className="text-sm text-destructive">Error al cargar clientes: {(error as Error).message}</p>
+        <p className="text-sm text-destructive">Error loading customers: {(error as Error).message}</p>
         <Button variant="outline" size="sm" onClick={() => refetch()}>
-          <RefreshCw className="h-4 w-4 mr-2" />Reintentar
+          <RefreshCw className="h-4 w-4 mr-2" />Retry
         </Button>
       </div>
     );
@@ -440,11 +440,11 @@ export function CustomersTab() {
         <SearchInput
           value={search}
           onChange={handleSearch}
-          placeholder="Buscar por nombre, email o telefono..."
+          placeholder="Search by name, email, or phone..."
           className="flex-1"
         />
         <Button onClick={() => setShowCreate(true)}>
-          <Plus className="h-4 w-4 mr-2" />Registrar Cliente
+          <Plus className="h-4 w-4 mr-2" />Register Customer
         </Button>
       </div>
 
@@ -454,10 +454,10 @@ export function CustomersTab() {
             <table className="w-full">
               <thead>
                 <tr className="border-b border-border bg-muted/50">
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Cliente</th>
-                  <th className="text-left p-3 text-sm font-medium text-muted-foreground hidden sm:table-cell">Teléfono</th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground">Customer</th>
+                  <th className="text-left p-3 text-sm font-medium text-muted-foreground hidden sm:table-cell">Phone</th>
                   <th className="text-center p-3 text-sm font-medium text-muted-foreground">Tier</th>
-                  <th className="text-right p-3 text-sm font-medium text-muted-foreground">Puntos</th>
+                  <th className="text-right p-3 text-sm font-medium text-muted-foreground">Points</th>
                   <th className="w-32 p-3" />
                 </tr>
               </thead>
@@ -475,7 +475,7 @@ export function CustomersTab() {
                 ) : customers.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="p-8 text-center text-sm text-muted-foreground">
-                      {debouncedSearch ? "No se encontraron clientes" : "No hay clientes registrados"}
+                      {debouncedSearch ? "No customers found" : "No customers registered"}
                     </td>
                   </tr>
                 ) : (
@@ -491,7 +491,7 @@ export function CustomersTab() {
                               {customer.anonymized_at && (
                                 <span className="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full font-medium bg-muted text-muted-foreground">
                                   <ShieldOff className="h-3 w-3" />
-                                  Anonimizado
+                                  Anonymized
                                 </span>
                               )}
                             </div>
@@ -509,7 +509,7 @@ export function CustomersTab() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              title="Ajustar puntos"
+                              title="Adjust points"
                               onClick={() => setAdjustCustomer(customer)}
                             >
                               <Sparkles className="h-4 w-4" />
@@ -518,7 +518,7 @@ export function CustomersTab() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              title="Fusionar"
+                              title="Merge"
                               onClick={() => setMergeTarget(customer)}
                             >
                               <UsersIcon className="h-4 w-4" />
@@ -527,7 +527,7 @@ export function CustomersTab() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              title="Exportar datos"
+                              title="Export data"
                               disabled={exportCustomer.isPending}
                               onClick={() => handleExport({ id: customer.id, name: customer.name })}
                             >
@@ -537,7 +537,7 @@ export function CustomersTab() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-foreground"
-                              title="Editar"
+                              title="Edit"
                               onClick={() => setEditCustomer(customer)}
                             >
                               <Pencil className="h-4 w-4" />
@@ -547,7 +547,7 @@ export function CustomersTab() {
                                 variant="ghost"
                                 size="icon"
                                 className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                                title="Anonimizar (Ley 29733)"
+                                title="Anonymize (Law 29733)"
                                 onClick={() => setAnonymizeTarget({ id: customer.id, name: customer.name })}
                               >
                                 <ShieldOff className="h-4 w-4" />
@@ -557,7 +557,7 @@ export function CustomersTab() {
                               variant="ghost"
                               size="icon"
                               className="h-8 w-8 text-muted-foreground hover:text-destructive"
-                              title="Eliminar"
+                              title="Delete"
                               onClick={() => setDeleteConfirm({ id: customer.id, name: customer.name })}
                             >
                               <Trash2 className="h-4 w-4" />
@@ -577,7 +577,7 @@ export function CustomersTab() {
       {pagination.totalPages > 1 && (
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {pagination.total} clientes en total
+            {pagination.total} customers total
           </p>
           <div className="flex items-center gap-2">
             <Button
@@ -587,10 +587,10 @@ export function CustomersTab() {
               onClick={() => setPage(page - 1)}
             >
               <ChevronLeft className="h-4 w-4" />
-              Anterior
+              Previous
             </Button>
             <span className="text-sm text-muted-foreground">
-              Pagina {pagination.page} de {pagination.totalPages}
+              Page {pagination.page} of {pagination.totalPages}
             </span>
             <Button
               variant="outline"
@@ -598,7 +598,7 @@ export function CustomersTab() {
               disabled={page >= pagination.totalPages}
               onClick={() => setPage(page + 1)}
             >
-              Siguiente
+              Next
               <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
@@ -638,9 +638,9 @@ export function CustomersTab() {
       <ConfirmDialog
         open={!!deleteConfirm}
         onOpenChange={(v) => !v && setDeleteConfirm(null)}
-        title="Eliminar cliente"
-        description={`Se eliminara a "${deleteConfirm?.name}" y todos sus datos de loyalty (puntos, transacciones, cupones). Los pedidos existentes se conservaran. Esta accion no se puede deshacer.`}
-        confirmLabel="Eliminar"
+        title="Delete customer"
+        description={`"${deleteConfirm?.name}" and all their loyalty data (points, transactions, coupons) will be deleted. Existing orders will be preserved. This action cannot be undone.`}
+        confirmLabel="Delete"
         onConfirm={() => {
           if (deleteConfirm) {
             deleteCustomer.mutate(deleteConfirm.id, {
