@@ -97,7 +97,7 @@ export const errorHandler: ErrorHandler = (err, c) => {
     return c.json(
       {
         success: false,
-        error: { code: "CONFLICT", message: "El registro ya existe o entra en conflicto con uno existente" },
+        error: { code: "CONFLICT", message: "A record with these details already exists" },
       },
       409,
     );
@@ -112,7 +112,7 @@ export const errorHandler: ErrorHandler = (err, c) => {
       success: false,
       error: {
         code: "INTERNAL_ERROR",
-        message: status === 500 ? "Error interno del servidor" : err.message,
+        message: status === 500 ? "Internal server error" : err.message,
       },
     },
     status,

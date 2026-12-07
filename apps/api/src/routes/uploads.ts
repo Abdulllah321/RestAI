@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { AppEnv } from "../types.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware } from "../middleware/tenant.js";
-import { uploadToR2, deleteFromR2, getPublicUrl } from "../lib/r2.js";
+import { uploadToR2, deleteFromR2, getPublicUrl, readLocalUpload } from "../lib/r2.js";
 
 const ALLOWED_TYPES = new Set([
   "image/jpeg",
@@ -79,11 +79,37 @@ function sniffImageType(bytes: Uint8Array): string | null {
   return null;
 }
 
-const uploads = new Hono<AppEnv>();
-uploads.use("*", authMiddleware, tenantMiddleware);
+const PUBLIC_PREFIX = "/api/uploads/public/";
 
-// POST / — Upload single image
-uploads.post("/", async (c) => {
+const uploads = new Hono<AppEnv>();
+
+// GET /api/uploads/public/<key> — Public image serving for local-disk fallback
+uploads.get("/public/*", async (c) => {
+  const rawPath = c.req.path;
+  const idx = rawPath.indexOf(PUBLIC_PREFIX);
+  let key = idx >= 0 ? rawPath.slice(idx + PUBLIC_PREFIX.length) : "";
+  try {
+    key = decodeURIComponent(key);
+  } catch {
+    return c.json({ success: false, error: { code: "BAD_REQUEST", message: "Invalid image key" } }, 400);
+  }
+
+  const file = await readLocalUpload(key);
+  if (!file) {
+    return c.json({ success: false, error: { code: "NOT_FOUND", message: "File not found" } }, 404);
+  }
+
+  return new Response(new Uint8Array(file.data), {
+    status: 200,
+    headers: {
+      "Content-Type": file.contentType,
+      "Cache-Control": "public, max-age=31536000, immutable",
+    },
+  });
+});
+
+// POST / — Upload single image (authenticated)
+uploads.post("/", authMiddleware, tenantMiddleware, async (c) => {
   const tenant = c.get("tenant") as any;
 
   // Reject early on the declared body size before buffering formData, aligned
@@ -96,7 +122,7 @@ uploads.post("/", async (c) => {
         success: false,
         error: {
           code: "BAD_REQUEST",
-          message: "El archivo excede el tamaño máximo de 5MB",
+          message: "File exceeds the 5MB maximum size",
         },
       },
       413,
@@ -110,7 +136,7 @@ uploads.post("/", async (c) => {
     return c.json(
       {
         success: false,
-        error: { code: "BAD_REQUEST", message: "Se requiere un archivo" },
+        error: { code: "BAD_REQUEST", message: "A file is required" },
       },
       400,
     );
@@ -122,7 +148,7 @@ uploads.post("/", async (c) => {
         success: false,
         error: {
           code: "BAD_REQUEST",
-          message: "El archivo excede el tamaño máximo de 5MB",
+          message: "File exceeds the 5MB maximum size",
         },
       },
       400,
@@ -136,7 +162,7 @@ uploads.post("/", async (c) => {
         success: false,
         error: {
           code: "BAD_REQUEST",
-          message: "Tipo de upload inválido. Usa menu, logo o category",
+          message: "Invalid upload type. Use menu, logo, or category",
         },
       },
       400,
@@ -153,7 +179,7 @@ uploads.post("/", async (c) => {
         success: false,
         error: {
           code: "BAD_REQUEST",
-          message: "Tipo de archivo no permitido. Usa JPEG, PNG, WebP o GIF",
+          message: "File type not allowed. Use JPEG, PNG, WebP, or GIF",
         },
       },
       400,
@@ -166,15 +192,16 @@ uploads.post("/", async (c) => {
 
   await uploadToR2(key, buffer, detectedType);
 
-  const url = getPublicUrl(key);
+  const origin = new URL(c.req.url).origin;
+  const url = getPublicUrl(key, origin);
   return c.json({ success: true, data: { url, key } });
 });
 
 // DELETE /api/uploads/<key> — Delete image.
-// <key> is the stored R2 object key: `${organizationId}/${type}/${uuid}.${ext}`.
+// <key> is the stored R2/local object key: `${organizationId}/${type}/${uuid}.${ext}`.
 const ROUTE_PREFIX = "/api/uploads/";
 
-uploads.delete("/*", async (c) => {
+uploads.delete("/*", authMiddleware, tenantMiddleware, async (c) => {
   const tenant = c.get("tenant") as any;
 
   // Derive the real object key by stripping the route prefix. c.req.path is the
@@ -195,7 +222,7 @@ uploads.delete("/*", async (c) => {
     return c.json(
       {
         success: false,
-        error: { code: "BAD_REQUEST", message: "Se requiere la key del archivo" },
+        error: { code: "BAD_REQUEST", message: "File key is required" },
       },
       400,
     );
@@ -212,7 +239,7 @@ uploads.delete("/*", async (c) => {
     return c.json(
       {
         success: false,
-        error: { code: "BAD_REQUEST", message: "Key de archivo inválida" },
+        error: { code: "BAD_REQUEST", message: "Invalid file key" },
       },
       400,
     );
@@ -224,7 +251,7 @@ uploads.delete("/*", async (c) => {
     return c.json(
       {
         success: false,
-        error: { code: "FORBIDDEN", message: "No tienes acceso a este archivo" },
+        error: { code: "FORBIDDEN", message: "You do not have access to this file" },
       },
       403,
     );
@@ -238,7 +265,7 @@ uploads.delete("/*", async (c) => {
       return c.json(
         {
           success: false,
-          error: { code: "NOT_FOUND", message: "Archivo no encontrado" },
+          error: { code: "NOT_FOUND", message: "File not found" },
         },
         404,
       );

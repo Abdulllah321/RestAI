@@ -58,8 +58,9 @@ nul
 coverage/
 .nyc_output/
 
-# Redis / Memurai snapshots
+# Redis / Memurai snapshots & local upload fallback
 dump.rdb
+.local-uploads/
 
 # Secrets / keys (extra safety)
 *.pem
