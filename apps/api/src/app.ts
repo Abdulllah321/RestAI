@@ -63,7 +63,13 @@ app.use(
     maxAge: 86400,
   })
 );
-app.use("*", secureHeaders());
+const defaultSecureHeaders = secureHeaders();
+const publicAssetSecureHeaders = secureHeaders({ crossOriginResourcePolicy: "cross-origin" });
+app.use("*", (c, next) =>
+  c.req.path.startsWith("/api/uploads/public/")
+    ? publicAssetSecureHeaders(c, next)
+    : defaultSecureHeaders(c, next),
+);
 app.use("*", logger());
 app.onError(errorHandler);
 // Topes de peticiones.
