@@ -77,11 +77,11 @@ export function MenuAvailabilityPanel({
         clave,
         titulo:
           clave === "__sin_categoria__"
-            ? "Sin categoría"
-            : nombrePorCategoria.get(clave) ?? "Sin categoría",
-        items: [...items].sort((a, b) => a.name.localeCompare(b.name, "es")),
+            ? "Uncategorized"
+            : nombrePorCategoria.get(clave) ?? "Uncategorized",
+        items: [...items].sort((a, b) => a.name.localeCompare(b.name, "en")),
       }))
-      .sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
+      .sort((a, b) => a.titulo.localeCompare(b.titulo, "en"));
   }, [platos.data, soloAgotados, termino, nombrePorCategoria]);
 
   const totalAgotados = useMemo(
@@ -95,10 +95,10 @@ export function MenuAvailabilityPanel({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[88vh] max-w-2xl flex-col">
         <DialogHeader>
-          <DialogTitle>Disponibilidad de la carta</DialogTitle>
+          <DialogTitle>Menu Availability</DialogTitle>
           <DialogDescription>
-            Retira un plato cuando se acabe y repónlo cuando vuelva a haber. El cambio
-            llega al instante a los comensales y al punto de venta.
+            Take a dish off the menu when it runs out and restock it when available again.
+            Changes update guests and the POS immediately.
           </DialogDescription>
         </DialogHeader>
 
@@ -112,8 +112,8 @@ export function MenuAvailabilityPanel({
               type="search"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar plato"
-              aria-label="Buscar un plato de la carta"
+              placeholder="Search dish"
+              aria-label="Search menu item"
               className="h-11 w-full rounded-xl border border-input bg-background pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
@@ -129,7 +129,7 @@ export function MenuAvailabilityPanel({
             )}
           >
             <Ban className="h-4 w-4" aria-hidden="true" />
-            Solo agotados
+            Sold out only
             {totalAgotados > 0 && (
               <span className="rounded-full bg-destructive/20 px-2 py-0.5 text-xs font-bold tabular-nums text-destructive">
                 {totalAgotados}
@@ -153,7 +153,7 @@ export function MenuAvailabilityPanel({
               <div className="flex items-start gap-2">
                 <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
                 <p className="text-sm text-destructive">
-                  No se pudo cargar la carta: {(platos.error as Error).message}
+                  Could not load menu: {(platos.error as Error).message}
                 </p>
               </div>
               <Button
@@ -162,7 +162,7 @@ export function MenuAvailabilityPanel({
                 onClick={() => platos.refetch()}
               >
                 <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-                Reintentar
+                Retry
               </Button>
             </div>
           ) : !hayResultados ? (
@@ -170,17 +170,17 @@ export function MenuAvailabilityPanel({
               <UtensilsCrossed className="h-10 w-10 text-muted-foreground/40" aria-hidden="true" />
               <p className="text-sm font-semibold text-foreground">
                 {soloAgotados
-                  ? "No hay ningún plato agotado"
+                  ? "No sold-out dishes"
                   : termino
-                    ? `Ningún plato coincide con «${busqueda.trim()}»`
-                    : "Esta sede todavía no tiene platos en la carta"}
+                    ? `No dishes match "${busqueda.trim()}"`
+                    : "This branch has no menu items yet"}
               </p>
               <p className="max-w-sm text-sm text-muted-foreground">
                 {soloAgotados
-                  ? "Toda la carta está disponible ahora mismo."
+                  ? "All menu items are currently available."
                   : termino
-                    ? "Revisa cómo está escrito o borra la búsqueda."
-                    : "Pídele al gerente que dé de alta los platos desde la pantalla de Carta."}
+                    ? "Check the spelling or clear the search."
+                    : "Ask a manager to add items from the Menu page."}
               </p>
             </div>
           ) : (
@@ -219,7 +219,7 @@ export function MenuAvailabilityPanel({
                                 agotado ? "text-destructive" : "text-muted-foreground",
                               )}
                             >
-                              {agotado ? "Agotado en la carta" : "Disponible"}
+                              {agotado ? "Sold out on menu" : "Available"}
                             </p>
                           </div>
 
@@ -229,8 +229,8 @@ export function MenuAvailabilityPanel({
                             onClick={() => alternar(plato.id, plato.name, agotado)}
                             aria-label={
                               agotado
-                                ? `Reponer ${plato.name} en la carta`
-                                : `Marcar ${plato.name} como agotado en la carta`
+                                ? `Restock ${plato.name} on the menu`
+                                : `Mark ${plato.name} as sold out on the menu`
                             }
                             className={cn(
                               "inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border px-4 text-sm font-bold transition-colors disabled:opacity-50",
@@ -242,12 +242,12 @@ export function MenuAvailabilityPanel({
                             {agotado ? (
                               <>
                                 <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                                {ocupado ? "Guardando…" : "Reponer"}
+                                {ocupado ? "Saving…" : "Restock"}
                               </>
                             ) : (
                               <>
                                 <Ban className="h-4 w-4" aria-hidden="true" />
-                                {ocupado ? "Guardando…" : "Sin stock"}
+                                {ocupado ? "Saving…" : "Out of stock"}
                               </>
                             )}
                           </button>

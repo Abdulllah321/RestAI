@@ -150,11 +150,11 @@ export function componerSecciones({
 
     secciones.push({
       id: id || "sin-categoria",
-      titulo: nombres.get(id) ?? "Sin categoría",
+      titulo: nombres.get(id) ?? "Uncategorized",
       oculta: ocultas.has(id),
       nota: termino
-        ? `${suyos.length} ${suyos.length === 1 ? "coincide" : "coinciden"}`
-        : `${suyos.length} ${suyos.length === 1 ? "plato" : "platos"}`,
+        ? `${suyos.length} ${suyos.length === 1 ? "match" : "matches"}`
+        : `${suyos.length} ${suyos.length === 1 ? "item" : "items"}`,
       platos: suyos,
     });
   }
@@ -202,8 +202,8 @@ export function seccionAnclada({
 
   return {
     id: "anclados",
-    titulo: "Los de siempre",
-    nota: `${anclados.length} ${anclados.length === 1 ? "plato" : "platos"}`,
+    titulo: "Favorites",
+    nota: `${anclados.length} ${anclados.length === 1 ? "item" : "items"}`,
     oculta: false,
     anclada: true,
     platos: anclados,

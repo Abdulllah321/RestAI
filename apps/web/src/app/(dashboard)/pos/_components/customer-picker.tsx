@@ -136,12 +136,12 @@ export function CustomerPicker({
   const handleCreate = async () => {
     const name = newName.trim();
     if (!name) {
-      toast.error("El nombre del cliente es obligatorio");
+      toast.error("Customer name is required");
       return;
     }
     const email = newEmail.trim();
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error("El correo no tiene un formato válido");
+      toast.error("Email format is invalid");
       return;
     }
     try {
@@ -157,10 +157,10 @@ export function CustomerPicker({
         email: created.email ?? null,
         pointsBalance: created.loyalty?.points_balance ?? 0,
       });
-      toast.success(`Cliente ${created.name} listo para sumar puntos`);
+      toast.success(`Customer ${created.name} ready to earn points`);
       handleOpenChange(false);
     } catch (err: any) {
-      toast.error(err?.message || "No se pudo crear el cliente");
+      toast.error(err?.message || "Could not create customer");
     }
   };
 
@@ -174,7 +174,7 @@ export function CustomerPicker({
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold">{customer.name}</p>
             <p className="truncate text-[11px] text-muted-foreground">
-              {customer.pointsBalance} {customer.pointsBalance === 1 ? "punto" : "puntos"}
+              {customer.pointsBalance} {customer.pointsBalance === 1 ? "point" : "points"}
               {customer.phone ? ` · ${customer.phone}` : ""}
             </p>
           </div>
@@ -184,7 +184,7 @@ export function CustomerPicker({
             size="icon"
             className="h-10 w-10 shrink-0"
             onClick={() => onChange(null)}
-            aria-label="Quitar el cliente identificado"
+            aria-label="Remove customer"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -195,11 +195,11 @@ export function CustomerPicker({
           variant="outline"
           className="h-11 w-full justify-start gap-2 px-3 text-sm font-medium"
           onClick={() => setOpen(true)}
-          aria-label="Identificar al cliente para que la venta sume puntos"
+          aria-label="Identify customer to earn points on this sale"
         >
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <span className="truncate text-muted-foreground">
-            Identificar cliente (suma puntos)
+            Identify customer (earns points)
           </span>
         </Button>
       )}
@@ -207,40 +207,40 @@ export function CustomerPicker({
       {customer ? (
         <p className="flex items-center gap-1.5 text-[11px] font-medium leading-snug text-primary">
           <Sparkles className="h-3 w-3 shrink-0" />
-          Esta venta sumará puntos a {customer.name}.
+          This sale will earn points for {customer.name}.
         </p>
       ) : (
         <p className="text-[11px] leading-snug text-muted-foreground">
-          Sin cliente identificado la venta no suma puntos.
+          Without an identified customer, this sale won&apos;t earn points.
         </p>
       )}
 
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="flex max-h-[85vh] max-w-lg flex-col">
           <DialogHeader>
-            <DialogTitle>{creating ? "Nuevo cliente" : "Buscar cliente"}</DialogTitle>
+            <DialogTitle>{creating ? "New customer" : "Find customer"}</DialogTitle>
             <DialogDescription>
               {creating
-                ? "Se crea y queda inscrito en fidelización al instante."
-                : "Busca por teléfono, nombre o correo. El cliente identificado sumará los puntos de esta venta."}
+                ? "Created and enrolled in loyalty immediately."
+                : "Search by phone, name, or email. The identified customer will earn points on this sale."}
             </DialogDescription>
           </DialogHeader>
 
           {creating ? (
             <div className="space-y-3 py-1">
               <div className="space-y-1.5">
-                <Label htmlFor="pos-new-customer-name">Nombre *</Label>
+                <Label htmlFor="pos-new-customer-name">Name *</Label>
                 <Input
                   id="pos-new-customer-name"
                   className="h-11"
-                  placeholder="Nombre y apellido"
+                  placeholder="Full name"
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
                   autoFocus
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pos-new-customer-phone">Teléfono</Label>
+                <Label htmlFor="pos-new-customer-phone">Phone</Label>
                 <Input
                   id="pos-new-customer-phone"
                   className="h-11"
@@ -251,17 +251,17 @@ export function CustomerPicker({
                   onChange={(e) => setNewPhone(e.target.value)}
                 />
                 <p className="text-[11px] text-muted-foreground">
-                  Con teléfono no se duplica: si ya existe, se reutiliza su ficha.
+                  Phone prevents duplicates: if it already exists, their profile is reused.
                 </p>
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pos-new-customer-email">Correo</Label>
+                <Label htmlFor="pos-new-customer-email">Email</Label>
                 <Input
                   id="pos-new-customer-email"
                   className="h-11"
                   type="email"
                   inputMode="email"
-                  placeholder="cliente@correo.com"
+                  placeholder="customer@email.com"
                   value={newEmail}
                   onChange={(e) => setNewEmail(e.target.value)}
                 />
@@ -275,7 +275,7 @@ export function CustomerPicker({
                   onClick={() => setCreating(false)}
                   disabled={createCustomer.isPending}
                 >
-                  Volver a buscar
+                  Back to search
                 </Button>
                 <Button
                   type="button"
@@ -286,10 +286,10 @@ export function CustomerPicker({
                   {createCustomer.isPending ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      Creando…
+                      Creating…
                     </>
                   ) : (
-                    "Crear y usar"
+                    "Create & use"
                   )}
                 </Button>
               </div>
@@ -300,11 +300,11 @@ export function CustomerPicker({
                 <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   className="h-11 pl-9"
-                  placeholder="Teléfono, nombre o correo…"
+                  placeholder="Phone, name, or email…"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   autoFocus
-                  aria-label="Buscar cliente por teléfono, nombre o correo"
+                  aria-label="Search customer by phone, name, or email"
                 />
                 {isFetching && (
                   <Loader2 className="absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 animate-spin text-muted-foreground" />
@@ -326,7 +326,7 @@ export function CustomerPicker({
                   >
                     <AlertTriangle className="h-6 w-6 text-destructive" />
                     <p className="text-sm text-muted-foreground">
-                      {(error as Error)?.message || "No se pudo buscar clientes."}
+                      {(error as Error)?.message || "Could not search customers."}
                     </p>
                     <Button
                       type="button"
@@ -336,28 +336,28 @@ export function CustomerPicker({
                       disabled={isFetching}
                     >
                       <RefreshCw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
-                      Reintentar
+                      Retry
                     </Button>
                   </div>
                 ) : results.length === 0 ? (
                   <div className="rounded-xl border border-dashed p-6 text-center">
                     <p className="text-sm font-medium">
                       {debouncedSearch
-                        ? `Ningún cliente coincide con "${debouncedSearch}"`
-                        : "Todavía no hay clientes registrados"}
+                        ? `No customers match "${debouncedSearch}"`
+                        : "No customers registered yet"}
                     </p>
                     <p className="mt-1 text-xs text-muted-foreground">
                       {canCreate
-                        ? "Créalo en el momento y la venta ya sumará puntos."
-                        : "Pide a un responsable que dé de alta al cliente."}
+                        ? "Create them now so this sale earns points."
+                        : "Ask a manager to add the customer."}
                     </p>
                   </div>
                 ) : (
                   <>
                     {totalMatches > results.length && (
                       <p className="px-1 pb-1 text-[11px] text-muted-foreground">
-                        Se muestran {results.length} de {totalMatches} clientes. Afina la
-                        búsqueda con el teléfono para encontrar al tuyo.
+                        Showing {results.length} of {totalMatches} customers. Refine with a phone
+                        number to find yours.
                       </p>
                     )}
                     {results.map((row) => (
@@ -365,7 +365,7 @@ export function CustomerPicker({
                         key={row.id}
                         type="button"
                         onClick={() => select(row)}
-                        aria-label={`Elegir a ${row.name}, ${row.points_balance ?? 0} puntos`}
+                        aria-label={`Select ${row.name}, ${row.points_balance ?? 0} points`}
                         className="flex w-full items-center gap-3 rounded-xl border p-3 text-left transition-colors hover:border-primary/50 hover:bg-accent"
                       >
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted">
@@ -374,7 +374,7 @@ export function CustomerPicker({
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-semibold">{row.name}</p>
                           <p className="truncate text-xs text-muted-foreground">
-                            {row.phone || row.email || "Sin datos de contacto"}
+                            {row.phone || row.email || "No contact info"}
                           </p>
                         </div>
                         <div className="shrink-0 text-right">
@@ -382,7 +382,7 @@ export function CustomerPicker({
                             {row.points_balance ?? 0}
                           </p>
                           <p className="text-[10px] uppercase tracking-wide text-muted-foreground">
-                            {row.tier_name || "puntos"}
+                            {row.tier_name || "points"}
                           </p>
                         </div>
                       </button>
@@ -408,7 +408,7 @@ export function CustomerPicker({
                   }}
                 >
                   <UserPlus className="mr-2 h-4 w-4" />
-                  Crear cliente nuevo
+                  Create new customer
                 </Button>
               )}
             </>

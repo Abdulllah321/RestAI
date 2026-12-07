@@ -21,13 +21,13 @@ type Estado = "available" | "occupied" | "reserved" | "maintenance";
 /** Colores por estado, siempre con su par `dark:`. */
 const ESTADO: Record<Estado, { label: string; accent: string; card: string; dot: string }> = {
   available: {
-    label: "Libre",
+    label: "Available",
     accent: "text-muted-foreground",
     card: "border-border bg-card hover:border-foreground/25",
     dot: "bg-muted-foreground/60",
   },
   occupied: {
-    label: "Ocupada",
+    label: "Occupied",
     accent: "text-blue-700 dark:text-blue-400",
     card:
       "border-blue-300 bg-blue-50/70 hover:border-blue-400 " +
@@ -35,7 +35,7 @@ const ESTADO: Record<Estado, { label: string; accent: string; card: string; dot:
     dot: "bg-blue-600 dark:bg-blue-400",
   },
   reserved: {
-    label: "Reservada",
+    label: "Reserved",
     accent: "text-amber-700 dark:text-amber-400",
     card:
       "border-amber-300 bg-amber-50/60 hover:border-amber-400 " +
@@ -43,7 +43,7 @@ const ESTADO: Record<Estado, { label: string; accent: string; card: string; dot:
     dot: "bg-amber-600 dark:bg-amber-400",
   },
   maintenance: {
-    label: "Sin servicio",
+    label: "Out of service",
     accent: "text-muted-foreground/70",
     card: "border-dashed border-border bg-transparent hover:border-foreground/25",
     dot: "bg-muted-foreground/40",
@@ -54,17 +54,17 @@ const ESTADO: Record<Estado, { label: string; accent: string; card: string; dot:
 const AVISO = {
   request_bill: {
     icon: ReceiptText,
-    label: "Pide la cuenta",
+    label: "Requests bill",
     chip: "bg-violet-600 text-white dark:bg-violet-500",
   },
   call_waiter: {
     icon: Bell,
-    label: "Llama al mozo",
+    label: "Calls waiter",
     chip: "bg-orange-500 text-white dark:bg-orange-500",
   },
   join: {
     icon: Users,
-    label: "Quiere entrar",
+    label: "Wants to join",
     chip: "bg-blue-600 text-white dark:bg-blue-500",
   },
 } as const;
@@ -111,7 +111,7 @@ export function TableTile({
   const sentados =
     ocupada && typeof sesion?.guest_count === "number" ? sesion.guest_count : 0;
 
-  const accionLabel = ocupada ? "Cobrar" : puedeSentar ? "Sentar" : "Reactivar";
+  const accionLabel = ocupada ? "Charge" : puedeSentar ? "Seat" : "Reactivate";
   const AccionIcon = ocupada ? CreditCard : puedeSentar ? Users : RefreshCw;
   const puedeAccion = ocupada ? canCharge : canOperate;
 
@@ -134,7 +134,7 @@ export function TableTile({
         selected && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
       )}
       aria-pressed={selected}
-      aria-label={`Mesa ${table.number}, ${estado.label}`}
+      aria-label={`Table ${table.number}, ${estado.label}`}
     >
       <div className="flex items-start justify-between gap-2">
         <span className="text-[34px] font-extrabold leading-none tracking-[-0.05em] tabular-nums">
@@ -178,7 +178,7 @@ export function TableTile({
           />
         ))}
         <span className="ml-1 whitespace-nowrap text-[11px] text-muted-foreground tabular-nums">
-          {table.capacity} plazas
+          {table.capacity} seats
         </span>
       </div>
 
@@ -186,7 +186,7 @@ export function TableTile({
         <div className="mt-3 flex items-baseline justify-between gap-2">
           <span className="text-[11.5px] text-muted-foreground tabular-nums">
             {sesion.elapsed_minutes}m · {sesion.order_count}{" "}
-            {sesion.order_count === 1 ? "pedido" : "pedidos"}
+            {sesion.order_count === 1 ? "order" : "orders"}
           </span>
           <span className="text-[19px] font-extrabold tracking-[-0.03em] tabular-nums">
             {formatCurrency(sesion.remaining)}
@@ -195,14 +195,14 @@ export function TableTile({
       ) : (
         <p className="mt-3 text-[11.5px] text-muted-foreground">
           {table.status === "reserved"
-            ? "Reservada"
+            ? "Reserved"
             : table.status === "maintenance"
-              ? "Fuera de servicio"
+              ? "Out of service"
               : ocupada
-                ? "Ocupada sin cuenta abierta"
+                ? "Occupied without open tab"
                 : table.short_code
-                  ? `Código ${table.short_code}`
-                  : "Lista para sentar"}
+                  ? `Code ${table.short_code}`
+                  : "Ready to seat"}
         </p>
       )}
 

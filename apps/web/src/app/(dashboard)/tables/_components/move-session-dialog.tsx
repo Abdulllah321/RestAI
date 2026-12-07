@@ -63,14 +63,14 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
         targetTableId: target.id,
       });
       toast.success(
-        `Cuenta movida de la mesa ${result.source.number} a la ${result.target.number}` +
+        `Tab moved from table ${result.source.number} to ${result.target.number}` +
           (result.movedOrders > 0
-            ? ` (${result.movedOrders} ${result.movedOrders === 1 ? "pedido" : "pedidos"})`
+            ? ` (${result.movedOrders} ${result.movedOrders === 1 ? "order" : "orders"})`
             : ""),
       );
       onClose();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "No se pudo mover la cuenta";
+      const message = err instanceof Error ? err.message : "Could not move tab";
       setError(message);
       toast.error(message);
     }
@@ -82,24 +82,22 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <MoveRight className="h-5 w-5" aria-hidden="true" />
-            Mover la cuenta de la mesa {table.number}
+            Move tab from table {table.number}
           </DialogTitle>
           <DialogDescription>
-            Elige la mesa libre a la que se pasan. Se mueve toda la cuenta; los importes
-            no cambian.
+            Select the free table to move to. The entire tab moves; amounts stay unchanged.
           </DialogDescription>
         </DialogHeader>
 
         {freeTables.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No hay ninguna mesa libre ahora mismo. Libera una mesa antes de mover esta
-            cuenta.
+            No free tables available right now. Free a table before moving this tab.
           </p>
         ) : (
           <div
             className="grid grid-cols-3 gap-2 sm:grid-cols-4"
             role="radiogroup"
-            aria-label="Mesas libres disponibles"
+            aria-label="Available free tables"
           >
             {freeTables.map((t) => {
               const selected = t.id === targetId;
@@ -109,7 +107,7 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
                   type="button"
                   role="radio"
                   aria-checked={selected}
-                  aria-label={`Mesa ${t.number}, ${t.capacity} personas`}
+                  aria-label={`Table ${t.number}, ${t.capacity} guests`}
                   onClick={() => setTargetId(t.id)}
                   className={cn(
                     "flex h-16 flex-col items-center justify-center rounded-xl border-2 transition-colors",
@@ -130,9 +128,9 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
 
         {target && (
           <p className="flex items-center justify-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
-            <span className="font-semibold">Mesa {table.number}</span>
+            <span className="font-semibold">Table {table.number}</span>
             <ArrowRight className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
-            <span className="font-semibold">Mesa {target.number}</span>
+            <span className="font-semibold">Table {target.number}</span>
           </p>
         )}
 
@@ -149,7 +147,7 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
             onClick={onClose}
             disabled={moveSession.isPending}
           >
-            Cancelar
+            Cancel
           </Button>
           <Button
             className="h-10 w-full sm:w-auto"
@@ -159,7 +157,7 @@ export function MoveSessionDialog({ table, tables, onClose }: MoveSessionDialogP
             {moveSession.isPending && (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
             )}
-            {target ? `Mover a la mesa ${target.number}` : "Elige una mesa"}
+            {target ? `Move to table ${target.number}` : "Select a table"}
           </Button>
         </DialogFooter>
       </DialogContent>

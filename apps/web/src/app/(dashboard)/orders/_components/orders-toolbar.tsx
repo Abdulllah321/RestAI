@@ -37,7 +37,7 @@ export function OrdersToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="flex flex-col pr-1.5">
-        <h1 className="text-xl font-extrabold leading-tight tracking-tight">Órdenes</h1>
+        <h1 className="text-xl font-extrabold leading-tight tracking-tight">Orders</h1>
         <p className="text-[11.5px] text-muted-foreground">{subtitulo}</p>
       </div>
 
@@ -53,7 +53,7 @@ export function OrdersToolbar({
               : "font-semibold text-muted-foreground hover:text-foreground"
           }`}
         >
-          En curso
+          Open
           <span className="text-[11px] font-bold opacity-60">{totalEnCurso}</span>
         </button>
         <button
@@ -65,7 +65,7 @@ export function OrdersToolbar({
               : "font-semibold text-muted-foreground hover:text-foreground"
           }`}
         >
-          Historial
+          History
         </button>
       </div>
 
@@ -76,15 +76,15 @@ export function OrdersToolbar({
         <input
           value={busqueda}
           onChange={(e) => onBusqueda(e.target.value)}
-          placeholder="Nº, mesa o cliente"
-          aria-label="Buscar una orden"
+          placeholder="#, table, or guest"
+          aria-label="Search order"
           className="h-9 w-full rounded-xl bg-muted pl-9 pr-8 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
         {busqueda && (
           <button
             type="button"
             onClick={() => onBusqueda("")}
-            aria-label="Borrar la búsqueda"
+            aria-label="Clear search"
             className="absolute right-1.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -102,7 +102,7 @@ export function OrdersToolbar({
           className="flex h-9 items-center gap-1.5 rounded-xl bg-primary px-3.5 text-[13px] font-bold text-primary-foreground transition-opacity hover:opacity-90"
         >
           <Plus className="h-[15px] w-[15px]" />
-          Nueva orden
+          New order
         </Link>
       )}
     </div>

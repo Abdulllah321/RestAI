@@ -56,14 +56,14 @@ export function dondeVa(orden: OrdenFila): string {
   if (orden.type === "delivery") {
     return orden.delivery_address ? `Delivery · ${orden.delivery_address}` : "Delivery";
   }
-  if (orden.type === "takeout") return "Para llevar";
-  return orden.table_number != null ? `Mesa ${orden.table_number}` : "Sin mesa";
+  if (orden.type === "takeout") return "Takeout";
+  return orden.table_number != null ? `Table ${orden.table_number}` : "No table";
 }
 
 const ETIQUETA_PAGO: Record<string, string> = {
-  paid: "Pagada",
-  partial: "Parcial",
-  unpaid: "Sin pagar",
+  paid: "Paid",
+  partial: "Partial",
+  unpaid: "Unpaid",
 };
 
 export function OrdersFeed({
@@ -95,10 +95,9 @@ export function OrdersFeed({
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl bg-muted/25 py-16 text-center">
         <UtensilsCrossed className="h-7 w-7 text-muted-foreground/40" />
-        <p className="text-sm text-muted-foreground">No hay nada abierto ahora mismo</p>
+        <p className="text-sm text-muted-foreground">No open orders right now</p>
         <p className="max-w-xs text-xs text-muted-foreground/70">
-          Las órdenes aparecen aquí en cuanto entran, por el QR de una mesa o desde el
-          punto de venta.
+          Orders appear here as soon as they come in via table QR or POS.
         </p>
       </div>
     );
@@ -119,7 +118,7 @@ export function OrdersFeed({
             <span className="h-px flex-1 bg-border/60" />
             <span className="text-[11.5px] text-muted-foreground">
               {seccion.ordenes.length}{" "}
-              {seccion.ordenes.length === 1 ? "orden" : "órdenes"}
+              {seccion.ordenes.length === 1 ? "order" : "orders"}
             </span>
           </div>
 
@@ -210,8 +209,8 @@ function Fila({
         </span>
         <span className="truncate text-[11.5px] text-muted-foreground">
           {[
-            orden.customer_name || "Sin cliente",
-            `${orden.item_count ?? 0} ${orden.item_count === 1 ? "línea" : "líneas"}`,
+            orden.customer_name || "No guest",
+            `${orden.item_count ?? 0} ${orden.item_count === 1 ? "item" : "items"}`,
             orden.waiter_name,
           ]
             .filter(Boolean)

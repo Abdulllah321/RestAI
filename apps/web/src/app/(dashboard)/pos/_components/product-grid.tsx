@@ -134,11 +134,11 @@ function ProductGridComponent({
       */}
       <aside className="hidden w-[152px] shrink-0 flex-col md:flex">
         <p className="mb-2 px-2.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Carta
+          Menu
         </p>
         <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto pr-1">
           <FilaDeCategoria
-            nombre="Todos"
+            nombre="All"
             cuenta={totalDisponible}
             activa={categoriaActiva(null)}
             onClick={() => onCategoryChange(null)}
@@ -164,17 +164,17 @@ function ProductGridComponent({
             <div className="relative flex-1">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
-                placeholder="Buscar producto..."
+                placeholder="Search item..."
                 value={search}
                 onChange={(e) => onSearchChange(e.target.value)}
                 className="h-11 rounded-2xl border-border/70 pl-9 pr-11"
-                aria-label="Buscar producto en la carta"
+                aria-label="Search menu item"
               />
               {search && (
                 <button
                   type="button"
                   onClick={() => onSearchChange("")}
-                  aria-label="Borrar la búsqueda"
+                  aria-label="Clear search"
                   className="absolute right-0.5 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" />
@@ -196,7 +196,7 @@ function ProductGridComponent({
                   conFoto ? "font-semibold text-muted-foreground" : "bg-background font-bold shadow-sm"
                 }`}
               >
-                Texto
+                Text
               </button>
               <button
                 type="button"
@@ -206,7 +206,7 @@ function ProductGridComponent({
                   conFoto ? "bg-background font-bold shadow-sm" : "font-semibold text-muted-foreground"
                 }`}
               >
-                Foto
+                Photo
               </button>
             </div>
 
@@ -214,7 +214,7 @@ function ProductGridComponent({
               variant="secondary"
               className="h-9 shrink-0 rounded-xl px-2.5 text-[11px] font-medium lg:hidden"
             >
-              Pedido {totalEnCarrito}
+              Order {totalEnCarrito}
             </Badge>
           </div>
 
@@ -226,7 +226,7 @@ function ProductGridComponent({
               className="h-10 shrink-0 rounded-full px-4"
               onClick={() => onCategoryChange(null)}
             >
-              Todos
+              All
             </Button>
             {categories.map((cat) => (
               <Button
@@ -260,14 +260,14 @@ function ProductGridComponent({
               className="mx-auto flex max-w-sm flex-col items-center gap-3 rounded-[24px] border border-destructive/40 bg-destructive/5 p-8 text-center"
             >
               <AlertTriangle className="h-7 w-7 text-destructive" />
-              <p className="text-sm font-medium">No se pudo cargar la carta</p>
+              <p className="text-sm font-medium">Could not load menu</p>
               <p className="text-xs text-muted-foreground">
-                {errorMessage || "Revisa la conexión y vuelve a intentarlo."}
+                {errorMessage || "Check your connection and try again."}
               </p>
               {onRetry && (
                 <Button type="button" variant="outline" className="h-10" onClick={onRetry}>
                   <RefreshCw className="mr-2 h-4 w-4" />
-                  Reintentar
+                  Retry
                 </Button>
               )}
             </div>
@@ -276,13 +276,13 @@ function ProductGridComponent({
               <UtensilsCrossed className="mx-auto h-8 w-8 text-muted-foreground/40" />
               <p className="mt-3 text-sm font-medium">
                 {search
-                  ? `Ningún producto coincide con "${search}"`
-                  : "No hay productos disponibles"}
+                  ? `No items match "${search}"`
+                  : "No available items"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
                 {search
-                  ? "Prueba con otro nombre o cambia de categoría."
-                  : "Los productos agotados no se muestran. Actívalos desde Carta."}
+                  ? "Try another name or change category."
+                  : "Sold-out items are hidden. Enable them from Menu."}
               </p>
             </div>
           ) : (
@@ -307,7 +307,7 @@ function ProductGridComponent({
                     {seccion.oculta && (
                       <span className="flex items-center gap-1 rounded-md bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-400">
                         <EyeOff className="h-3 w-3" />
-                        Fuera de la carta
+                        Hidden from menu
                       </span>
                     )}
                     <span className="h-px flex-1 bg-border/70" />
@@ -329,9 +329,9 @@ function ProductGridComponent({
                           onClick={() => onItemClick(plato as PosMenuItem)}
                           disabled={enVuelo}
                           aria-busy={enVuelo}
-                          aria-label={`Añadir ${plato.name} al pedido, ${formatCurrency(plato.price)}${
-                            tieneOpciones ? ", tiene opciones" : ""
-                          }${enCarrito > 0 ? `, ${enCarrito} ya en el pedido` : ""}`}
+                          aria-label={`Add ${plato.name} to order, ${formatCurrency(plato.price)}${
+                            tieneOpciones ? ", has options" : ""
+                          }${enCarrito > 0 ? `, ${enCarrito} already in order` : ""}`}
                           className={`relative flex h-[88px] items-stretch gap-2.5 rounded-2xl border p-3 text-left transition-colors disabled:pointer-events-none disabled:opacity-70 ${
                             enCarrito > 0
                               ? "border-primary/40 bg-primary/[0.06]"
@@ -370,7 +370,7 @@ function ProductGridComponent({
                               </span>
                               {tieneOpciones && (
                                 <span className="truncate text-[11px] font-medium text-muted-foreground">
-                                  Opciones
+                                  Options
                                 </span>
                               )}
                             </span>
@@ -379,7 +379,7 @@ function ProductGridComponent({
                           {enVuelo && (
                             <span className="absolute inset-0 flex items-center justify-center rounded-2xl bg-background/70 backdrop-blur-[1px]">
                               <Loader2 className="h-5 w-5 animate-spin text-primary" />
-                              <span className="sr-only">Añadiendo {plato.name}…</span>
+                              <span className="sr-only">Adding {plato.name}…</span>
                             </span>
                           )}
                         </button>
@@ -423,7 +423,7 @@ function FilaDeCategoria({
       {oculta && (
         <EyeOff
           className="h-3 w-3 shrink-0 text-amber-600 dark:text-amber-400"
-          aria-label="Fuera de la carta del comensal"
+          aria-label="Hidden from guest menu"
         />
       )}
       <span className={`text-[11.5px] tabular-nums ${activa ? "" : "text-muted-foreground/60"}`}>

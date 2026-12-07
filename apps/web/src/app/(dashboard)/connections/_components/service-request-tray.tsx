@@ -86,10 +86,10 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
     try {
       if (action === "ack") {
         await acknowledge.mutateAsync(request.id);
-        toast.success(`Vas a la mesa ${request.table_number ?? "-"}`);
+        toast.success(`Heading to table ${request.table_number ?? "-"}`);
       } else {
         await resolve.mutateAsync(request.id);
-        toast.success(`Aviso de la mesa ${request.table_number ?? "-"} resuelto`);
+        toast.success(`Alert for table ${request.table_number ?? "-"} resolved`);
       }
     } catch (err) {
       // Un 409 significa que un compañero se adelantó. No es un fallo y NUNCA
@@ -99,7 +99,7 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
         void queryClient.invalidateQueries({ queryKey: ["service-requests"] });
       } else {
         toast.error(
-          err instanceof Error ? err.message : "No se pudo actualizar el aviso",
+          err instanceof Error ? err.message : "Could not update alert",
         );
       }
     } finally {
@@ -114,11 +114,11 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
           <div>
             <h2 className="flex items-center gap-2 text-lg font-bold">
               <BellRing className="h-5 w-5 text-orange-500" aria-hidden="true" />
-              Avisos de mesa
+              Table Alerts
             </h2>
             <p className="text-sm text-muted-foreground">
-              {pendingCount} sin atender
-              {acknowledgedCount > 0 && ` · ${acknowledgedCount} en camino`}
+              {pendingCount} unattended
+              {acknowledgedCount > 0 && ` · ${acknowledgedCount} on the way`}
             </p>
           </div>
           <Button
@@ -132,7 +132,7 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
             ) : (
               <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
             )}
-            Actualizar
+            Refresh
           </Button>
         </div>
 
@@ -148,24 +148,23 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
             role="alert"
           >
             <p className="text-sm text-destructive">
-              No se pudieron cargar los avisos
+              Could not load alerts
               {error instanceof Error ? `: ${error.message}` : "."}
             </p>
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : requests.length === 0 ? (
           <div className="rounded-xl border border-dashed p-8 text-center">
-            <p className="font-medium">Ninguna mesa está esperando</p>
+            <p className="font-medium">No tables are waiting</p>
             <p className="mt-1 text-sm text-muted-foreground">
-              Aquí aparecerán las mesas que pidan la cuenta o llamen al mozo, con el
-              tiempo que llevan esperando.
+              Tables requesting the bill or calling a waiter will appear here with their wait time.
             </p>
           </div>
         ) : (
-          <ul className="space-y-3" aria-live="polite" aria-label="Avisos de mesa sin resolver">
+          <ul className="space-y-3" aria-live="polite" aria-label="Unresolved table alerts">
             {requests.map((request) => {
               const isBill = request.type === "request_bill";
               const isPending = request.status === "pending";
@@ -189,7 +188,7 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
                   {/* El número de mesa es lo que se lee a distancia */}
                   <div className="flex min-w-[5rem] flex-col items-center">
                     <span className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                      Mesa
+                      Table
                     </span>
                     <span className="text-5xl font-black leading-none tabular-nums">
                       {request.table_number ?? "-"}
@@ -211,17 +210,17 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
                         urgent ? "text-red-600 dark:text-red-400" : "text-foreground",
                       )}
                     >
-                      Esperando {formatElapsed(elapsed)}
+                      Waiting {formatElapsed(elapsed)}
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
-                      {request.customer_name || "Cliente"}
+                      {request.customer_name || "Guest"}
                       {request.status === "acknowledged" && (
                         <>
                           {" · "}
                           <span className="font-medium text-foreground">
                             {request.acknowledged_by_name
-                              ? `${request.acknowledged_by_name} va en camino`
-                              : "Alguien va en camino"}
+                              ? `${request.acknowledged_by_name} is on the way`
+                              : "Someone is on the way"}
                           </span>
                         </>
                       )}
@@ -245,7 +244,7 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
                         ) : (
                           <Hand className="mr-2 h-5 w-5" aria-hidden="true" />
                         )}
-                        Voy
+                        On my way
                       </Button>
                     )}
                     <Button
@@ -259,7 +258,7 @@ export function ServiceRequestTray({ allowedTableIds }: ServiceRequestTrayProps)
                       ) : (
                         <Check className="mr-2 h-5 w-5" aria-hidden="true" />
                       )}
-                      Resuelto
+                      Resolved
                     </Button>
                   </div>
                 </li>

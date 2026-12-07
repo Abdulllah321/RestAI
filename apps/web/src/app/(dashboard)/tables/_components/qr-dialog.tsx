@@ -44,7 +44,7 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
     // Los valores interpolados son del propio panel (número de mesa, slug,
     // código generado), no texto que escriba un comensal.
     win.document.write(`<!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><title>Mesa ${table.number}</title>
+<html lang="en"><head><meta charset="utf-8"><title>Table ${table.number}</title>
 <style>
   @page { size: A5; margin: 12mm; }
   body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; text-align: center; color: #000; }
@@ -57,13 +57,13 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
   .code { font-size: 46px; font-weight: 800; letter-spacing: 10px; margin-top: 8px; }
 </style></head>
 <body>
-  <h1>Mesa ${table.number}</h1>
-  <div class="sub">Escanea para ver la carta y pedir</div>
-  <img src="${svgDataUri}" alt="Código QR de la mesa ${table.number}">
+  <h1>Table ${table.number}</h1>
+  <div class="sub">Scan to view the menu and order</div>
+  <img src="${svgDataUri}" alt="QR code for table ${table.number}">
   <div class="alt">
-    <div class="alt-label">¿No puedes escanear?</div>
+    <div class="alt-label">Can't scan?</div>
     <div class="alt-url">${codeEntryUrl}</div>
-    <div class="alt-label">y escribe este código</div>
+    <div class="alt-label">and enter this code</div>
     <div class="code">${table.short_code ?? ""}</div>
   </div>
   <script>window.addEventListener("load", function(){ setTimeout(function(){ window.print(); }, 200); });</script>
@@ -85,7 +85,7 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
     img.onload = () => {
       ctx?.drawImage(img, 0, 0, 400, 400);
       const a = document.createElement("a");
-      a.download = `mesa-${table.number}-qr.png`;
+      a.download = `table-${table.number}-qr.png`;
       a.href = canvas.toDataURL("image/png");
       a.click();
     };
@@ -98,7 +98,7 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
     <Dialog open={!!table} onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Código QR - Mesa {table?.number}</DialogTitle>
+          <DialogTitle>QR Code - Table {table?.number}</DialogTitle>
         </DialogHeader>
         {table && (
           <div className="flex flex-col items-center gap-4 py-4">
@@ -116,12 +116,12 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
             */}
             <div className="w-full rounded-xl border border-dashed bg-muted/40 p-4 text-center">
               <p className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-                ¿No puedes escanear?
+                Can&apos;t scan?
               </p>
               <p className="mt-1 text-sm">
-                Entra a <span className="font-medium">{codeEntryUrl}</span>
+                Go to <span className="font-medium">{codeEntryUrl}</span>
               </p>
-              <p className="mt-2 text-xs text-muted-foreground">y escribe el código</p>
+              <p className="mt-2 text-xs text-muted-foreground">and enter the code</p>
               <p className="mt-1 text-3xl font-black tracking-[0.3em]">{table.short_code}</p>
             </div>
 
@@ -132,15 +132,15 @@ export function QrDialog({ table, branchSlug, onClose }: QrDialogProps) {
         )}
         <DialogFooter className="flex-col gap-2 sm:flex-row">
           <Button variant="outline" onClick={onClose}>
-            Cerrar
+            Close
           </Button>
           <Button variant="outline" onClick={handlePrintSign}>
             <Printer className="h-4 w-4 mr-2" />
-            Imprimir cartel
+            Print sign
           </Button>
           <Button onClick={handleDownloadQR}>
             <Download className="h-4 w-4 mr-2" />
-            Descargar PNG
+            Download PNG
           </Button>
         </DialogFooter>
       </DialogContent>

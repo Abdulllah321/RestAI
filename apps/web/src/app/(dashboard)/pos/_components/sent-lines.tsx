@@ -75,7 +75,7 @@ function instanteDe(iso: string | undefined): number {
 export function horaDeLima(iso: string): string {
   const t = new Date(iso);
   if (!Number.isFinite(t.getTime())) return "";
-  return new Intl.DateTimeFormat("es-PE", {
+  return new Intl.DateTimeFormat("en-GB", {
     hour: "2-digit",
     minute: "2-digit",
     hour12: false,
@@ -166,17 +166,17 @@ export function SentLines({ cuenta }: { cuenta: CuentaAbierta }) {
         type="button"
         onClick={() => setAbierto((v) => !v)}
         aria-expanded={abierto}
-        aria-label={`Ya en cocina: ${unidades} unidades por ${formatCurrency(importe)}. ${
-          abierto ? "Plegar" : "Desplegar"
-        } el detalle`}
+        aria-label={`In kitchen: ${unidades} items totaling ${formatCurrency(importe)}. ${
+          abierto ? "Collapse" : "Expand"
+        } details`}
         className="flex w-full items-center gap-2 px-3 py-2 text-left"
       >
         <span className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-emerald-600 dark:text-emerald-400">
-          Ya en cocina
+          In kitchen
         </span>
         <span className="h-px flex-1 bg-border/70" />
         <span className="text-[11.5px] tabular-nums text-muted-foreground">
-          {desde && `desde ${desde} · `}
+          {desde && `since ${desde} · `}
           {formatCurrency(importe)}
         </span>
         <ChevronDown
@@ -193,7 +193,7 @@ export function SentLines({ cuenta }: { cuenta: CuentaAbierta }) {
               {/* Con varias rondas, saber cuál salió a qué hora es el dato. */}
               {comandas.length > 1 && (
                 <p className="mb-1 text-[10.5px] font-bold uppercase tracking-[0.12em] text-muted-foreground/70">
-                  Enviado {comanda.hora}
+                  Sent {comanda.hora}
                 </p>
               )}
               <ul className="space-y-1">

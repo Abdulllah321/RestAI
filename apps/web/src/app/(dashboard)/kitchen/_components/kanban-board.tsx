@@ -11,9 +11,9 @@ const COLUMN_CONFIG: Record<
   TabKey,
   { icon: React.ComponentType<{ className?: string }>; label: string; emptyLabel: string }
 > = {
-  pending: { icon: Clock, label: "En cola", emptyLabel: "Sin órdenes en cola" },
-  preparing: { icon: ChefHat, label: "Preparando", emptyLabel: "Nada en preparación" },
-  ready: { icon: CheckCircle2, label: "Listos para pasar", emptyLabel: "Sin órdenes listas" },
+  pending: { icon: Clock, label: "Queued", emptyLabel: "No queued orders" },
+  preparing: { icon: ChefHat, label: "Preparing", emptyLabel: "Nothing preparing" },
+  ready: { icon: CheckCircle2, label: "Ready for pickup", emptyLabel: "No ready orders" },
 };
 
 function KanbanColumn({ status }: { status: TabKey }) {
@@ -36,7 +36,7 @@ function KanbanColumn({ status }: { status: TabKey }) {
   const servedMeta =
     status === "ready"
       ? cards.length > 0
-        ? `${cards.length} esperando pase`
+        ? `${cards.length} awaiting pickup`
         : undefined
       : undefined;
 

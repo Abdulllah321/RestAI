@@ -67,7 +67,7 @@ describe("componer las cuentas", () => {
     });
 
     expect(cuentas).toHaveLength(1);
-    expect(cuentas[0]!.nombre).toBe("Mesa 12");
+    expect(cuentas[0]!.nombre).toBe("Table 12");
     expect(cuentas[0]!.saldo).toBe(22656);
     expect(cuentas[0]!.minutos).toBe(78);
     expect(cuentas[0]!.comensales).toBe(4);
@@ -130,7 +130,7 @@ describe("componer las cuentas", () => {
     });
 
     expect(cuentas[0]!.tipo).toBe("llevar");
-    expect(cuentas[0]!.nombre).toBe("Llevar #48");
+    expect(cuentas[0]!.nombre).toBe("Takeout #48");
     expect(cuentas[0]!.minutos).toBe(4);
     expect(cuentas[0]!.saldo).toBe(5664);
   });
@@ -277,12 +277,12 @@ describe("grupos", () => {
 
 describe("estado legible", () => {
   test("dice lo que hay que hacer sin abrir la cuenta", () => {
-    expect(estadoDe(cuenta({ cuentaPedida: true, saldo: 100 }))).toBe("Cuenta pedida");
-    expect(estadoDe(cuenta({ listos: 1 }))).toBe("1 pedido listo en el pase");
-    expect(estadoDe(cuenta({ listos: 3 }))).toBe("3 pedidos listos en el pase");
-    expect(estadoDe(cuenta({ enCocina: 2 }))).toBe("2 pedidos en cocina");
-    expect(estadoDe(cuenta({ comensales: 8 }))).toBe("8 comensales · consumo abierto");
-    expect(estadoDe(cuenta({}))).toBe("Abierta");
+    expect(estadoDe(cuenta({ cuentaPedida: true, saldo: 100 }))).toBe("Bill requested");
+    expect(estadoDe(cuenta({ listos: 1 }))).toBe("1 order ready at pass");
+    expect(estadoDe(cuenta({ listos: 3 }))).toBe("3 orders ready at pass");
+    expect(estadoDe(cuenta({ enCocina: 2 }))).toBe("2 orders in kitchen");
+    expect(estadoDe(cuenta({ comensales: 8 }))).toBe("8 guests · open tab");
+    expect(estadoDe(cuenta({}))).toBe("Open");
   });
 });
 
@@ -292,7 +292,7 @@ describe("la acción principal se invierte con el tipo", () => {
   test("en salón se manda a cocina: cobrar espera su turno", () => {
     const a = accionPrincipal({ ...base, tipo: "mesa", platosPorEnviar: 2 })!;
     expect(a.clave).toBe("enviar");
-    expect(a.etiqueta).toBe("Enviar 2 platos a cocina");
+    expect(a.etiqueta).toBe("Send 2 items to kitchen");
   });
 
   test("en salón sin nada que mandar, el botón grande pasa a cobrar", () => {
@@ -305,7 +305,7 @@ describe("la acción principal se invierte con el tipo", () => {
     // se da cincuenta veces por servicio.
     const a = accionPrincipal({ ...base, tipo: "llevar", platosPorEnviar: 2 })!;
     expect(a.clave).toBe("cobrar");
-    expect(a.detalle).toBe("manda la comanda y cierra la cuenta");
+    expect(a.detalle).toBe("sends ticket and closes tab");
   });
 
   test("el reparto se comporta como el mostrador", () => {
@@ -320,7 +320,7 @@ describe("la acción principal se invierte con el tipo", () => {
 
   test("el singular y el plural concuerdan", () => {
     expect(accionPrincipal({ ...base, tipo: "mesa", platosPorEnviar: 1 })!.etiqueta).toBe(
-      "Enviar 1 plato a cocina",
+      "Send 1 item to kitchen",
     );
   });
 });

@@ -53,9 +53,9 @@ describe("el riel de estados", () => {
   test("el botón se llama por la ACCIÓN, nunca por el estado destino", () => {
     // Es el fallo que el rediseño viene a arreglar: el botón decía "Listo", que
     // es un adjetivo, y nadie sabía si era lo que la orden ES o lo que VA A SER.
-    expect(ACCION_AVANCE.preparing?.etiqueta).toBe("Marcar lista");
-    expect(ACCION_AVANCE.pending?.etiqueta).toBe("Confirmar");
-    expect(ACCION_AVANCE.ready?.etiqueta).toBe("Marcar servida");
+    expect(ACCION_AVANCE.preparing?.etiqueta).toBe("Mark ready");
+    expect(ACCION_AVANCE.pending?.etiqueta).toBe("Confirm");
+    expect(ACCION_AVANCE.ready?.etiqueta).toBe("Mark served");
   });
 
   test("cerrar una orden servida es COBRAR, no un cambio de estado más", () => {
@@ -94,7 +94,7 @@ describe("urgencia", () => {
     );
     expect(u.urgente).toBe(true);
     expect(u.grupo).toBe("atencion");
-    expect(u.pista).toBe("lista sin servir");
+    expect(u.pista).toBe("ready unserved");
   });
 
   test("el reloj de una orden lista cuenta desde que se puso lista, no desde que entró", () => {
@@ -139,7 +139,7 @@ describe("urgencia", () => {
     const tarde = urgenciaDe(orden({ created_at: haceMinutos(20), prep_minutes: 15 }), AHORA);
     expect(aTiempo.urgente).toBe(false);
     expect(tarde.urgente).toBe(true);
-    expect(tarde.pista).toBe("previsto 15");
+    expect(tarde.pista).toBe("est. 15");
   });
 
   test("sin tiempos declarados se usa un previsto por defecto, no cero", () => {
@@ -153,7 +153,7 @@ describe("urgencia", () => {
     const u = urgenciaDe(orden({ status: "pending", created_at: haceMinutos(1) }), AHORA);
     expect(u.grupo).toBe("nuevas");
     expect(u.urgente).toBe(false);
-    expect(u.pista).toBe("recién entrada");
+    expect(u.pista).toBe("just in");
   });
 
   test("una pendiente que nadie confirma deja de ser nueva", () => {
@@ -162,7 +162,7 @@ describe("urgencia", () => {
       AHORA,
     );
     expect(u.grupo).toBe("atencion");
-    expect(u.pista).toBe("sin confirmar");
+    expect(u.pista).toBe("unconfirmed");
   });
 
   test("sin status_changed_at cae en created_at y no revienta", () => {
@@ -261,7 +261,7 @@ describe("filtros rápidos", () => {
 
 describe("formato y dinero", () => {
   test("los minutos se dicen en minutos y las horas en horas", () => {
-    expect(formatearEspera(0)).toBe("ahora");
+    expect(formatearEspera(0)).toBe("now");
     expect(formatearEspera(26)).toBe("26 min");
     expect(formatearEspera(64)).toBe("1 h 04");
     expect(formatearEspera(120)).toBe("2 h 00");

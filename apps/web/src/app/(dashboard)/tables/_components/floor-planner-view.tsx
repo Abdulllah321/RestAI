@@ -68,14 +68,14 @@ interface Props {
 
 /** Icono y rótulo por defecto de cada tipo de mobiliario. */
 const FIXTURE_KIND = {
-  kitchen: { icon: Utensils, label: "Cocina" },
-  bar: { icon: Wine, label: "Barra" },
-  stairs: { icon: ChevronUp, label: "Escalera" },
-  restroom: { icon: DoorOpen, label: "Baños" },
-  entrance: { icon: DoorOpen, label: "Entrada" },
-  wall: { icon: Layers, label: "Muro" },
-  plant: { icon: Sprout, label: "Planta" },
-  other: { icon: Layers, label: "Elemento" },
+  kitchen: { icon: Utensils, label: "Kitchen" },
+  bar: { icon: Wine, label: "Bar" },
+  stairs: { icon: ChevronUp, label: "Stairs" },
+  restroom: { icon: DoorOpen, label: "Restrooms" },
+  entrance: { icon: DoorOpen, label: "Entrance" },
+  wall: { icon: Layers, label: "Wall" },
+  plant: { icon: Sprout, label: "Plant" },
+  other: { icon: Layers, label: "Fixture" },
 } as const;
 
 /** Colores del tablero por estado, con su par `dark:`. */
@@ -246,7 +246,7 @@ export function FloorPlannerView({
             )}
           >
             <Layers className="h-[15px] w-[15px]" aria-hidden="true" />
-            {isEdit ? "Editando el plano" : "Editar plano"}
+            {isEdit ? "Editing floor plan" : "Edit floor plan"}
           </button>
         )}
 
@@ -255,7 +255,7 @@ export function FloorPlannerView({
             type="button"
             aria-pressed={snap}
             onClick={() => setSnap((v) => !v)}
-            title="Ajustar las mesas a una rejilla"
+            title="Snap tables to grid"
             className={cn(
               "inline-flex h-9 items-center gap-2 rounded-lg px-3 text-[13px] font-semibold transition-colors",
               snap
@@ -264,7 +264,7 @@ export function FloorPlannerView({
             )}
           >
             <Grid3X3 className="h-[15px] w-[15px]" aria-hidden="true" />
-            Rejilla
+            Snap grid
           </button>
         )}
 
@@ -274,8 +274,8 @@ export function FloorPlannerView({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.max(0.4, z - 0.1))}
-            aria-label="Alejar"
-            title="Alejar"
+            aria-label="Zoom out"
+            title="Zoom out"
             className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
           >
             <Minus className="h-4 w-4" aria-hidden="true" />
@@ -286,8 +286,8 @@ export function FloorPlannerView({
           <button
             type="button"
             onClick={() => setZoom((z) => Math.min(2.5, z + 0.1))}
-            aria-label="Acercar"
-            title="Acercar"
+            aria-label="Zoom in"
+            title="Zoom in"
             className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -298,8 +298,8 @@ export function FloorPlannerView({
               setZoom(1);
               setOffset({ x: 0, y: 0 });
             }}
-            aria-label="Encuadrar el plano"
-            title="Encuadrar"
+            aria-label="Reset view"
+            title="Reset view"
             className="flex h-[30px] w-[30px] items-center justify-center rounded-md text-muted-foreground hover:text-foreground"
           >
             <Maximize2 className="h-4 w-4" aria-hidden="true" />
@@ -377,17 +377,17 @@ export function FloorPlannerView({
         {tables.length === 0 && (
           <div className="absolute inset-0 flex items-center justify-center">
             <p className="text-[13.5px] text-muted-foreground">
-              No hay mesas en este espacio.
+              No tables in this area.
             </p>
           </div>
         )}
 
         {/* Leyenda */}
         <div className="pointer-events-none absolute bottom-3 left-3 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-card/90 px-3 py-2 text-[11px] text-muted-foreground backdrop-blur">
-          <Legend swatch="border border-muted-foreground/50" label="Libre" />
-          <Legend swatch="bg-blue-600 dark:bg-blue-500" label="Ocupada" />
-          <Legend swatch="bg-amber-500" label="Reservada" />
-          <Legend swatch="bg-muted-foreground/30" label="Fuera de servicio" />
+          <Legend swatch="border border-muted-foreground/50" label="Available" />
+          <Legend swatch="bg-blue-600 dark:bg-blue-500" label="Occupied" />
+          <Legend swatch="bg-amber-500" label="Reserved" />
+          <Legend swatch="bg-muted-foreground/30" label="Out of service" />
         </div>
       </div>
 
@@ -402,7 +402,7 @@ export function FloorPlannerView({
       {isEdit && (
         <div className="flex flex-none flex-wrap items-center gap-2 rounded-xl border border-border bg-card p-2">
           <span className="px-1 text-[10px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Añadir
+            Add
           </span>
           {spaceId ? (
             (Object.keys(FIXTURE_KIND) as (keyof typeof FIXTURE_KIND)[])
@@ -415,7 +415,7 @@ export function FloorPlannerView({
                     key={kind}
                     type="button"
                     disabled={createFixture.isPending}
-                    title={`Añadir ${meta.label.toLowerCase()} al plano`}
+                    title={`Add ${meta.label.toLowerCase()} to plan`}
                     onClick={() =>
                       createFixture.mutate({
                         spaceId,
@@ -437,20 +437,20 @@ export function FloorPlannerView({
               })
           ) : (
             <span className="text-[12px] text-muted-foreground">
-              Elige un espacio concreto para colocar cocina, barra o baños.
+              Select a specific area to place kitchen, bar, or restrooms.
             </span>
           )}
           <span className="flex-1" />
           <span className="text-[11.5px] text-muted-foreground">
-            Doble clic en un elemento para quitarlo
+            Double-click an item to remove it
           </span>
         </div>
       )}
 
       <p className="flex-none text-[11.5px] text-muted-foreground">
         {isEdit
-          ? "Arrastra las mesas y el mobiliario para colocarlos. Ctrl + rueda para el zoom."
-          : "Toca una mesa para abrir su ficha. Ctrl + rueda para el zoom, arrastra el fondo para moverte."}
+          ? "Drag tables and fixtures to position them. Ctrl + scroll to zoom."
+          : "Tap a table to open its details. Ctrl + scroll to zoom, drag background to pan."}
       </p>
     </div>
   );
@@ -561,7 +561,7 @@ function TableShapeBox({
       {request && (
         <span
           title={`${request.customerName}: ${
-            request.type === "request_bill" ? "pide la cuenta" : "llama al mozo"
+            request.type === "request_bill" ? "requests the bill" : "calls a waiter"
           }`}
           className={cn(
             "absolute flex h-6 w-6 items-center justify-center rounded-full text-white shadow",
@@ -602,7 +602,7 @@ function FixtureBox({
       data-plan-item
       onPointerDown={onPointerDown}
       onDoubleClick={onRemove}
-      title={onRemove ? "Doble clic para quitarlo del plano" : undefined}
+      title={onRemove ? "Double-click to remove from plan" : undefined}
       className="absolute flex flex-col items-center justify-center gap-1.5 rounded-lg border border-border/60 bg-foreground/[0.03] text-muted-foreground dark:bg-white/[0.03]"
       style={{
         left: pos?.x ?? fixture.position_x,

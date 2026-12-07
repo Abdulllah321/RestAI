@@ -60,10 +60,10 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
       const result = await freeTable.mutateAsync({ tableId: table.id, force });
       if (force && result.forgivenAmount > 0) {
         toast.warning(
-          `Mesa ${table.number} liberada perdonando ${formatCurrency(result.forgivenAmount)}. Queda registrado.`,
+          `Table ${table.number} freed, writing off ${formatCurrency(result.forgivenAmount)}. Recorded in audit log.`,
         );
       } else {
-        toast.success(`Mesa ${table.number} liberada`);
+        toast.success(`Table ${table.number} freed`);
       }
       onClose();
     } catch (err) {
@@ -72,7 +72,7 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
         setPendingAmount(pending);
         return;
       }
-      const message = err instanceof Error ? err.message : "No se pudo liberar la mesa";
+      const message = err instanceof Error ? err.message : "Could not free table";
       setError(message);
       toast.error(message);
     }
@@ -84,18 +84,18 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Liberar mesa {table.number}</DialogTitle>
+          <DialogTitle>Free table {table.number}</DialogTitle>
           <DialogDescription>
             {hasBalance
-              ? "Esta mesa todavía tiene cuenta pendiente."
-              : "Se cerrará la visita y se finalizarán los pedidos abiertos."}
+              ? "This table still has an unpaid balance."
+              : "This will close the visit and complete open orders."}
           </DialogDescription>
         </DialogHeader>
 
         {hasBalance ? (
           <div className="space-y-4">
             <div className="rounded-xl border-2 border-destructive/40 bg-destructive/5 p-4 text-center">
-              <p className="text-sm text-muted-foreground">Saldo pendiente</p>
+              <p className="text-sm text-muted-foreground">Pending balance</p>
               <p className="text-4xl font-black tabular-nums text-destructive">
                 {formatCurrency(pendingAmount)}
               </p>
@@ -109,9 +109,9 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
                     aria-hidden="true"
                   />
                   <p className="text-sm text-amber-900 dark:text-amber-200">
-                    Liberar sin cobrar da la venta por cerrada y{" "}
-                    <strong>perdona {formatCurrency(pendingAmount)}</strong>. La
-                    operación queda registrada en la auditoría a tu nombre.
+                    Freeing without payment closes the sale and{" "}
+                    <strong>writes off {formatCurrency(pendingAmount)}</strong>. This
+                    action is logged in the audit trail under your name.
                   </p>
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -122,8 +122,8 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
                     onChange={(e) => setAcceptedForce(e.target.checked)}
                   />
                   <span>
-                    Entiendo que se pierde ese importe y que quedará registrado a mi
-                    nombre.
+                    I understand that this amount will be written off and logged under my
+                    name.
                   </span>
                 </label>
               </div>
@@ -132,15 +132,15 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
                 className="rounded-lg border border-amber-400/60 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-200"
                 role="alert"
               >
-                Cobra la cuenta antes de liberar. Si hay que perdonar el saldo, pídelo a
-                un responsable de caja: hace falta permiso para anular cobros.
+                Collect payment before freeing. If the balance must be written off, ask a
+                cashier supervisor: voiding payments permission is required.
               </p>
             )}
           </div>
         ) : (
           <p className="text-sm text-muted-foreground">
-            Asegúrate de haber cobrado. Si queda saldo pendiente te lo avisaremos antes
-            de cerrar nada.
+            Make sure payment has been collected. If a balance remains, we will alert you
+            before closing.
           </p>
         )}
 
@@ -157,7 +157,7 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
             onClick={onClose}
             disabled={freeTable.isPending}
           >
-            Cancelar
+            Cancel
           </Button>
 
           {hasBalance && (
@@ -171,7 +171,7 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
               disabled={freeTable.isPending}
             >
               <Receipt className="mr-2 h-4 w-4" aria-hidden="true" />
-              Ir a cobrar
+              Go to payment
             </Button>
           )}
 
@@ -186,7 +186,7 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
                 {freeTable.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
-                Liberar perdonando {formatCurrency(pendingAmount)}
+                Free &amp; write off {formatCurrency(pendingAmount)}
               </Button>
             )
           ) : (
@@ -198,7 +198,7 @@ export function FreeTableDialog({ table, onClose, onGoCharge }: FreeTableDialogP
               {freeTable.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              Liberar mesa
+              Free table
             </Button>
           )}
         </DialogFooter>

@@ -172,7 +172,7 @@ export function ModifierDialog({
             </div>
           </DialogTitle>
           <DialogDescription>
-            Elige las opciones del plato y la cantidad antes de añadirlo al pedido.
+            Choose dish options and quantity before adding to the order.
           </DialogDescription>
         </DialogHeader>
 
@@ -203,7 +203,7 @@ export function ModifierDialog({
                       {group.name}
                       {group.is_required && (
                         <span className="ml-1.5 text-xs font-normal text-destructive">
-                          * Requerido
+                          * Required
                         </span>
                       )}
                     </p>
@@ -242,8 +242,8 @@ export function ModifierDialog({
                         */}
                         {(group.modifiers || []).filter((m: any) => m.is_available !== false).length === 0 && (
                           <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                            Sin opciones disponibles ahora mismo.
-                            {group.is_required ? " Este plato no se puede pedir hasta reponerlas." : ""}
+                            No options available right now.
+                            {group.is_required ? " This dish cannot be ordered until restocked." : ""}
                           </p>
                         )}
                         {(group.modifiers || []).filter((m: any) => m.is_available !== false).map((mod: any) => {
@@ -291,13 +291,13 @@ export function ModifierDialog({
 
             {/* Notes */}
             <div>
-              <p className="text-sm font-semibold mb-1.5">Nota a cocina (opcional)</p>
+              <p className="text-sm font-semibold mb-1.5">Kitchen note (optional)</p>
               <Input
-                placeholder="Sin cebolla, extra picante…"
+                placeholder="No onions, extra spicy…"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
                 className="h-11 text-sm"
-                aria-label="Notas para la cocina sobre este producto"
+                aria-label="Kitchen notes for this item"
               />
               {/*
                 Las cinco notas que se escriben todas las noches, a un toque.
@@ -333,7 +333,7 @@ export function ModifierDialog({
           <DialogFooter className="flex-col gap-2 sm:flex-col">
             {/* Quantity */}
             <div className="flex items-center justify-between w-full">
-              <span className="text-sm font-medium text-muted-foreground">Cantidad</span>
+              <span className="text-sm font-medium text-muted-foreground">Quantity</span>
               <div className="flex items-center gap-2">
                 <Button
                   variant="outline"
@@ -341,7 +341,7 @@ export function ModifierDialog({
                   className="h-11 w-11"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   disabled={quantity <= 1}
-                  aria-label="Quitar una unidad"
+                  aria-label="Decrease quantity"
                 >
                   <Minus className="h-4 w-4" />
                 </Button>
@@ -353,7 +353,7 @@ export function ModifierDialog({
                   size="icon"
                   className="h-11 w-11"
                   onClick={() => setQuantity(quantity + 1)}
-                  aria-label="Añadir una unidad"
+                  aria-label="Increase quantity"
                 >
                   <Plus className="h-4 w-4" />
                 </Button>
@@ -361,11 +361,11 @@ export function ModifierDialog({
             </div>
             <Button className="h-12 w-full" disabled={hasRequiredErrors} onClick={handleConfirm}>
               <Plus className="mr-2 h-4 w-4" />
-              Añadir · {formatCurrency(lineTotal)}
+              Add · {formatCurrency(lineTotal)}
             </Button>
             {hasRequiredErrors && (
               <p role="alert" className="w-full text-center text-xs font-medium text-destructive">
-                Falta elegir las opciones obligatorias.
+                Please select required options.
               </p>
             )}
           </DialogFooter>

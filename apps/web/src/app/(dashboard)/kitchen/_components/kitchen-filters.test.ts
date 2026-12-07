@@ -125,10 +125,10 @@ describe("buildZones", () => {
       ALL_ZONES,
     );
     expect(zones.map((z) => z.label)).toEqual([
-      "Todo el local",
+      "All areas",
       "Salon",
       "Terraza",
-      "Para llevar y reparto",
+      "Takeout & delivery",
     ]);
   });
 
@@ -162,7 +162,7 @@ describe("buildZones", () => {
       { id: TERRAZA, name: "Terraza", floor_number: 2 },
     ];
     const zones = buildZones([], ALL_ZONES, catalogo);
-    expect(zones.map((z) => z.label)).toEqual(["Todo el local", "Salon", "Terraza"]);
+    expect(zones.map((z) => z.label)).toEqual(["All areas", "Salon", "Terraza"]);
     expect(zones.every((z) => z.count === 0)).toBe(true);
   });
 
@@ -185,7 +185,7 @@ describe("buildZones", () => {
       { id: SALON, name: "Salon", floor_number: 1 },
     ];
     const zones = buildZones([], ALL_ZONES, catalogo);
-    expect(zones.map((z) => z.label)).toEqual(["Todo el local", "Salon", "Terraza"]);
+    expect(zones.map((z) => z.label)).toEqual(["All areas", "Salon", "Terraza"]);
   });
 });
 

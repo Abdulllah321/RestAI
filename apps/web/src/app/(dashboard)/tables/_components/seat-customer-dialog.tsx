@@ -58,7 +58,7 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
 
   const submit = async () => {
     if (!trimmedName) {
-      setError("Escribe un nombre para identificar la mesa.");
+      setError("Enter a name to identify the table.");
       return;
     }
     setError(null);
@@ -69,11 +69,11 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
         customerPhone: phone.trim() || undefined,
         guests: comensales ?? undefined,
       });
-      toast.success(`Mesa ${table.number} abierta a nombre de ${trimmedName}`);
+      toast.success(`Table ${table.number} opened for ${trimmedName}`);
       onClose();
     } catch (err) {
       const message =
-        err instanceof Error ? err.message : "No se pudo abrir la cuenta de la mesa";
+        err instanceof Error ? err.message : "Could not open table tab";
       setError(message);
       toast.error(message);
     }
@@ -85,11 +85,11 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <UserPlus className="h-5 w-5" aria-hidden="true" />
-            Sentar cliente en la mesa {table.number}
+            Seat guest at table {table.number}
           </DialogTitle>
           <DialogDescription>
-            Se abre la cuenta de la mesa. A partir de aquí puedes tomarle pedidos y
-            cobrarle desde el panel.
+            Opens the table&apos;s tab. From here you can take orders and collect payment
+            from this panel.
           </DialogDescription>
         </DialogHeader>
 
@@ -101,23 +101,23 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
           }}
         >
           <div className="space-y-1.5">
-            <Label htmlFor="seat-name">Nombre del cliente</Label>
+            <Label htmlFor="seat-name">Guest name</Label>
             <Input
               id="seat-name"
               className="h-10"
               autoFocus
               maxLength={255}
-              placeholder="Ej.: Familia Quispe"
+              placeholder="e.g., Smith Family"
               value={name}
               onChange={(e) => setName(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Es el nombre con el que verás la mesa en cocina, pedidos y cobros.
+              This is the name shown in kitchen, orders, and payments.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="seat-guests">Comensales (opcional)</Label>
+            <Label htmlFor="seat-guests">Guests (optional)</Label>
             <Input
               id="seat-guests"
               className="h-10"
@@ -130,13 +130,13 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
               onChange={(e) => setGuests(e.target.value)}
             />
             <p className="text-xs text-muted-foreground">
-              Cuántas personas se sientan de verdad. Es lo que hace que la sala
-              muestre el aforo real y no el número de sillas.
+              How many guests are actually seated. Keeps floor occupancy accurate instead
+              of counting chairs.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="seat-phone">Teléfono (opcional)</Label>
+            <Label htmlFor="seat-phone">Phone (optional)</Label>
             <Input
               id="seat-phone"
               className="h-10"
@@ -150,8 +150,8 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
 
           {table.short_code && (
             <p className="rounded-lg bg-muted/50 p-3 text-xs text-muted-foreground">
-              Si el cliente quiere pedir desde su móvil, puede escanear el QR de la mesa
-              o escribir el código{" "}
+              If the guest wants to order from their phone, they can scan the table QR or
+              enter code{" "}
               <span className="font-bold tracking-widest text-foreground">
                 {table.short_code}
               </span>
@@ -173,7 +173,7 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
               onClick={onClose}
               disabled={seatCustomer.isPending}
             >
-              Cancelar
+              Cancel
             </Button>
             <Button
               type="submit"
@@ -183,7 +183,7 @@ export function SeatCustomerDialog({ table, onClose }: SeatCustomerDialogProps) 
               {seatCustomer.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              Abrir cuenta
+              Open tab
             </Button>
           </DialogFooter>
         </form>

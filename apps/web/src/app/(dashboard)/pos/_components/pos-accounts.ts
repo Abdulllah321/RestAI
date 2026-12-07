@@ -60,11 +60,11 @@ export interface SeccionCuentas {
 }
 
 const TITULOS: Record<GrupoCuenta, { titulo: string; nota: string }> = {
-  cobro: { titulo: "Esperan cobro", nota: "la cuenta ya se pidió" },
-  entregar: { titulo: "Listo para entregar", nota: "la comida espera en el pase" },
+  cobro: { titulo: "Awaiting payment", nota: "bill already requested" },
+  entregar: { titulo: "Ready to serve", nota: "food waiting at the pass" },
   tranquilas: {
-    titulo: "Nada pendiente",
-    nota: "cocina cocinando o mesa consumiendo · no necesitan nada tuyo",
+    titulo: "Nothing pending",
+    nota: "kitchen cooking or table dining · no action needed",
   },
 };
 
@@ -168,7 +168,7 @@ export function componerCuentas({
     cuentas.push({
       clave: `mesa:${visita.session_id}`,
       tipo: "mesa",
-      nombre: `Mesa ${mesa.number}`,
+      nombre: `Table ${mesa.number}`,
       cliente: visita.customer_name || null,
       minutos: visita.elapsed_minutes ?? 0,
       saldo: visita.remaining ?? 0,
@@ -188,7 +188,7 @@ export function componerCuentas({
     cuentas.push({
       clave: `orden:${o.id}`,
       tipo: esDelivery ? "delivery" : "llevar",
-      nombre: `${esDelivery ? "Delivery" : "Llevar"} ${o.order_number ?? ""}`.trim(),
+      nombre: `${esDelivery ? "Delivery" : "Takeout"} ${o.order_number ?? ""}`.trim(),
       cliente: o.customer_name || null,
       minutos: minutosDesde(o.created_at, ahora),
       saldo: saldoDeOrden(o),
@@ -229,18 +229,18 @@ export function grupoDe(cuenta: CuentaAbierta): GrupoCuenta {
 /** Frase que explica el estado de la cuenta sin obligar a abrirla. */
 export function estadoDe(cuenta: CuentaAbierta): string {
   if (cuenta.cuentaPedida && cuenta.saldo > 0) {
-    return cuenta.tipo === "mesa" ? "Cuenta pedida" : "Listo en barra, sin cobrar";
+    return cuenta.tipo === "mesa" ? "Bill requested" : "Ready at counter, unpaid";
   }
   if (cuenta.listos > 0) {
-    return `${cuenta.listos} ${cuenta.listos === 1 ? "pedido listo en el pase" : "pedidos listos en el pase"}`;
+    return `${cuenta.listos} ${cuenta.listos === 1 ? "order ready at pass" : "orders ready at pass"}`;
   }
   if (cuenta.enCocina > 0) {
-    return `${cuenta.enCocina} ${cuenta.enCocina === 1 ? "pedido en cocina" : "pedidos en cocina"}`;
+    return `${cuenta.enCocina} ${cuenta.enCocina === 1 ? "order in kitchen" : "orders in kitchen"}`;
   }
   if (cuenta.comensales) {
-    return `${cuenta.comensales} comensales · consumo abierto`;
+    return `${cuenta.comensales} ${cuenta.comensales === 1 ? "guest" : "guests"} · open tab`;
   }
-  return "Abierta";
+  return "Open";
 }
 
 /**
@@ -304,11 +304,11 @@ export function accionPrincipal({
 
   if (tipo === "mesa") {
     if (platosPorEnviar === 0) {
-      return { clave: "cobrar", etiqueta: `Cobrar ${formatearImporte(totalCentimos)}` };
+      return { clave: "cobrar", etiqueta: `Charge ${formatearImporte(totalCentimos)}` };
     }
     return {
       clave: "enviar",
-      etiqueta: `Enviar ${platosPorEnviar} ${platosPorEnviar === 1 ? "plato" : "platos"} a cocina`,
+      etiqueta: `Send ${platosPorEnviar} ${platosPorEnviar === 1 ? "item" : "items"} to kitchen`,
     };
   }
 
@@ -316,8 +316,8 @@ export function accionPrincipal({
   // botón, no dos.
   return {
     clave: "cobrar",
-    etiqueta: `Cobrar ${formatearImporte(totalCentimos)}`,
+    etiqueta: `Charge ${formatearImporte(totalCentimos)}`,
     detalle:
-      platosPorEnviar > 0 ? "manda la comanda y cierra la cuenta" : "cierra la cuenta",
+      platosPorEnviar > 0 ? "sends ticket and closes tab" : "closes tab",
   };
 }

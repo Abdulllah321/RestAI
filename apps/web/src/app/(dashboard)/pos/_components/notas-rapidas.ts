@@ -12,11 +12,11 @@
  * antes de poder vender.
  */
 export const NOTAS_RAPIDAS = [
-  "Sin sal",
-  "Poco picante",
-  "Para llevar",
-  "Bien cocido",
-  "Aparte",
+  "No salt",
+  "Mild spice",
+  "To go",
+  "Well done",
+  "On the side",
 ] as const;
 
 /** Lo que separa dos notas en el mismo campo. */

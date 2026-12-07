@@ -10,7 +10,7 @@ import { alternarNota, tieneNota, trocearNotas } from "./notas-rapidas";
 
 describe("trocear", () => {
   test("separa por el punto medio y limpia los espacios", () => {
-    expect(trocearNotas("Sin sal ·  Aparte ")).toEqual(["Sin sal", "Aparte"]);
+    expect(trocearNotas("No salt ·  On the side ")).toEqual(["No salt", "On the side"]);
   });
 
   test("un campo vacío no son notas", () => {
@@ -21,40 +21,40 @@ describe("trocear", () => {
 
 describe("saber si ya está", () => {
   test("no distingue mayúsculas: la tecleada a mano es la misma nota", () => {
-    expect(tieneNota("sin sal", "Sin sal")).toBe(true);
-    expect(tieneNota("SIN SAL · aparte", "Aparte")).toBe(true);
+    expect(tieneNota("no salt", "No salt")).toBe(true);
+    expect(tieneNota("NO SALT · on the side", "On the side")).toBe(true);
   });
 
   test("no confunde una nota con otra que la contiene", () => {
-    expect(tieneNota("Sin sal y sin ají", "Sin sal")).toBe(false);
+    expect(tieneNota("No salt and no chili", "No salt")).toBe(false);
   });
 });
 
 describe("alternar", () => {
   test("añade al final, detrás de lo ya escrito", () => {
-    expect(alternarNota("Término tres cuartos", "Aparte")).toBe("Término tres cuartos · Aparte");
+    expect(alternarNota("Medium rare", "On the side")).toBe("Medium rare · On the side");
   });
 
   test("desde vacío no deja separadores sueltos", () => {
-    expect(alternarNota("", "Sin sal")).toBe("Sin sal");
+    expect(alternarNota("", "No salt")).toBe("No salt");
   });
 
   test("quita la nota sin tocar el resto", () => {
-    expect(alternarNota("Sin sal · Aparte · Bien cocido", "Aparte")).toBe(
-      "Sin sal · Bien cocido",
+    expect(alternarNota("No salt · On the side · Well done", "On the side")).toBe(
+      "No salt · Well done",
     );
   });
 
   test("quitar la única nota deja el campo vacío, no un separador", () => {
-    expect(alternarNota("Sin sal", "Sin sal")).toBe("");
+    expect(alternarNota("No salt", "No salt")).toBe("");
   });
 
   test("quita también la que se tecleó a mano en minúsculas", () => {
-    expect(alternarNota("poco picante · aparte", "Poco picante")).toBe("aparte");
+    expect(alternarNota("mild spice · on the side", "Mild spice")).toBe("on the side");
   });
 
   test("añadir dos veces no duplica: la segunda la quita", () => {
-    const una = alternarNota("", "Sin sal");
-    expect(alternarNota(una, "Sin sal")).toBe("");
+    const una = alternarNota("", "No salt");
+    expect(alternarNota(una, "No salt")).toBe("");
   });
 });

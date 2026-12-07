@@ -54,14 +54,14 @@ export function TurnoResumen() {
       {puedeVerCobros && (
         <>
           <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Cobrado hoy
+            Collected today
           </p>
           <p className="mt-1.5 text-[26px] font-extrabold leading-none tracking-tight tabular-nums">
             {formatCurrency(cobrado)}
           </p>
           <p className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
-            {cobros} {cobros === 1 ? "cobro" : "cobros"}
-            {efectivo > 0 && ` · ${formatCurrency(efectivo)} en efectivo`}
+            {cobros} {cobros === 1 ? "payment" : "payments"}
+            {efectivo > 0 && ` · ${formatCurrency(efectivo)} in cash`}
           </p>
         </>
       )}
@@ -77,7 +77,7 @@ export function TurnoResumen() {
           {caja && caja.status === "open" ? (
             <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-emerald-600 dark:text-emerald-400">
               <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-emerald-500" />
-              Caja abierta
+              Register open
               <span className="ml-auto tabular-nums">
                 {formatCurrency(caja.totals?.expected_cash ?? caja.opening_float)}
               </span>
@@ -85,7 +85,7 @@ export function TurnoResumen() {
           ) : (
             <p className="flex items-center gap-1.5 text-[11.5px] font-semibold text-amber-600 dark:text-amber-400">
               <Wallet className="h-3.5 w-3.5 shrink-0" />
-              Caja sin abrir
+              Register closed
             </p>
           )}
         </div>

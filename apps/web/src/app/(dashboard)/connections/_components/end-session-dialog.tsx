@@ -60,8 +60,8 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
       await endSession.mutateAsync({ id: session.id, force });
       toast.success(
         force && pendingAmount
-          ? `Sesión de la mesa ${session.tableNumber} cerrada perdonando ${formatCurrency(pendingAmount)}. Queda registrado.`
-          : `Sesión de la mesa ${session.tableNumber} terminada`,
+          ? `Session for table ${session.tableNumber} closed writing off ${formatCurrency(pendingAmount)}. Recorded in audit log.`
+          : `Session for table ${session.tableNumber} ended`,
       );
       onClose();
     } catch (err) {
@@ -71,7 +71,7 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
         return;
       }
       const message =
-        err instanceof Error ? err.message : "No se pudo terminar la sesión";
+        err instanceof Error ? err.message : "Could not end session";
       setError(message);
       toast.error(message);
     }
@@ -83,18 +83,18 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Terminar la sesión de la mesa {session.tableNumber}</DialogTitle>
+          <DialogTitle>End session for table {session.tableNumber}</DialogTitle>
           <DialogDescription>
             {hasBalance
-              ? "Esta mesa todavía tiene cuenta pendiente."
-              : `Se cierra la visita de ${session.customerName} y el comensal deja de poder pedir.`}
+              ? "This table still has an unpaid balance."
+              : `This closes ${session.customerName}'s visit and the guest can no longer order.`}
           </DialogDescription>
         </DialogHeader>
 
         {hasBalance && (
           <div className="space-y-4">
             <div className="rounded-xl border-2 border-destructive/40 bg-destructive/5 p-4 text-center">
-              <p className="text-sm text-muted-foreground">Saldo pendiente</p>
+              <p className="text-sm text-muted-foreground">Pending balance</p>
               <p className="text-4xl font-black tabular-nums text-destructive">
                 {formatCurrency(pendingAmount)}
               </p>
@@ -108,8 +108,8 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
                     aria-hidden="true"
                   />
                   <p className="text-sm text-amber-900 dark:text-amber-200">
-                    Cerrar sin cobrar <strong>perdona {formatCurrency(pendingAmount)}</strong>{" "}
-                    y queda registrado en la auditoría a tu nombre.
+                    Closing without payment <strong>writes off {formatCurrency(pendingAmount)}</strong>{" "}
+                    and is logged in the audit trail under your name.
                   </p>
                 </div>
                 <label className="flex cursor-pointer items-start gap-2 text-sm">
@@ -119,7 +119,7 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
                     checked={accepted}
                     onChange={(e) => setAccepted(e.target.checked)}
                   />
-                  <span>Entiendo que se pierde ese importe.</span>
+                  <span>I understand that this amount will be written off.</span>
                 </label>
               </div>
             ) : (
@@ -127,8 +127,8 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
                 className="rounded-lg border border-amber-400/60 bg-amber-50 p-3 text-sm text-amber-900 dark:bg-amber-950/20 dark:text-amber-200"
                 role="alert"
               >
-                Cobra la cuenta antes de cerrar la sesión. Si hay que perdonar el saldo,
-                pídeselo a un responsable de caja.
+                Collect payment before ending the session. If the balance must be written off,
+                ask a cashier supervisor.
               </p>
             )}
           </div>
@@ -147,7 +147,7 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
             onClick={onClose}
             disabled={endSession.isPending}
           >
-            Cancelar
+            Cancel
           </Button>
           {hasBalance ? (
             canForce && (
@@ -160,7 +160,7 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
                 {endSession.isPending && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                 )}
-                Cerrar perdonando {formatCurrency(pendingAmount)}
+                Close & write off {formatCurrency(pendingAmount)}
               </Button>
             )
           ) : (
@@ -172,7 +172,7 @@ export function EndSessionDialog({ session, onClose }: EndSessionDialogProps) {
               {endSession.isPending && (
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
               )}
-              Terminar sesión
+              End session
             </Button>
           )}
         </DialogFooter>

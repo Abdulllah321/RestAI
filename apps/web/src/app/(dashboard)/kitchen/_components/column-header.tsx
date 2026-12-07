@@ -53,7 +53,7 @@ export function ColumnHeader({
         <span className="text-[11px] text-muted-foreground">{meta}</span>
       ) : count > 0 && oldest ? (
         <span className="text-[11px] text-muted-foreground">
-          más antigua <span className="tabular-nums">{oldest}</span>
+          oldest <span className="tabular-nums">{oldest}</span>
         </span>
       ) : null}
     </div>

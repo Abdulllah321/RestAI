@@ -76,10 +76,10 @@ const ZONE_STORAGE_KEY = "restai_kds_zone";
 
 /** Nombre en castellano de cada estado, para el aviso de "Deshacer". */
 const ESTADO_LABEL: Record<string, string> = {
-  pending: "En cola",
-  preparing: "Preparando",
-  ready: "Listo",
-  served: "Entregado",
+  pending: "Queued",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
 };
 
 /** Hook to force re-render every 10s so timers stay accurate */
@@ -297,8 +297,8 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
         const payload = msg.payload as any;
         const item = payload?.item;
         if (item?.id && !esAnulacionLocal(item.id)) {
-          toast.warning(`Plato anulado: ${item.quantity}x ${item.name}`, {
-            description: `Pedido #${payload?.orderNumber ?? "?"}${
+          toast.warning(`Item cancelled: ${item.quantity}x ${item.name}`, {
+            description: `Order #${payload?.orderNumber ?? "?"}${
               payload?.reason ? ` — ${payload.reason}` : ""
             }`,
           });
@@ -373,9 +373,9 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
       }
     }
     return [
-      { key: ALL_STATIONS, label: "Todas", count: allOrders.length },
+      { key: ALL_STATIONS, label: "All", count: allOrders.length },
       ...[...counts.values()]
-        .sort((a, b) => a.label.localeCompare(b.label, "es"))
+        .sort((a, b) => a.label.localeCompare(b.label, "en"))
         .map((s) => ({ key: s.label, label: s.label, count: s.count })),
     ];
   }, [allOrders]);
@@ -509,12 +509,12 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
         onError: (err: any) => {
           const code = err?.code ?? err?.error?.code;
           if (code === "CONFLICT" || err?.status === 409) {
-            toast.warning("Otra pantalla ya movió esta comanda", {
-              description: "Actualizamos el tablero para que veas el estado real.",
+            toast.warning("Another screen already moved this ticket", {
+              description: "Board updated to reflect the current status.",
             });
           } else {
-            toast.error("No se pudo actualizar la comanda", {
-              description: err?.message || "Revisa la conexión e inténtalo de nuevo.",
+            toast.error("Could not update ticket", {
+              description: err?.message || "Check your connection and try again.",
             });
           }
           refetch();
@@ -544,12 +544,12 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
         onError: (err: any) => {
           const code = err?.code ?? err?.error?.code;
           if (code === "CONFLICT" || err?.status === 409) {
-            toast.warning("Otra pantalla ya movió esta comanda", {
-              description: "Actualizamos el tablero para que veas el estado real.",
+            toast.warning("Another screen already moved this ticket", {
+              description: "Board updated to reflect the current status.",
             });
           } else {
-            toast.error("No se pudo devolver la comanda", {
-              description: err?.message || "Revisa la conexión e inténtalo de nuevo.",
+            toast.error("Could not move ticket back", {
+              description: err?.message || "Check your connection and try again.",
             });
           }
           refetch();
@@ -569,8 +569,8 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
       { id: orderId, status: from },
       {
         onError: (err: any) => {
-          toast.error("No se pudo deshacer", {
-            description: err?.message || "La comanda ya siguió su curso.",
+          toast.error("Could not undo", {
+            description: err?.message || "The ticket has already progressed.",
           });
           refetch();
         },

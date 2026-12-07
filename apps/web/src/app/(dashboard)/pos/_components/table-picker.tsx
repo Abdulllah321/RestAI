@@ -31,10 +31,10 @@ export interface PosTable {
 }
 
 const STATUS_LABEL: Record<string, string> = {
-  available: "Libre",
-  occupied: "Ocupada",
-  reserved: "Reservada",
-  maintenance: "Mantenimiento",
+  available: "Available",
+  occupied: "Occupied",
+  reserved: "Reserved",
+  maintenance: "Maintenance",
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -86,21 +86,21 @@ export function TablePicker({
             // al abrir para no elegir sobre una foto vieja del salón.
             refetch();
           }}
-          aria-label="Elegir la mesa del pedido"
+          aria-label="Select table for order"
         >
           <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" />
           {selected ? (
             <span className="truncate">
-              Mesa {selected.number}
+              Table {selected.number}
               <span className="ml-1.5 font-normal text-muted-foreground">
                 · {statusLabel(selected.status)}
               </span>
             </span>
           ) : value ? (
             // La mesa elegida ya no está en la lista (otra sede, o se borró).
-            <span className="truncate text-muted-foreground">Mesa seleccionada</span>
+            <span className="truncate text-muted-foreground">Selected table</span>
           ) : (
-            <span className="truncate text-muted-foreground">Elegir mesa</span>
+            <span className="truncate text-muted-foreground">Select table</span>
           )}
         </Button>
         {value && (
@@ -110,7 +110,7 @@ export function TablePicker({
             size="icon"
             className="h-11 w-11 shrink-0"
             onClick={() => onChange(null)}
-            aria-label="Quitar la mesa del pedido"
+            aria-label="Remove table from order"
           >
             <X className="h-4 w-4" />
           </Button>
@@ -119,17 +119,17 @@ export function TablePicker({
 
       {!value && (
         <p className="text-[11px] leading-snug text-muted-foreground">
-          Sin mesa el pedido no entra en la cuenta de ninguna mesa.
+          Without a table, the order won&apos;t be added to any table&apos;s tab.
         </p>
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="flex max-h-[85vh] max-w-lg flex-col">
           <DialogHeader>
-            <DialogTitle>Elegir mesa</DialogTitle>
+            <DialogTitle>Select table</DialogTitle>
             <DialogDescription>
-              El pedido se añadirá a la cuenta de la mesa. Si la mesa está libre se abre
-              una visita nueva.
+              The order will be added to the table&apos;s tab. If the table is free, a new visit
+              will be opened.
             </DialogDescription>
           </DialogHeader>
 
@@ -150,7 +150,7 @@ export function TablePicker({
               >
                 <AlertTriangle className="h-6 w-6 text-destructive" />
                 <p className="text-sm text-muted-foreground">
-                  {(error as Error)?.message || "No se pudieron cargar las mesas."}
+                  {(error as Error)?.message || "Could not load tables."}
                 </p>
                 <Button
                   type="button"
@@ -160,14 +160,14 @@ export function TablePicker({
                   disabled={isFetching}
                 >
                   <RefreshCw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
-                  Reintentar
+                  Retry
                 </Button>
               </div>
             ) : tables.length === 0 ? (
               <div className="rounded-xl border border-dashed p-6 text-center">
-                <p className="text-sm font-medium">Esta sede no tiene mesas registradas</p>
+                <p className="text-sm font-medium">This branch has no tables registered</p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Créalas en Mesas para poder asignar pedidos del salón.
+                  Create them in Tables to assign dine-in orders.
                 </p>
               </div>
             ) : (
@@ -183,7 +183,7 @@ export function TablePicker({
                         setOpen(false);
                       }}
                       aria-pressed={isSelected}
-                      aria-label={`Mesa ${table.number}, ${statusLabel(table.status).toLowerCase()}`}
+                      aria-label={`Table ${table.number}, ${statusLabel(table.status).toLowerCase()}`}
                       className={cn(
                         "flex h-16 flex-col items-center justify-center rounded-xl border-2 text-center transition-colors",
                         statusStyle(table.status),
@@ -211,7 +211,7 @@ export function TablePicker({
                 setOpen(false);
               }}
             >
-              Sin mesa
+              No table
             </Button>
             <Button
               type="button"
@@ -219,14 +219,14 @@ export function TablePicker({
               className="h-11 flex-1"
               onClick={() => setOpen(false)}
             >
-              Cancelar
+              Cancel
             </Button>
           </div>
 
           {isFetching && !isLoading && (
             <p className="flex items-center justify-center gap-1.5 text-[11px] text-muted-foreground">
               <Loader2 className="h-3 w-3 animate-spin" />
-              Actualizando el estado de las mesas…
+              Refreshing table status…
             </p>
           )}
         </DialogContent>

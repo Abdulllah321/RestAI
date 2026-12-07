@@ -24,13 +24,13 @@ const REJILLA =
   "@4xl:grid-cols-[86px_minmax(0,1fr)_110px_96px_60px_104px_92px_92px]";
 
 const NOMBRE_METODO: Record<string, string> = {
-  cash: "Efectivo",
-  card: "Tarjeta",
+  cash: "Cash",
+  card: "Card",
   yape: "Yape",
   plin: "Plin",
-  transfer: "Transferencia",
-  other: "Otro",
-  mixto: "Mixto",
+  transfer: "Transfer",
+  other: "Other",
+  mixto: "Mixed",
 };
 
 export interface PeriodoHistorial {
@@ -50,11 +50,11 @@ function hoyLima(desplazamientoDias = 0): string {
 
 export function periodosHistorial(): PeriodoHistorial[] {
   return [
-    { clave: "hoy", nombre: "Hoy", from: hoyLima(), to: hoyLima() },
-    { clave: "ayer", nombre: "Ayer", from: hoyLima(-1), to: hoyLima(-1) },
-    { clave: "7d", nombre: "Últimos 7 días", from: hoyLima(-6), to: hoyLima() },
-    { clave: "30d", nombre: "Últimos 30 días", from: hoyLima(-29), to: hoyLima() },
-    { clave: "todo", nombre: "Todo" },
+    { clave: "hoy", nombre: "Today", from: hoyLima(), to: hoyLima() },
+    { clave: "ayer", nombre: "Yesterday", from: hoyLima(-1), to: hoyLima(-1) },
+    { clave: "7d", nombre: "Last 7 days", from: hoyLima(-6), to: hoyLima() },
+    { clave: "30d", nombre: "Last 30 days", from: hoyLima(-29), to: hoyLima() },
+    { clave: "todo", nombre: "All time" },
   ];
 }
 
@@ -76,7 +76,7 @@ export function HistoryPeriods({
   return (
     <div className="flex min-h-0 flex-col gap-0.5">
       <p className="mb-2 ml-2.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-        Periodo
+        Period
       </p>
 
       <div className="min-h-0 flex-1 space-y-0.5 overflow-y-auto">
@@ -98,15 +98,15 @@ export function HistoryPeriods({
 
       <div className="mt-3 rounded-2xl bg-muted/60 p-3.5">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-          Periodo
+          Period
         </p>
         <p className="mt-2 text-[30px] font-extrabold leading-none tabular-nums tracking-tight">
           {formatCurrency(totalPeriodo)}
         </p>
         <p className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
           {ordenesPeriodo === 0
-            ? "Sin órdenes en este periodo."
-            : `${ordenesPeriodo} ${ordenesPeriodo === 1 ? "orden cerrada" : "órdenes cerradas"} · ticket medio ${formatCurrency(ticketMedio)}`}
+            ? "No orders in this period."
+            : `${ordenesPeriodo} ${ordenesPeriodo === 1 ? "closed order" : "closed orders"} · avg. ticket ${formatCurrency(ticketMedio)}`}
         </p>
       </div>
     </div>
@@ -135,14 +135,14 @@ export function OrdersHistory({
       <div
         className={`${REJILLA} h-9 shrink-0 border-b border-border/60 text-[10.5px] font-bold uppercase tracking-[0.14em] text-muted-foreground`}
       >
-        <span>Orden</span>
-        <span>Cliente y mesa</span>
-        <span className="hidden @2xl:block">Mozo</span>
-        <span>Cerrada</span>
-        <span className="hidden text-right @4xl:block">Ítems</span>
-        <span className="hidden @4xl:block">Método</span>
+        <span>Order</span>
+        <span>Guest &amp; table</span>
+        <span className="hidden @2xl:block">Waiter</span>
+        <span>Closed</span>
+        <span className="hidden text-right @4xl:block">Items</span>
+        <span className="hidden @4xl:block">Method</span>
         <span className="text-right">Total</span>
-        <span className="hidden text-right @4xl:block">Boleta</span>
+        <span className="hidden text-right @4xl:block">Receipt</span>
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
@@ -158,10 +158,10 @@ export function OrdersHistory({
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
             <Search className="h-7 w-7 text-muted-foreground/40" />
             <p className="text-sm text-muted-foreground">
-              Ninguna orden cerrada con esos filtros
+              No closed orders match those filters
             </p>
             <p className="text-xs text-muted-foreground/70">
-              Prueba con otro periodo o borra la búsqueda.
+              Try another period or clear the search.
             </p>
           </div>
         )}
@@ -197,7 +197,7 @@ export function OrdersHistory({
 
               <span className="flex min-w-0 flex-col gap-0.5">
                 <span className="truncate text-[13px]">
-                  {o.customer_name || "Sin cliente"}
+                  {o.customer_name || "No guest"}
                 </span>
                 <span className="truncate text-[11.5px] text-muted-foreground">
                   {dondeVa(o)}
@@ -205,11 +205,11 @@ export function OrdersHistory({
               </span>
 
               <span className="hidden truncate text-[12.5px] text-muted-foreground @2xl:block">
-                {o.waiter_name || "Autoservicio"}
+                {o.waiter_name || "Self-service"}
               </span>
 
               <span className="text-[12.5px] tabular-nums text-muted-foreground">
-                {new Date(o.status_changed_at ?? o.created_at).toLocaleString("es-PE", {
+                {new Date(o.status_changed_at ?? o.created_at).toLocaleString("en-US", {
                   day: "2-digit",
                   month: "short",
                   hour: "2-digit",
@@ -241,7 +241,7 @@ export function OrdersHistory({
                   (o as any).invoice_number ? "text-muted-foreground" : "text-amber-500"
                 }`}
               >
-                {anulada ? "Anulada" : ((o as any).invoice_number ?? "Pendiente")}
+                {anulada ? "Cancelled" : ((o as any).invoice_number ?? "Pending")}
               </span>
             </div>
           );
@@ -251,15 +251,15 @@ export function OrdersHistory({
       {totalPaginas > 1 && (
         <div className="flex h-12 shrink-0 items-center gap-3 border-t border-border/60 px-4">
           <span className="text-[12.5px] tabular-nums text-muted-foreground">
-            Página {pagina} de {totalPaginas} · {total}{" "}
-            {total === 1 ? "orden" : "órdenes"}
+            Page {pagina} of {totalPaginas} · {total}{" "}
+            {total === 1 ? "order" : "orders"}
           </span>
           <span className="flex-1" />
           <button
             type="button"
             disabled={pagina <= 1}
             onClick={() => onPagina(pagina - 1)}
-            aria-label="Página anterior"
+            aria-label="Previous page"
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
           >
             <ChevronLeft className="h-4 w-4" />
@@ -268,7 +268,7 @@ export function OrdersHistory({
             type="button"
             disabled={pagina >= totalPaginas}
             onClick={() => onPagina(pagina + 1)}
-            aria-label="Página siguiente"
+            aria-label="Next page"
             className="flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-muted-foreground transition-colors hover:text-foreground disabled:opacity-40"
           >
             <ChevronRight className="h-4 w-4" />

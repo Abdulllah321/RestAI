@@ -24,21 +24,21 @@ import { EndSessionDialog, type EndSessionTarget } from "./_components/end-sessi
 
 function formatDate(dateStr: string) {
   const d = new Date(dateStr);
-  return d.toLocaleDateString("es-PE", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
+  return d.toLocaleDateString("en-US", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" });
 }
 
 const statusConfig: Record<string, { label: string; color: string; icon: any }> = {
-  pending: { label: "Pendiente", color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: Clock },
-  active: { label: "Activa", color: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", icon: UserCheck },
-  completed: { label: "Completada", color: "bg-muted text-muted-foreground border-border", icon: Check },
-  rejected: { label: "Rechazada", color: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", icon: UserX },
+  pending: { label: "Pending", color: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/20", icon: Clock },
+  active: { label: "Active", color: "bg-green-500/15 text-green-700 dark:text-green-400 border-green-500/20", icon: UserCheck },
+  completed: { label: "Completed", color: "bg-muted text-muted-foreground border-border", icon: Check },
+  rejected: { label: "Rejected", color: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/20", icon: UserX },
 };
 
 const emptyMessages: Record<string, string> = {
-  pending: "No hay solicitudes de ingreso esperando aprobación.",
-  active: "Ninguna mesa tiene una visita abierta ahora mismo.",
-  completed: "Todavía no hay visitas cerradas para mostrar.",
-  all: "Aún no hay sesiones de clientes en esta sede.",
+  pending: "No join requests awaiting approval.",
+  active: "No tables have an open visit right now.",
+  completed: "No closed visits to show yet.",
+  all: "No customer sessions at this branch yet.",
 };
 
 interface TableSession {
@@ -158,14 +158,14 @@ export default function ConnectionsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">Conexiones</h1>
+          <h1 className="text-2xl font-bold">Connections</h1>
           <p className="text-muted-foreground">
-            Avisos de mesa y sesiones de clientes
+            Table alerts and customer sessions
           </p>
         </div>
         <Button variant="outline" className="h-10" onClick={() => refetch()}>
           <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-          Actualizar
+          Refresh
         </Button>
       </div>
 
@@ -174,10 +174,10 @@ export default function ConnectionsPage() {
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
-          <TabsTrigger value="pending">Pendientes</TabsTrigger>
-          <TabsTrigger value="active">Activas</TabsTrigger>
-          <TabsTrigger value="completed">Historial</TabsTrigger>
-          <TabsTrigger value="all">Todas</TabsTrigger>
+          <TabsTrigger value="pending">Pending</TabsTrigger>
+          <TabsTrigger value="active">Active</TabsTrigger>
+          <TabsTrigger value="completed">History</TabsTrigger>
+          <TabsTrigger value="all">All</TabsTrigger>
         </TabsList>
 
         <TabsContent value={tab}>
@@ -193,12 +193,12 @@ export default function ConnectionsPage() {
               role="alert"
             >
               <p className="text-sm text-destructive">
-                No se pudieron cargar las sesiones
+                Could not load sessions
                 {error instanceof Error ? `: ${error.message}` : "."}
               </p>
               <Button variant="outline" className="h-10" onClick={() => refetch()}>
                 <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-                Reintentar
+                Retry
               </Button>
             </div>
           ) : sessionList.length === 0 ? (
@@ -227,7 +227,7 @@ export default function ConnectionsPage() {
                           <div>
                             <p className="font-medium">{session.customer_name}</p>
                             <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-                              <span>Mesa {session.table_number}</span>
+                              <span>Table {session.table_number}</span>
                               {session.customer_phone && <span>· {session.customer_phone}</span>}
                               {session.started_at && <span>· {formatDate(session.started_at)}</span>}
                             </div>
@@ -242,17 +242,17 @@ export default function ConnectionsPage() {
                               <Button
                                 variant="outline"
                                 className="h-10 text-destructive hover:text-destructive"
-                                aria-label={`Rechazar a ${session.customer_name} en la mesa ${session.table_number}`}
+                                aria-label={`Reject ${session.customer_name} at table ${session.table_number}`}
                                 disabled={busy}
                                 onClick={() => {
                                   setMutatingId(session.id);
                                   rejectSession.mutate(session.id, {
-                                    onSuccess: () => toast.success("Solicitud rechazada"),
+                                    onSuccess: () => toast.success("Request rejected"),
                                     onError: (err) =>
                                       toast.error(
                                         err instanceof Error
                                           ? err.message
-                                          : "No se pudo rechazar la solicitud",
+                                          : "Could not reject request",
                                       ),
                                     onSettled: () => setMutatingId(null),
                                   });
@@ -272,13 +272,13 @@ export default function ConnectionsPage() {
                                   approveSession.mutate(session.id, {
                                     onSuccess: () =>
                                       toast.success(
-                                        `${session.customer_name} ya puede pedir en la mesa ${session.table_number}`,
+                                        `${session.customer_name} can now order at table ${session.table_number}`,
                                       ),
                                     onError: (err) =>
                                       toast.error(
                                         err instanceof Error
                                           ? err.message
-                                          : "No se pudo aceptar la solicitud",
+                                          : "Could not accept request",
                                       ),
                                     onSettled: () => setMutatingId(null),
                                   });
@@ -289,7 +289,7 @@ export default function ConnectionsPage() {
                                 ) : (
                                   <Check className="h-4 w-4 mr-1" aria-hidden="true" />
                                 )}
-                                Aceptar
+                                Accept
                               </Button>
                             </div>
                           )}
@@ -306,7 +306,7 @@ export default function ConnectionsPage() {
                               }
                             >
                               <X className="h-4 w-4 mr-1" aria-hidden="true" />
-                              Terminar
+                              End
                             </Button>
                           )}
                         </div>

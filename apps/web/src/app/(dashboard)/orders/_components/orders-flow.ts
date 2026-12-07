@@ -24,13 +24,13 @@ export type Etapa = (typeof ETAPAS)[number];
 export type EstadoOrden = Etapa | "cancelled";
 
 export const ETIQUETA_ESTADO: Record<string, string> = {
-  pending: "Pendiente",
-  confirmed: "Confirmada",
-  preparing: "En cocina",
-  ready: "Lista",
-  served: "Servida",
-  completed: "Cobrada",
-  cancelled: "Anulada",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "In kitchen",
+  ready: "Ready",
+  served: "Served",
+  completed: "Paid",
+  cancelled: "Cancelled",
 };
 
 /**
@@ -48,11 +48,11 @@ export interface AccionAvance {
 }
 
 export const ACCION_AVANCE: Partial<Record<EstadoOrden, AccionAvance>> = {
-  pending: { destino: "confirmed", etiqueta: "Confirmar" },
-  confirmed: { destino: "preparing", etiqueta: "Mandar a cocina" },
-  preparing: { destino: "ready", etiqueta: "Marcar lista" },
-  ready: { destino: "served", etiqueta: "Marcar servida" },
-  served: { destino: "completed", etiqueta: "Cobrar", cobro: true },
+  pending: { destino: "confirmed", etiqueta: "Confirm" },
+  confirmed: { destino: "preparing", etiqueta: "Send to kitchen" },
+  preparing: { destino: "ready", etiqueta: "Mark ready" },
+  ready: { destino: "served", etiqueta: "Mark served" },
+  served: { destino: "completed", etiqueta: "Charge", cobro: true },
 };
 
 /**
@@ -158,7 +158,7 @@ export function urgenciaDe(orden: OrdenParaUrgencia, ahora: number = Date.now())
       grupo: tarde ? "atencion" : "marcha",
       minutosTotales,
       minutosEnEstado,
-      pista: "lista sin servir",
+      pista: "ready unserved",
       urgente: tarde,
     };
   }
@@ -170,7 +170,7 @@ export function urgenciaDe(orden: OrdenParaUrgencia, ahora: number = Date.now())
       grupo: tarde ? "atencion" : "marcha",
       minutosTotales,
       minutosEnEstado,
-      pista: cobrada ? "servida y pagada" : "servida",
+      pista: cobrada ? "served & paid" : "served",
       urgente: tarde,
     };
   }
@@ -181,7 +181,7 @@ export function urgenciaDe(orden: OrdenParaUrgencia, ahora: number = Date.now())
       grupo: tarde ? "atencion" : "marcha",
       minutosTotales,
       minutosEnEstado,
-      pista: `previsto ${previsto}`,
+      pista: `est. ${previsto}`,
       urgente: tarde,
     };
   }
@@ -193,14 +193,14 @@ export function urgenciaDe(orden: OrdenParaUrgencia, ahora: number = Date.now())
     grupo: tarde ? "atencion" : "nuevas",
     minutosTotales,
     minutosEnEstado,
-    pista: tarde ? "sin confirmar" : "recién entrada",
+    pista: tarde ? "unconfirmed" : "just in",
     urgente: tarde,
   };
 }
 
 /** "26 min", "1 h 04". Los segundos solo en el primer minuto. */
 export function formatearEspera(minutos: number): string {
-  if (minutos < 1) return "ahora";
+  if (minutos < 1) return "now";
   if (minutos < 60) return `${minutos} min`;
   const horas = Math.floor(minutos / 60);
   const resto = minutos % 60;
@@ -216,9 +216,9 @@ export interface Seccion<T> {
 }
 
 const TITULOS: Record<Grupo, string> = {
-  atencion: "Necesitan acción",
-  marcha: "En marcha",
-  nuevas: "Recién entradas",
+  atencion: "Needs action",
+  marcha: "In progress",
+  nuevas: "Just arrived",
 };
 
 /**
@@ -278,11 +278,11 @@ export interface DefinicionFiltro {
 }
 
 export const FILTROS: readonly DefinicionFiltro[] = [
-  { clave: "todas", label: "Todas" },
-  { clave: "atrasadas", label: "Atrasadas", punto: "ambar" },
-  { clave: "listas-sin-servir", label: "Listas sin servir", punto: "verde" },
-  { clave: "servidas-sin-cobrar", label: "Servidas sin cobrar", punto: "violeta" },
-  { clave: "delivery", label: "Delivery en ruta", punto: "azul" },
+  { clave: "todas", label: "All" },
+  { clave: "atrasadas", label: "Overdue", punto: "ambar" },
+  { clave: "listas-sin-servir", label: "Ready unserved", punto: "verde" },
+  { clave: "servidas-sin-cobrar", label: "Served unpaid", punto: "violeta" },
+  { clave: "delivery", label: "Delivery in transit", punto: "azul" },
 ];
 
 export function cumpleFiltro(

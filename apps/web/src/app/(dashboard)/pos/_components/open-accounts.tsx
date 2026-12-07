@@ -77,13 +77,13 @@ export function OpenAccounts({
       <div className="mx-auto flex min-h-0 w-full max-w-7xl flex-1 flex-col gap-4 rounded-2xl border border-border bg-card p-5 shadow-xl">
         <div className="flex items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-extrabold tracking-tight">Cuentas abiertas</h2>
+            <h2 className="text-lg font-extrabold tracking-tight">Open tabs</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
               {cuentas.length === 0
-                ? "No hay ninguna cuenta abierta ahora mismo"
-                : `${cuentas.length} ${cuentas.length === 1 ? "cuenta" : "cuentas"} · ${formatCurrency(total)} sin cobrar${
+                ? "No open tabs right now"
+                : `${cuentas.length} ${cuentas.length === 1 ? "tab" : "tabs"} · ${formatCurrency(total)} unpaid${
                     esperando > 0
-                      ? ` · ${esperando} ${esperando === 1 ? "espera" : "esperan"} cobro`
+                      ? ` · ${esperando} awaiting bill`
                       : ""
                   }`}
             </p>
@@ -92,7 +92,7 @@ export function OpenAccounts({
           <button
             type="button"
             onClick={onCerrar}
-            aria-label="Cerrar las cuentas abiertas"
+            aria-label="Close open tabs"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-muted text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="h-4 w-4" />
@@ -112,11 +112,11 @@ export function OpenAccounts({
             <div className="flex flex-col items-center justify-center gap-2 py-20 text-center">
               <Users className="h-8 w-8 text-muted-foreground/40" />
               <p className="text-sm text-muted-foreground">
-                Ninguna mesa ocupada y nada pendiente en mostrador
+                No occupied tables and nothing pending at the counter
               </p>
               <p className="max-w-sm text-xs text-muted-foreground/70">
-                Las cuentas aparecen aquí en cuanto se canta el primer pedido, venga de
-                una mesa, del mostrador o de un reparto.
+                Tabs appear here as soon as the first order is placed—from a table, counter, or
+                delivery.
               </p>
             </div>
           )}
@@ -146,7 +146,7 @@ export function OpenAccounts({
                         onClick={() => onElegir(c)}
                         // El nombre accesible se dicta entero: leído a trozos,
                         // "Mesa 12 · 52 · 226,56" no dice nada.
-                        aria-label={`${c.nombre}: ${estadoDe(c)}. ${formatCurrency(c.saldo)} sin cobrar, abierta hace ${formatearApertura(c.minutos)}`}
+                        aria-label={`${c.nombre}: ${estadoDe(c)}. ${formatCurrency(c.saldo)} unpaid, open for ${formatearApertura(c.minutos)}`}
                         aria-current={activa ? "true" : undefined}
                         className={`flex h-[104px] flex-col gap-1.5 rounded-2xl border p-3.5 text-left transition-colors ${
                           activa
@@ -176,10 +176,10 @@ export function OpenAccounts({
                           <span className="flex-1" />
                           <span className={`text-[11px] font-bold ${tono.texto}`}>
                             {seccion.clave === "cobro"
-                              ? "Cobrar"
+                              ? "Charge"
                               : seccion.clave === "entregar"
-                                ? "Entregar"
-                                : "Abierta"}
+                                ? "Deliver"
+                                : "Open"}
                           </span>
                         </span>
                       </button>

@@ -19,10 +19,10 @@ import { normalizeRotation, type TableShape } from "./floor-plan";
  */
 
 const FORMAS: { key: TableShape; label: string }[] = [
-  { key: "round", label: "Redonda" },
-  { key: "square", label: "Cuadrada" },
+  { key: "round", label: "Round" },
+  { key: "square", label: "Square" },
   { key: "rect", label: "Rect." },
-  { key: "bar", label: "Barra" },
+  { key: "bar", label: "Bar" },
 ];
 
 /** El giro se mueve en pasos de 15°: suficiente para una terraza, sin temblor. */
@@ -48,7 +48,7 @@ export function TableLayoutEditor({ table }: { table: TableRow }) {
   return (
     <div className="border-t border-border pt-4">
       <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-        Forma
+        Shape
       </p>
       <div className="flex gap-1 rounded-xl bg-muted p-1">
         {FORMAS.map((f) => (
@@ -73,7 +73,7 @@ export function TableLayoutEditor({ table }: { table: TableRow }) {
       <div className="mt-4 flex gap-2.5">
         <div className="flex-1">
           <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Aforo
+            Capacity
           </p>
           <Stepper
             value={table.capacity}
@@ -84,14 +84,14 @@ export function TableLayoutEditor({ table }: { table: TableRow }) {
             onUp={() =>
               updateTable.mutate({ id: table.id, capacity: Math.min(50, table.capacity + 1) })
             }
-            downLabel="Quitar una plaza"
-            upLabel="Añadir una plaza"
+            downLabel="Decrease capacity"
+            upLabel="Increase capacity"
           />
         </div>
 
         <div className="flex-1">
           <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-            Giro
+            Rotation
           </p>
           <Stepper
             value={`${rotation}°`}
@@ -99,8 +99,8 @@ export function TableLayoutEditor({ table }: { table: TableRow }) {
             icon="rotate"
             onDown={() => place({ rotation: normalizeRotation(rotation - PASO_GIRO) })}
             onUp={() => place({ rotation: normalizeRotation(rotation + PASO_GIRO) })}
-            downLabel="Girar a la izquierda"
-            upLabel="Girar a la derecha"
+            downLabel="Rotate left"
+            upLabel="Rotate right"
           />
         </div>
       </div>
@@ -108,7 +108,7 @@ export function TableLayoutEditor({ table }: { table: TableRow }) {
       {busy && (
         <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-muted-foreground">
           <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-          Guardando…
+          Saving…
         </p>
       )}
     </div>

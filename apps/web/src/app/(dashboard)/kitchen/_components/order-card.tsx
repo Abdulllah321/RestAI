@@ -43,9 +43,9 @@ import { useKitchenContext, type KitchenCardView } from "./kitchen-context";
 
 /** Nombre del paso al que devuelve el botón "volver". */
 const ESTADO_ANTERIOR_LABEL: Record<string, string> = {
-  pending: "En cola",
-  preparing: "Preparando",
-  ready: "Listo",
+  pending: "Queued",
+  preparing: "Preparing",
+  ready: "Ready",
 };
 
 const VISIBLE_ITEMS_LIMIT = 4;
@@ -56,7 +56,7 @@ const VISIBLE_ITEMS_LIMIT = 4;
  * resto. El motivo es obligatorio: sin él, al día siguiente nadie sabe qué se
  * acabó ni por qué.
  */
-const MOTIVOS_RAPIDOS = ["Se acabó", "Producto en mal estado", "Error de comanda"] as const;
+const MOTIVOS_RAPIDOS = ["Out of stock", "Spoiled / damaged item", "Order entry mistake"] as const;
 
 const MOTIVO_MIN = 3;
 const MOTIVO_MAX = 500;
@@ -68,13 +68,13 @@ const CONFIRMACION_MS = 3500;
 // Traducción de los errores del backend a algo accionable
 // ---------------------------------------------------------------------------
 
-/** Estados de línea en castellano, para no enseñar el valor crudo del enum. */
+/** Estados de línea en inglés, para no enseñar el valor crudo del enum. */
 const ESTADOS_ITEM: Record<string, string> = {
-  pending: "en cola",
-  preparing: "en preparación",
-  ready: "listo",
-  served: "servido",
-  cancelled: "anulado",
+  pending: "queued",
+  preparing: "preparing",
+  ready: "ready",
+  served: "served",
+  cancelled: "cancelled",
 };
 
 /**
@@ -93,67 +93,67 @@ function mensajeDeAnulacion(err: any): { title: string; description: string } {
 
   if (status === 409 && /comprobante/i.test(mensaje)) {
     return {
-      title: "El pedido ya tiene comprobante emitido",
-      description: `${mensaje} El pedido no se modificó: corrígelo con una nota de crédito desde Comprobantes.`,
+      title: "Order already has an issued receipt/invoice",
+      description: `${mensaje} The order was not modified: fix it with a credit note from Invoices.`,
     };
   }
   if (status === 409 && /ya está anulada/i.test(mensaje)) {
     return {
-      title: "El pedido ya estaba anulado",
+      title: "Order was already cancelled",
       description:
-        "Otro puesto anuló el pedido entero. Actualizamos la pantalla para que veas el estado real.",
+        "Another station cancelled the entire order. Screen updated to show the current status.",
     };
   }
   if (status === 409 && /cerrada/i.test(mensaje)) {
     return {
-      title: "El pedido ya está cerrado",
+      title: "Order is already closed",
       description:
-        "Ya se cobró por completo: hay que anular el cobro desde Pagos antes de tocar los platos. El pedido no se modificó.",
+        "Already paid in full: void the payment from Payments before modifying dishes. The order was not modified.",
     };
   }
   if (status === 409 && /por encima del nuevo total/i.test(mensaje)) {
     return {
-      title: "Ya se cobró más de lo que quedaría",
+      title: "Paid amount exceeds new total",
       description:
-        "Al quitar este plato el pedido valdría menos de lo ya cobrado. Anula primero el cobro desde Pagos. El pedido no se modificó.",
+        "Removing this dish would bring the order below the paid amount. Void the payment from Payments first. The order was not modified.",
     };
   }
   if (status === 409 && /cobrad|cobro/i.test(mensaje)) {
     return {
-      title: "Este plato ya fue cobrado",
+      title: "This dish has already been paid",
       description:
-        "Primero hay que anular el cobro desde Pagos y luego volver a anular el plato. El pedido no se modificó.",
+        "Void the payment from Payments first, then cancel the dish. The order was not modified.",
     };
   }
   if (status === 409) {
     // Incluye la carrera entre dos tablets ("El ítem fue modificado por otra
     // operación"): no se reintenta a ciegas, se refresca y se vuelve a mirar.
     return {
-      title: "Otro puesto tocó este plato a la vez",
-      description: `${mensaje} Actualizamos la comanda: el pedido no se modificó.`,
+      title: "Another station updated this dish at the same time",
+      description: `${mensaje} Ticket refreshed: the order was not modified.`,
     };
   }
   if (status === 400) {
     const crudo = /estado "(\w+)"/i.exec(mensaje)?.[1];
     const estado = crudo ? ESTADOS_ITEM[crudo] : undefined;
     return {
-      title: "Este plato ya no se puede anular",
+      title: "This dish can no longer be cancelled",
       description: estado
-        ? `El plato figura como ${estado} y desde ese punto ya no se anula desde cocina. El pedido no se modificó.`
-        : `${mensaje} El pedido no se modificó.`,
+        ? `The dish is marked as ${estado} and can no longer be cancelled from the kitchen. The order was not modified.`
+        : `${mensaje} The order was not modified.`,
     };
   }
   if (status === 404) {
     return {
-      title: "El plato ya no está en el tablero",
+      title: "Dish is no longer on the board",
       description:
-        "Otro puesto pudo anularlo o cerrar el pedido. Actualizamos la pantalla para que veas el estado real.",
+        "Another station may have cancelled it or closed the order. Screen updated to show the current status.",
     };
   }
   return {
-    title: "No se pudo anular el plato",
+    title: "Could not cancel dish",
     description:
-      mensaje || "Revisa la conexión e inténtalo de nuevo. El pedido no se modificó.",
+      mensaje || "Check your connection and try again. The order was not modified.",
   };
 }
 
@@ -195,9 +195,8 @@ function AnularPlatoDialog({
 
   const elegirMotivo = (valor: string) => {
     setMotivo(valor);
-    // "Se acabó" implica, casi siempre, retirar el plato de la carta: se
-    // propone marcado, pero se puede desmarcar.
-    if (valor === "Se acabó" && ofrecerAgotado) setMarcarAgotado(true);
+    // "Out of stock" implies removing the dish from the menu: suggest checked, but allow unchecking.
+    if (valor === "Out of stock" && ofrecerAgotado) setMarcarAgotado(true);
   };
 
   return (
@@ -205,17 +204,17 @@ function AnularPlatoDialog({
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            Anular {item.quantity}x {item.name}
+            Cancel {item.quantity}x {item.name}
           </DialogTitle>
           <DialogDescription>
-            El plato se marcará como anulado y los totales del pedido se
-            recalcularán. Indica el motivo: queda registrado en la auditoría.
+            The dish will be marked as cancelled and order totals will be recalculated.
+            Enter a reason: this is recorded in the audit log.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div className="space-y-2">
-            <p className="text-sm font-semibold text-foreground">Motivos frecuentes</p>
+            <p className="text-sm font-semibold text-foreground">Common reasons</p>
             <div className="flex flex-wrap gap-2">
               {MOTIVOS_RAPIDOS.map((m) => (
                 <button
@@ -241,7 +240,7 @@ function AnularPlatoDialog({
               htmlFor="motivo-anulacion"
               className="text-sm font-semibold text-foreground"
             >
-              Motivo
+              Reason
             </label>
             <textarea
               id="motivo-anulacion"
@@ -249,7 +248,7 @@ function AnularPlatoDialog({
               maxLength={MOTIVO_MAX}
               onChange={(e) => setMotivo(e.target.value)}
               rows={3}
-              placeholder="Escribe el motivo o elige uno de arriba"
+              placeholder="Enter a reason or pick one above"
               className="w-full rounded-xl border border-input bg-background px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
             <div className="flex items-center justify-between text-xs">
@@ -261,8 +260,8 @@ function AnularPlatoDialog({
                 role={motivo.length > 0 && !motivoValido ? "alert" : undefined}
               >
                 {motivo.length > 0 && !motivoValido
-                  ? `Escribe al menos ${MOTIVO_MIN} caracteres`
-                  : "Obligatorio"}
+                  ? `Enter at least ${MOTIVO_MIN} characters`
+                  : "Required"}
               </span>
               <span className="tabular-nums text-muted-foreground">
                 {motivo.length}/{MOTIVO_MAX}
@@ -280,10 +279,10 @@ function AnularPlatoDialog({
               />
               <span className="text-sm">
                 <span className="font-semibold text-foreground">
-                  Marcar «{item.name}» como agotado en la carta
+                  Mark &ldquo;{item.name}&rdquo; as sold out on the menu
                 </span>
                 <span className="block text-muted-foreground">
-                  Deja de ofrecerse a los comensales y en el POS hasta que se reponga.
+                  Hidden from guests and POS until restocked.
                 </span>
               </span>
             </label>
@@ -292,7 +291,7 @@ function AnularPlatoDialog({
 
         <DialogFooter>
           <Button variant="outline" className="h-11" onClick={() => onOpenChange(false)}>
-            Cancelar
+            Cancel
           </Button>
           <Button
             variant="destructive"
@@ -300,7 +299,7 @@ function AnularPlatoDialog({
             disabled={!motivoValido}
             onClick={() => onContinuar(motivo.trim(), marcarAgotado)}
           >
-            Continuar
+            Continue
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -401,13 +400,13 @@ function ItemRow({
           {platoAgotado && !anulado && (
             <div className="mt-1 inline-flex items-center gap-1.5 rounded px-1.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-destructive bg-destructive/15">
               <Ban className="h-3 w-3" aria-hidden="true" />
-              Agotado en carta
+              Sold out on menu
             </div>
           )}
 
           {anulado && (
             <div className="mt-0.5 text-[12px] font-semibold leading-[1.3] text-destructive">
-              Anulado{item.cancel_reason ? `: ${item.cancel_reason}` : ""}
+              Cancelled{item.cancel_reason ? `: ${item.cancel_reason}` : ""}
             </div>
           )}
         </div>
@@ -415,7 +414,7 @@ function ItemRow({
         {listo && !anulado && (
           <CheckCircle
             className="h-4 w-4 shrink-0 text-green-600 dark:text-green-400"
-            aria-label="Plato listo"
+            aria-label="Dish ready"
           />
         )}
       </div>
@@ -429,8 +428,8 @@ function ItemRow({
               onClick={() => onListo(item.id)}
               aria-label={
                 readyArmado
-                  ? `Confirmar que ${item.name} está listo`
-                  : `Marcar ${item.name} como listo`
+                  ? `Confirm ${item.name} is ready`
+                  : `Mark ${item.name} as ready`
               }
               className={cn(
                 "inline-flex h-10 flex-1 min-w-[7rem] items-center justify-center gap-1.5 rounded-xl px-3 text-sm font-bold transition-colors disabled:opacity-50",
@@ -440,7 +439,7 @@ function ItemRow({
               )}
             >
               <CheckCircle className="h-4 w-4" aria-hidden="true" />
-              {ocupado ? "Guardando…" : readyArmado ? "Confirmar" : "Listo"}
+              {ocupado ? "Saving…" : readyArmado ? "Confirm" : "Ready"}
             </button>
           )}
 
@@ -449,8 +448,8 @@ function ItemRow({
               type="button"
               disabled={ocupado}
               onClick={() => onAnular(item)}
-              aria-label={`Anular ${item.name} de la comanda (86)`}
-              title="Anular este plato de la comanda (86)"
+              aria-label={`Cancel ${item.name} from ticket (86)`}
+              title="Cancel this dish from ticket (86)"
               className="inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border border-destructive/50 px-3 text-sm font-bold text-destructive transition-colors hover:bg-destructive/10 disabled:opacity-50"
             >
               <Ban className="h-4 w-4" aria-hidden="true" />
@@ -465,13 +464,13 @@ function ItemRow({
               onClick={() => onAlternarCarta(item.menu_item_id, item.name, platoAgotado)}
               aria-label={
                 platoAgotado
-                  ? `Reponer ${item.name} en la carta`
-                  : `Marcar ${item.name} como agotado en la carta`
+                  ? `Restock ${item.name} on the menu`
+                  : `Mark ${item.name} as sold out on the menu`
               }
               title={
                 platoAgotado
-                  ? "Volver a ofrecer este plato en la carta"
-                  : "Retirar este plato de la carta (se acabó)"
+                  ? "Put this dish back on the menu"
+                  : "Remove this dish from the menu (out of stock)"
               }
               className={cn(
                 "inline-flex h-10 items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-bold transition-colors disabled:opacity-50",
@@ -483,12 +482,12 @@ function ItemRow({
               {platoAgotado ? (
                 <>
                   <RotateCcw className="h-4 w-4" aria-hidden="true" />
-                  Reponer
+                  Restock
                 </>
               ) : (
                 <>
                   <Ban className="h-4 w-4" aria-hidden="true" />
-                  Sin stock
+                  Out of stock
                 </>
               )}
             </button>
@@ -530,7 +529,7 @@ function ElapsedTimerBadge({
             ? "bg-amber-500/[0.14] text-amber-700 dark:text-amber-400"
             : "text-muted-foreground",
       )}
-      aria-label={late ? `${timeLabel}, pasó la meta` : timeLabel}
+      aria-label={late ? `${timeLabel}, past target` : timeLabel}
     >
       {timeLabel}
     </span>
@@ -548,10 +547,10 @@ function DestinationBadge({ order }: { order: any }) {
   const label = isDelivery
     ? "Delivery"
     : isTakeout
-      ? "Para llevar"
+      ? "Takeout"
       : tableNumber
-        ? `Mesa ${tableNumber}`
-        : order.customer_name || order.customerName || "Salón";
+        ? `Table ${tableNumber}`
+        : order.customer_name || order.customerName || "Dine-in";
 
   // La zona (terraza, segundo piso) solo importa para lo que se sirve en mesa, y
   // solo si el local tiene ambientes configurados. Es lo que le dice al corredor
@@ -675,12 +674,12 @@ export function KitchenOrderCard({
       {
         onError: (err: any) => {
           if (err?.status === 409) {
-            toast.warning("Otra pantalla ya movió este plato", {
-              description: "Actualizamos la comanda para que veas el estado real.",
+            toast.warning("Another screen already moved this dish", {
+              description: "Ticket updated to reflect the current status.",
             });
           } else {
-            toast.error("No se pudo marcar el plato como listo", {
-              description: err?.message || "Revisa la conexión e inténtalo de nuevo.",
+            toast.error("Could not mark dish as ready", {
+              description: err?.message || "Check your connection and try again.",
             });
           }
           refetch();
@@ -732,10 +731,10 @@ export function KitchenOrderCard({
           setConfirmAbierto(false);
           setItemAAnular(null);
 
-          toast.success(`Anulado: ${item.quantity}x ${item.name}`, {
+          toast.success(`Cancelled: ${item.quantity}x ${item.name}`, {
             description: data.order_cancelled
-              ? "Era el último plato vivo: el pedido completo quedó anulado."
-              : `Nuevo total del pedido #${data.order.order_number}: ${formatCurrency(
+              ? "It was the last active dish: the entire order was cancelled."
+              : `New total for order #${data.order.order_number}: ${formatCurrency(
                   data.order.total,
                 )}`,
           });
@@ -811,7 +810,7 @@ export function KitchenOrderCard({
               "w-[18px] shrink-0 text-[11px] font-bold tabular-nums tracking-[0.02em]",
               rank === 1 ? "text-foreground" : "text-muted-foreground",
             )}
-            aria-label={`Prioridad ${rank}`}
+            aria-label={`Priority ${rank}`}
           >
             {String(rank).padStart(2, "0")}
           </span>
@@ -833,8 +832,8 @@ export function KitchenOrderCard({
           type="button"
           className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           onClick={() => onPrint(order)}
-          aria-label={`Imprimir la comanda ${orderNum}`}
-          title="Imprimir comanda"
+          aria-label={`Print ticket ${orderNum}`}
+          title="Print ticket"
         >
           <Printer className="h-4 w-4" aria-hidden="true" />
         </button>
@@ -852,7 +851,7 @@ export function KitchenOrderCard({
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
-          aria-label="Avance respecto a la meta de tiempo"
+          aria-label="Progress toward target time"
         >
           <div
             className={cn(
@@ -875,7 +874,7 @@ export function KitchenOrderCard({
             <a
               href={`tel:${deliveryPhone}`}
               className="inline-flex items-center gap-1.5 font-semibold text-foreground underline-offset-2 hover:underline"
-              aria-label={`Llamar al ${deliveryPhone}`}
+              aria-label={`Call ${deliveryPhone}`}
             >
               <Phone className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               {deliveryPhone}
@@ -920,12 +919,12 @@ export function KitchenOrderCard({
             {expanded ? (
               <>
                 <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-                Mostrar menos
+                Show less
               </>
             ) : (
               <>
                 <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-                Ver {hiddenCount} platos más
+                Show {hiddenCount} more {hiddenCount === 1 ? "dish" : "dishes"}
               </>
             )}
           </button>
@@ -952,7 +951,7 @@ export function KitchenOrderCard({
             disabled={isAdvancing}
             onClick={() => onAdvance(order.id, "pending")}
           >
-            {isAdvancing ? "Guardando…" : "Preparar"}
+            {isAdvancing ? "Saving…" : "Start prep"}
             {!isAdvancing && <ArrowRight className="ml-2 h-[17px] w-[17px]" aria-hidden="true" />}
           </Button>
         )}
@@ -963,7 +962,7 @@ export function KitchenOrderCard({
             disabled={isAdvancing}
             onClick={() => onAdvance(order.id, "preparing")}
           >
-            {isAdvancing ? "Guardando…" : "Marcar listo"}
+            {isAdvancing ? "Saving…" : "Mark ready"}
             {!isAdvancing && (
               <CheckCircle className="ml-2 h-[17px] w-[17px]" aria-hidden="true" />
             )}
@@ -977,7 +976,7 @@ export function KitchenOrderCard({
             disabled={isAdvancing}
             onClick={() => onAdvance(order.id, "ready")}
           >
-            {isAdvancing ? "Guardando…" : "Entregado"}
+            {isAdvancing ? "Saving…" : "Served"}
           </Button>
         )}
 
@@ -986,8 +985,8 @@ export function KitchenOrderCard({
             type="button"
             disabled={isAdvancing}
             onClick={() => onBack(order.id, columnStatus)}
-            aria-label={`Devolver la comanda ${orderNum} a ${ESTADO_ANTERIOR_LABEL[backTarget] ?? "el paso anterior"}`}
-            title={`Volver a ${ESTADO_ANTERIOR_LABEL[backTarget] ?? "el paso anterior"}`}
+            aria-label={`Return ticket ${orderNum} to ${ESTADO_ANTERIOR_LABEL[backTarget] ?? "previous step"}`}
+            title={`Back to ${ESTADO_ANTERIOR_LABEL[backTarget] ?? "previous step"}`}
             className="flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground disabled:opacity-50"
           >
             <Undo2 className="h-[17px] w-[17px]" aria-hidden="true" />
@@ -1017,20 +1016,20 @@ export function KitchenOrderCard({
         }}
         title={
           itemAAnular
-            ? `¿Anular ${itemAAnular.quantity}x ${itemAAnular.name}?`
-            : "¿Anular el plato?"
+            ? `Cancel ${itemAAnular.quantity}x ${itemAAnular.name}?`
+            : "Cancel dish?"
         }
         description={
           itemAAnular
-            ? `Motivo: "${motivoElegido}". Se recalcularán los totales del pedido #${orderNum}` +
+            ? `Reason: "${motivoElegido}". Totals for order #${orderNum} will be recalculated` +
               (itemsVivos.length === 1
-                ? " y, al no quedar más platos, el pedido completo quedará anulado."
+                ? " and, since no dishes remain, the entire order will be cancelled."
                 : ".") +
-              (retirarDeCarta ? ` Además, «${itemAAnular.name}» se retirará de la carta.` : "") +
-              " Esta acción no se puede deshacer desde cocina."
+              (retirarDeCarta ? ` Also, "${itemAAnular.name}" will be removed from the menu.` : "") +
+              " This action cannot be undone from the kitchen."
             : ""
         }
-        confirmLabel="Anular plato"
+        confirmLabel="Cancel dish"
         loading={anulandoAhora}
         onConfirm={confirmarAnulacion}
       />

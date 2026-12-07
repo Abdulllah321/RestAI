@@ -51,11 +51,11 @@ import { MergeTablesDialog } from "./_components/merge-tables-dialog";
 
 /** Filtros por estado, con el color del punto que los identifica. */
 const FILTROS: { key: StateFilter; label: string; dot?: string }[] = [
-  { key: "all", label: "Todas" },
-  { key: "available", label: "Libres", dot: "bg-muted-foreground/60" },
-  { key: "occupied", label: "Ocupadas", dot: "bg-blue-600 dark:bg-blue-500" },
-  { key: "reserved", label: "Reservadas", dot: "bg-amber-500" },
-  { key: "alerts", label: "Con aviso", dot: "bg-violet-600 dark:bg-violet-500" },
+  { key: "all", label: "All" },
+  { key: "available", label: "Available", dot: "bg-muted-foreground/60" },
+  { key: "occupied", label: "Occupied", dot: "bg-blue-600 dark:bg-blue-500" },
+  { key: "reserved", label: "Reserved", dot: "bg-amber-500" },
+  { key: "alerts", label: "With alert", dot: "bg-violet-600 dark:bg-violet-500" },
 ];
 
 function TablesContent() {
@@ -153,7 +153,7 @@ function TablesContent() {
       {
         onError: (err) =>
           toast.error(
-            err instanceof Error ? err.message : "No se pudo cambiar el estado de la mesa",
+            err instanceof Error ? err.message : "Could not change table status",
           ),
       },
     );
@@ -164,22 +164,22 @@ function TablesContent() {
     if (deleteConfirm.type === "table") {
       deleteTable.mutate(deleteConfirm.id, {
         onSuccess: () => {
-          toast.success(`${deleteConfirm.name} eliminada`);
+          toast.success(`${deleteConfirm.name} deleted`);
           setDeleteConfirm(null);
           selectTable(null);
         },
         onError: (err) =>
-          toast.error(err instanceof Error ? err.message : "No se pudo eliminar la mesa"),
+          toast.error(err instanceof Error ? err.message : "Could not delete table"),
       });
     } else {
       deleteSpace.mutate(deleteConfirm.id, {
         onSuccess: () => {
-          toast.success(`Espacio "${deleteConfirm.name}" eliminado`);
+          toast.success(`Area "${deleteConfirm.name}" deleted`);
           setDeleteConfirm(null);
           if (space === deleteConfirm.id) setSpace(ALL_SPACES);
         },
         onError: (err) =>
-          toast.error(err instanceof Error ? err.message : "No se pudo eliminar el espacio"),
+          toast.error(err instanceof Error ? err.message : "Could not delete area"),
       });
     }
   };
@@ -195,7 +195,7 @@ function TablesContent() {
     onHistory: setHistoryDialog,
     onAssign: setAssignDialog,
     onDelete: (t: TableRow) =>
-      setDeleteConfirm({ type: "table", id: t.id, name: `Mesa ${t.number}` }),
+      setDeleteConfirm({ type: "table", id: t.id, name: `Table ${t.number}` }),
     onStatusChange: handleStatusChange,
     statusChangePending: updateTableStatus.isPending,
     canDelete,
@@ -206,7 +206,7 @@ function TablesContent() {
   if (error) {
     return (
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold">Mesas</h1>
+        <h1 className="text-2xl font-bold">Tables</h1>
         <div
           role="alert"
           className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/50 bg-destructive/5 p-4"
@@ -214,12 +214,12 @@ function TablesContent() {
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
             <p className="text-sm text-destructive">
-              No se pudieron cargar las mesas: {error.message}
+              Could not load tables: {error.message}
             </p>
           </div>
           <Button variant="outline" className="h-10" onClick={() => refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -245,12 +245,12 @@ function TablesContent() {
       <header className="flex h-[60px] flex-none items-center gap-3 border-b border-border bg-card px-4">
         <div className="flex items-baseline gap-2.5">
           <h1 className="text-[24px] font-bold leading-none tracking-[-0.03em] text-foreground">
-            Sala
+            Tables
           </h1>
           <span className="hidden text-[12px] text-muted-foreground sm:inline">
             {isLoading
-              ? "Cargando…"
-              : `${counts.occupied} de ${counts.total} ocupadas`}
+              ? "Loading…"
+              : `${counts.occupied} of ${counts.total} occupied`}
           </span>
         </div>
 
@@ -260,7 +260,7 @@ function TablesContent() {
         {spaces.length > 0 && (
           <div className="hidden items-center gap-1 overflow-x-auto lg:flex">
             <SpaceChip
-              label="Todas"
+              label="All"
               active={space === ALL_SPACES}
               onClick={() => setSpace(ALL_SPACES)}
             />
@@ -273,7 +273,7 @@ function TablesContent() {
               />
             ))}
             <SpaceChip
-              label="Sin espacio"
+              label="Unassigned"
               active={space === UNASSIGNED_SPACE}
               onClick={() => setSpace(UNASSIGNED_SPACE)}
             />
@@ -286,13 +286,13 @@ function TablesContent() {
           <ViewToggle
             active={viewMode === "grid"}
             icon={LayoutGrid}
-            label="Lista"
+            label="Grid"
             onClick={() => setViewMode("grid")}
           />
           <ViewToggle
             active={viewMode === "planner"}
             icon={MapIcon}
-            label="Plano"
+            label="Floor plan"
             onClick={() => setViewMode("planner")}
           />
         </div>
@@ -304,11 +304,11 @@ function TablesContent() {
               className="hidden h-9 md:inline-flex"
               onClick={() => setCreateSpaceDialog(true)}
             >
-              Nuevo espacio
+              New area
             </Button>
             <Button className="h-9" onClick={() => setCreateTableDialog(true)}>
               <Plus className="mr-1.5 h-[15px] w-[15px]" aria-hidden="true" />
-              Nueva mesa
+              New table
             </Button>
           </>
         )}
@@ -316,8 +316,8 @@ function TablesContent() {
         <button
           type="button"
           onClick={() => refetch()}
-          title="Actualizar la sala"
-          aria-label="Actualizar la sala"
+          title="Refresh floor"
+          aria-label="Refresh floor"
           className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <RefreshCw className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -371,7 +371,7 @@ function TablesContent() {
             )}
           >
             <Users className="h-[15px] w-[15px]" aria-hidden="true" />
-            Solo mis mesas
+            My tables only
           </button>
         )}
       </div>
@@ -428,7 +428,7 @@ function TablesContent() {
               <p className="text-[13px] text-muted-foreground">
                 <span className="font-semibold text-foreground">{espacioActivo.name}</span>
                 {" · "}
-                {tables.length} {tables.length === 1 ? "mesa" : "mesas"}
+                {tables.length} {tables.length === 1 ? "table" : "tables"}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -436,7 +436,7 @@ function TablesContent() {
                   className="h-9"
                   onClick={() => setEditSpaceDialog(espacioActivo)}
                 >
-                  Editar espacio
+                  Edit area
                 </Button>
                 <Button
                   variant="outline"
@@ -449,7 +449,7 @@ function TablesContent() {
                     })
                   }
                 >
-                  Eliminar
+                  Delete
                 </Button>
               </div>
             </div>
@@ -477,7 +477,7 @@ function TablesContent() {
       >
         <SheetContent className="w-full overflow-y-auto p-0 sm:max-w-[380px]">
           <SheetHeader className="sr-only">
-            <SheetTitle>Ficha de la mesa {selected?.number}</SheetTitle>
+            <SheetTitle>Table {selected?.number} details</SheetTitle>
           </SheetHeader>
           <SidePanel {...panelProps} />
         </SheetContent>
@@ -495,11 +495,11 @@ function TablesContent() {
       <ConfirmDialog
         open={!!deleteConfirm}
         onOpenChange={(open) => !open && setDeleteConfirm(null)}
-        title="Confirmar eliminación"
+        title="Confirm deletion"
         description={
           deleteConfirm?.type === "space"
-            ? `¿Seguro que quieres eliminar el espacio "${deleteConfirm.name}"? Solo se puede eliminar si no tiene mesas asignadas.`
-            : `¿Seguro que quieres eliminar "${deleteConfirm?.name}"? Esta acción no se puede deshacer.`
+            ? `Are you sure you want to delete area "${deleteConfirm.name}"? It can only be deleted if no tables are assigned to it.`
+            : `Are you sure you want to delete "${deleteConfirm?.name}"? This action cannot be undone.`
         }
         onConfirm={handleDelete}
         loading={deleteTable.isPending || deleteSpace.isPending}

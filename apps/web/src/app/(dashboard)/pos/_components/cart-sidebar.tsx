@@ -192,9 +192,9 @@ export function CartSidebar({
   // nada más, o mandar a cocina sin cobrar todavía en mostrador.
   const secundaria =
     accion?.clave === "enviar" && saldoCuenta > 0
-      ? ({ clave: "cobrar", etiqueta: `Cobrar ${formatCurrency(saldoCuenta)}` } as const)
+      ? ({ clave: "cobrar", etiqueta: `Charge ${formatCurrency(saldoCuenta)}` } as const)
       : accion?.clave === "cobrar" && cart.length > 0
-        ? ({ clave: "enviar", etiqueta: "Solo mandar a cocina" } as const)
+        ? ({ clave: "enviar", etiqueta: "Send to kitchen only" } as const)
         : null;
 
   return (
@@ -202,7 +202,7 @@ export function CartSidebar({
       <div className="flex items-center justify-between mb-3">
         <h2 className="font-bold flex items-center gap-2">
           <ShoppingCart className="h-5 w-5" />
-          Orden
+          Order
           {totalQty > 0 && (
             <Badge variant="secondary" className="text-xs">
               {totalQty}
@@ -215,7 +215,7 @@ export function CartSidebar({
             className="h-10 px-3 text-destructive"
             onClick={() => setConfirmClearOpen(true)}
           >
-            Limpiar
+            Clear
           </Button>
         )}
       </div>
@@ -227,9 +227,9 @@ export function CartSidebar({
       <ConfirmDialog
         open={confirmClearOpen}
         onOpenChange={setConfirmClearOpen}
-        title="¿Vaciar la orden?"
-        description={`Se quitarán ${totalQty} ${totalQty === 1 ? "producto" : "productos"} del carrito. Esta acción no se puede deshacer.`}
-        confirmLabel="Sí, vaciar"
+        title="Clear order?"
+        description={`${totalQty} ${totalQty === 1 ? "item" : "items"} will be removed from the cart. This action cannot be undone.`}
+        confirmLabel="Yes, clear"
         onConfirm={() => {
           onClearCart();
           setConfirmClearOpen(false);
@@ -257,7 +257,7 @@ export function CartSidebar({
               className="h-11"
               onClick={() => onOrderTypeChange("dine_in")}
             >
-              Aquí
+              Dine-in
             </Button>
             <Button
               variant={orderType === "takeout" ? "default" : "outline"}
@@ -265,7 +265,7 @@ export function CartSidebar({
               className="h-11"
               onClick={() => onOrderTypeChange("takeout")}
             >
-              Llevar
+              Takeout
             </Button>
             <Button
               variant={orderType === "delivery" ? "default" : "outline"}
@@ -306,11 +306,11 @@ export function CartSidebar({
             <div className="relative">
               <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Nombre para la comanda (opcional)"
+                placeholder="Name for ticket (optional)"
                 value={customerName}
                 onChange={(e) => onCustomerNameChange(e.target.value)}
                 className="h-11 pl-9 text-sm"
-                aria-label="Nombre del cliente para la comanda"
+                aria-label="Guest name for ticket"
               />
             </div>
           )}
@@ -327,47 +327,47 @@ export function CartSidebar({
           <div className="relative">
             <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder="Teléfono del cliente"
+              placeholder="Customer phone"
               value={deliveryPhone}
               onChange={(e) => onDeliveryPhoneChange(e.target.value)}
               className="h-11 pl-9 text-sm"
               type="tel"
               inputMode="tel"
-              aria-label="Teléfono del cliente para el delivery"
+              aria-label="Customer phone for delivery"
             />
           </div>
           <textarea
-            placeholder="Dirección de entrega (opcional: ubicación por WhatsApp)"
+            placeholder="Delivery address (optional: WhatsApp location)"
             value={deliveryAddress}
             onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => onDeliveryAddressChange(e.target.value)}
             className="flex min-h-[60px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             rows={2}
-            aria-label="Dirección de entrega"
+            aria-label="Delivery address"
           />
           <div className="relative">
             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">S/</span>
             <Input
               type="number"
               inputMode="decimal"
-              placeholder="Tarifa de delivery"
+              placeholder="Delivery fee"
               value={deliveryFee}
               onChange={(e) => onDeliveryFeeChange(e.target.value)}
               className={cn("h-11 pl-9 text-sm", deliveryFeeInvalid && "border-destructive")}
               min="0"
               step="0.5"
-              aria-label="Tarifa de delivery en soles"
+              aria-label="Delivery fee in soles"
               aria-invalid={deliveryFeeInvalid}
             />
           </div>
           {deliveryFeeInvalid && (
             <p role="alert" className="text-xs font-medium text-destructive">
-              Escribe la tarifa en soles, con un máximo de dos decimales (ej. 8.50).
+              Enter the fee in soles with up to two decimals (e.g., 8.50).
             </p>
           )}
           {canReadStaff && (
             <Select value={deliveryDriverId || undefined} onValueChange={onDeliveryDriverIdChange}>
-              <SelectTrigger className="h-11 text-sm" aria-label="Repartidor asignado">
-                <SelectValue placeholder="Repartidor (opcional)" />
+              <SelectTrigger className="h-11 text-sm" aria-label="Assigned driver">
+                <SelectValue placeholder="Driver (optional)" />
               </SelectTrigger>
               <SelectContent>
                 {staffList.map((s: any) => (
@@ -379,20 +379,20 @@ export function CartSidebar({
             </Select>
           )}
           <Select value={paymentMethod || undefined} onValueChange={onPaymentMethodChange}>
-            <SelectTrigger className="h-11 text-sm" aria-label="Método de pago del delivery">
-              <SelectValue placeholder="Método de pago" />
+            <SelectTrigger className="h-11 text-sm" aria-label="Delivery payment method">
+              <SelectValue placeholder="Payment method" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="cash">Efectivo</SelectItem>
+              <SelectItem value="cash">Cash</SelectItem>
               <SelectItem value="yape">Yape</SelectItem>
               <SelectItem value="plin">Plin</SelectItem>
-              <SelectItem value="card">Tarjeta</SelectItem>
-              <SelectItem value="transfer">Transferencia</SelectItem>
+              <SelectItem value="card">Card</SelectItem>
+              <SelectItem value="transfer">Transfer</SelectItem>
             </SelectContent>
           </Select>
           {paymentMethod && (
             <label className="flex h-11 cursor-pointer items-center justify-between rounded-md px-1">
-              <span className="text-sm">Ya pagó</span>
+              <span className="text-sm">Already paid</span>
               <input
                 type="checkbox"
                 checked={isPaid}
@@ -420,11 +420,11 @@ export function CartSidebar({
         {cuenta && cart.length > 0 && (
           <div className="flex items-center gap-2.5 pb-0.5 pt-1">
             <span className="text-[10.5px] font-extrabold uppercase tracking-[0.16em] text-primary">
-              Por enviar
+              To send
             </span>
             <span className="h-px flex-1 bg-border/70" />
             <span className="text-[11.5px] text-muted-foreground">
-              {cart.length} {cart.length === 1 ? "línea" : "líneas"}
+              {cart.length} {cart.length === 1 ? "item" : "items"}
             </span>
           </div>
         )}
@@ -433,7 +433,7 @@ export function CartSidebar({
           <div className="flex flex-col items-center justify-center py-8 text-muted-foreground">
             <ShoppingCart className="h-10 w-10 mb-2 opacity-20" />
             <p className="text-sm">
-              {cuenta ? "Toca un producto para ampliar esta cuenta" : "Toca un producto para agregar"}
+              {cuenta ? "Tap an item to add to this tab" : "Tap an item to add"}
             </p>
           </div>
         ) : (
@@ -461,13 +461,13 @@ export function CartSidebar({
                   <div className="flex-1 min-w-0">
                     <p className="text-sm font-medium truncate">{item.name}</p>
                     <p className="text-xs text-muted-foreground">
-                      {formatCurrency(item.unitPrice + modTotal)} c/u
+                      {formatCurrency(item.unitPrice + modTotal)} ea
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => onRemove(item.lineId)}
-                    aria-label={`Quitar ${item.name} del pedido`}
+                    aria-label={`Remove ${item.name} from order`}
                     className="-mr-1 -mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -504,7 +504,7 @@ export function CartSidebar({
                       size="icon"
                       className="h-10 w-10"
                       onClick={() => onUpdateQty(item.lineId, item.quantity - 1)}
-                      aria-label={`Quitar una unidad de ${item.name}`}
+                      aria-label={`Remove one ${item.name}`}
                     >
                       <Minus className="h-4 w-4" />
                     </Button>
@@ -516,7 +516,7 @@ export function CartSidebar({
                       size="icon"
                       className="h-10 w-10"
                       onClick={() => onUpdateQty(item.lineId, item.quantity + 1)}
-                      aria-label={`Añadir una unidad de ${item.name}`}
+                      aria-label={`Add one ${item.name}`}
                     >
                       <Plus className="h-4 w-4" />
                     </Button>
@@ -533,11 +533,11 @@ export function CartSidebar({
       {cart.length > 0 && (
         <div className="mb-3">
           <Input
-            placeholder="Notas de la orden…"
+            placeholder="Order notes…"
             value={orderNotes}
             onChange={(e) => onOrderNotesChange(e.target.value)}
             className="h-11 text-sm"
-            aria-label="Notas de la orden"
+            aria-label="Order notes"
           />
         </div>
       )}
@@ -582,7 +582,7 @@ export function CartSidebar({
             {isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {accion.clave === "cobrar" ? "Cobrando…" : "Mandando…"}
+                {accion.clave === "cobrar" ? "Charging…" : "Sending…"}
               </>
             ) : (
               <span className="flex min-w-0 flex-col items-center leading-tight">
@@ -615,8 +615,8 @@ export function CartSidebar({
       ) : (
         <p className="rounded-2xl border border-dashed py-4 text-center text-xs text-muted-foreground">
           {cuenta
-            ? "Esta cuenta no debe nada. Canta un plato para ampliarla."
-            : "Toca un plato para empezar la cuenta"}
+            ? "This tab has no balance. Add an item to extend it."
+            : "Tap an item to start an order"}
         </p>
       )}
     </div>

@@ -103,7 +103,7 @@ function KitchenContent() {
   if (error) {
     return (
       <div className="flex h-[calc(100vh-4rem)] flex-col gap-4 p-4">
-        <h1 className="text-2xl font-bold">Cocina</h1>
+        <h1 className="text-2xl font-bold">Kitchen</h1>
         <div
           role="alert"
           className="flex flex-col gap-3 rounded-xl border border-destructive/50 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between"
@@ -111,7 +111,7 @@ function KitchenContent() {
           <div className="flex items-start gap-2">
             <AlertCircle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
             <p className="text-sm text-destructive">
-              No se pudieron cargar las comandas: {error.message}
+              Could not load kitchen orders: {error.message}
             </p>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -123,12 +123,12 @@ function KitchenContent() {
             {puedeTocarCarta && (
               <Button variant="outline" className="h-10" onClick={() => setCartaAbierta(true)}>
                 <BookOpen className="mr-2 h-4 w-4" />
-                Carta
+                Menu
               </Button>
             )}
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" />
-              Reintentar
+              Retry
             </Button>
           </div>
         </div>
@@ -170,7 +170,7 @@ function KitchenContent() {
       <header className="flex h-[60px] flex-none items-center gap-3 border-b border-border bg-card px-4">
         <div className="flex items-baseline gap-2.5">
           <h1 className="text-[24px] font-bold leading-none tracking-[-0.03em] text-foreground">
-            Cocina
+            Kitchen
           </h1>
           {branchName && (
             <span className="hidden text-[12px] text-muted-foreground sm:inline">{branchName}</span>
@@ -182,7 +182,7 @@ function KitchenContent() {
             quieta durante dos minutos. */}
         <div className="hidden items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground lg:flex">
           <span className="h-1.5 w-1.5 rounded-full bg-green-500 animate-kds-blink" />
-          En vivo
+          Live
         </div>
 
         <div className="hidden h-6 w-px bg-border lg:block" />
@@ -199,7 +199,7 @@ function KitchenContent() {
             <Layers className="h-3.5 w-3.5 shrink-0 text-muted-foreground" aria-hidden="true" />
             <Select value={zone} onValueChange={setZone}>
               <SelectTrigger
-                aria-label="Zona del local que atiende esta pantalla"
+                aria-label="Venue zone served by this screen"
                 className="h-[30px] w-auto min-w-[9rem] gap-1.5 border-border text-[13px] font-semibold"
               >
                 <SelectValue />
@@ -219,7 +219,7 @@ function KitchenContent() {
         {stations.length > 2 && (
           <div className="hidden items-center gap-1.5 overflow-x-auto lg:flex">
             <span className="mr-0.5 shrink-0 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-              Estación
+              Station
             </span>
             {stations.map((s) => {
               const active = station === s.key;
@@ -258,12 +258,12 @@ function KitchenContent() {
         {/* Meta de tiempo del pase */}
         <div className="hidden items-center gap-2 rounded-md border border-border px-2.5 py-1 text-[12px] text-muted-foreground sm:flex">
           <Timer className="h-3.5 w-3.5" aria-hidden="true" />
-          <span className="hidden md:inline">Meta</span>
+          <span className="hidden md:inline">Target</span>
           <span className="font-bold tabular-nums text-foreground">{sla} min</span>
           <button
             type="button"
             onClick={() => setSla(sla - 1)}
-            aria-label="Reducir la meta de tiempo un minuto"
+            aria-label="Decrease target time by one minute"
             className="flex h-5 w-5 items-center justify-center rounded hover:bg-muted hover:text-foreground"
           >
             <Minus className="h-3 w-3" aria-hidden="true" />
@@ -271,7 +271,7 @@ function KitchenContent() {
           <button
             type="button"
             onClick={() => setSla(sla + 1)}
-            aria-label="Aumentar la meta de tiempo un minuto"
+            aria-label="Increase target time by one minute"
             className="flex h-5 w-5 items-center justify-center rounded hover:bg-muted hover:text-foreground"
           >
             <Plus className="h-3 w-3" aria-hidden="true" />
@@ -282,8 +282,8 @@ function KitchenContent() {
           <button
             type="button"
             onClick={() => setCartaAbierta(true)}
-            title="Marcar platos agotados o reponerlos en la carta"
-            aria-label="Abrir la carta"
+            title="Mark dishes sold out or restock them on the menu"
+            aria-label="Open menu"
             className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <BookOpen className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -294,8 +294,8 @@ function KitchenContent() {
           type="button"
           onClick={toggleSound}
           aria-pressed={soundEnabled}
-          title={soundEnabled ? "Silenciar avisos" : "Activar avisos sonoros"}
-          aria-label={soundEnabled ? "Silenciar avisos" : "Activar avisos sonoros"}
+          title={soundEnabled ? "Mute alerts" : "Enable sound alerts"}
+          aria-label={soundEnabled ? "Mute alerts" : "Enable sound alerts"}
           className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {soundEnabled ? (
@@ -308,8 +308,8 @@ function KitchenContent() {
         <button
           type="button"
           onClick={toggleTheme}
-          title={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-          aria-label={theme === "dark" ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
+          title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
           className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           {theme === "dark" ? (
@@ -322,8 +322,8 @@ function KitchenContent() {
         <button
           type="button"
           onClick={toggleFullscreen}
-          title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
-          aria-label={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
+          title={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+          aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
           className="hidden h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:flex"
         >
           {isFullscreen ? (
@@ -336,8 +336,8 @@ function KitchenContent() {
         <button
           type="button"
           onClick={() => refetch()}
-          title="Actualizar el tablero"
-          aria-label="Actualizar el tablero"
+          title="Refresh board"
+          aria-label="Refresh board"
           className="flex h-9 w-9 items-center justify-center rounded-md border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <RefreshCw className="h-[18px] w-[18px]" aria-hidden="true" />
@@ -360,7 +360,7 @@ function KitchenContent() {
           className="flex flex-none items-center justify-center gap-2 border-b border-border bg-amber-500/10 px-4 py-2.5 text-[13px] font-semibold text-amber-700 transition-colors hover:bg-amber-500/20 dark:text-amber-400"
         >
           <VolumeX className="h-4 w-4" aria-hidden="true" />
-          Toca aquí para activar el aviso sonoro de comandas nuevas
+          Tap here to enable sound alerts for new tickets
         </button>
       )}
 
@@ -373,11 +373,11 @@ function KitchenContent() {
           <TriangleAlert className="h-4 w-4 shrink-0 text-red-500" aria-hidden="true" />
           <span>
             {lateCount === 1
-              ? `1 orden pasó la meta de ${sla} min`
-              : `${lateCount} órdenes pasaron la meta de ${sla} min`}
+              ? `1 order exceeded the ${sla} min target`
+              : `${lateCount} orders exceeded the ${sla} min target`}
           </span>
           <span className="hidden font-medium text-muted-foreground sm:inline">
-            Se muestran primero en cada columna.
+            Shown first in each column.
           </span>
         </div>
       )}
@@ -398,11 +398,11 @@ function KitchenContent() {
           <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
           <span>
             {hiddenCount === 1
-              ? "1 comanda oculta por el filtro"
-              : `${hiddenCount} comandas ocultas por el filtro`}
+              ? "1 ticket hidden by filter"
+              : `${hiddenCount} tickets hidden by filter`}
           </span>
           <span className="hidden font-medium opacity-80 sm:inline">
-            Las está atendiendo otra pantalla.
+            Handled by another screen.
           </span>
           <button
             type="button"
@@ -412,7 +412,7 @@ function KitchenContent() {
             }}
             className="ml-auto shrink-0 rounded-md border border-current px-2.5 py-1 text-[12px] font-bold transition-colors hover:bg-amber-500/20"
           >
-            Ver todo
+            Show all
           </button>
         </div>
       )}
@@ -445,7 +445,7 @@ function KitchenContent() {
             className="inline-flex items-center gap-1.5 rounded-md bg-indigo-600 px-3 py-1.5 text-[13px] font-bold text-white transition-colors hover:bg-indigo-700"
           >
             <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
-            Deshacer
+            Undo
           </button>
         </div>
       )}

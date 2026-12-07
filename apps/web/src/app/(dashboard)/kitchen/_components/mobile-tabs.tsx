@@ -16,9 +16,9 @@ const TAB_CONFIG: {
   emptyLabel: string;
   dot: string;
 }[] = [
-  { key: "pending", label: "En cola", icon: Clock, emptyLabel: "Sin órdenes en cola", dot: "bg-amber-500" },
-  { key: "preparing", label: "Preparando", icon: ChefHat, emptyLabel: "Nada en preparación", dot: "bg-blue-500" },
-  { key: "ready", label: "Listos", icon: CheckCircle2, emptyLabel: "Sin órdenes listas", dot: "bg-green-500" },
+  { key: "pending", label: "Queued", icon: Clock, emptyLabel: "No queued orders", dot: "bg-amber-500" },
+  { key: "preparing", label: "Preparing", icon: ChefHat, emptyLabel: "Nothing preparing", dot: "bg-blue-500" },
+  { key: "ready", label: "Ready", icon: CheckCircle2, emptyLabel: "No ready orders", dot: "bg-green-500" },
 ];
 
 function MobileColumn({ status }: { status: TabKey }) {

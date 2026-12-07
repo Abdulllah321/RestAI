@@ -37,12 +37,12 @@ const ICONO_METODO: Record<string, typeof Banknote> = {
 };
 
 const NOMBRE_METODO: Record<string, string> = {
-  cash: "Efectivo",
-  card: "Tarjeta",
+  cash: "Cash",
+  card: "Card",
   yape: "Yape",
   plin: "Plin",
-  transfer: "Transferencia",
-  other: "Otro",
+  transfer: "Transfer",
+  other: "Other",
 };
 
 export function OrderInspector({
@@ -99,17 +99,17 @@ export function OrderInspector({
               }`}
             >
               {ETIQUETA_ESTADO[orden.status] ?? orden.status}
-              {u.urgente ? ` · ${formatearEspera(u.minutosEnEstado)} en este paso` : ""}
+              {u.urgente ? ` · ${formatearEspera(u.minutosEnEstado)} in this step` : ""}
             </p>
             <h3 className="mt-1.5 text-2xl font-extrabold leading-tight tracking-tight">
               {orden.order_number ?? "—"} · {dondeVa(orden)}
             </h3>
             <p className="mt-1.5 text-[12.5px] text-muted-foreground">
               {[
-                orden.customer_name || "Sin cliente",
+                orden.customer_name || "No guest",
                 (() => {
                   const n = orden.item_count ?? items.length;
-                  return `${n} ${n === 1 ? "línea" : "líneas"}`;
+                  return `${n} ${n === 1 ? "item" : "items"}`;
                 })(),
                 d.waiter_name || orden.waiter_name,
               ]
@@ -120,7 +120,7 @@ export function OrderInspector({
           <button
             type="button"
             onClick={onCerrar}
-            aria-label="Cerrar la ficha"
+            aria-label="Close panel"
             className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-muted text-muted-foreground transition-colors hover:text-foreground"
           >
             <X className="h-3.5 w-3.5" />
@@ -146,10 +146,10 @@ export function OrderInspector({
                 className="h-10"
                 disabled={cambiando}
                 onClick={() => onAvanzar(orden, retroceso)}
-                title={`Volver a ${ETIQUETA_ESTADO[retroceso]}`}
+                title={`Back to ${ETIQUETA_ESTADO[retroceso]}`}
               >
                 <Undo2 className="mr-1.5 h-3.5 w-3.5" />
-                Retroceder
+                Move back
               </Button>
             )}
           </div>
@@ -161,7 +161,7 @@ export function OrderInspector({
         {cobrado > 0 && falta > 0 && (
           <div className="mb-4 rounded-2xl bg-muted/70 p-3.5">
             <div className="flex items-baseline justify-between">
-              <span className="text-[12.5px] text-muted-foreground">Total de la cuenta</span>
+              <span className="text-[12.5px] text-muted-foreground">Bill total</span>
               <span className="text-[15px] font-bold tabular-nums">{formatCurrency(total)}</span>
             </div>
             <div className="my-3 h-2 overflow-hidden rounded-full bg-muted-foreground/20">
@@ -169,10 +169,10 @@ export function OrderInspector({
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-[12.5px] text-emerald-600 dark:text-emerald-400">
-                Cobrado {formatCurrency(cobrado)}
+                Paid {formatCurrency(cobrado)}
               </span>
               <span className="text-[12.5px] text-muted-foreground">
-                Falta {formatCurrency(falta)}
+                Due {formatCurrency(falta)}
               </span>
             </div>
           </div>
@@ -181,7 +181,7 @@ export function OrderInspector({
         {cobros.length > 0 && (
           <>
             <p className="mb-2.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Cobros registrados
+              Recorded payments
             </p>
             <div className="mb-4 flex flex-col gap-1.5">
               {cobros.map((p) => {
@@ -199,7 +199,7 @@ export function OrderInspector({
                         {NOMBRE_METODO[p.method] ?? p.method}
                       </span>
                       <span className="block text-[11.5px] text-muted-foreground">
-                        {new Date(p.created_at).toLocaleTimeString("es-PE", {
+                        {new Date(p.created_at).toLocaleTimeString("en-US", {
                           hour: "2-digit",
                           minute: "2-digit",
                           timeZone: "America/Lima",
@@ -220,17 +220,17 @@ export function OrderInspector({
         {anulados.length > 0 && (
           <p className="mb-4 rounded-xl bg-amber-500/10 px-3 py-2.5 text-[11.5px] leading-snug text-amber-600 dark:text-amber-400">
             {anulados.length === 1
-              ? "Hay un cobro anulado en esta cuenta"
-              : `Hay ${anulados.length} cobros anulados en esta cuenta`}
-            : el saldo volvió a subir por eso.
+              ? "There is 1 voided payment on this bill"
+              : `There are ${anulados.length} voided payments on this bill`}
+            : the balance increased accordingly.
           </p>
         )}
 
         <div className="mb-2.5 flex items-center justify-between">
           <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
             {items.length > 0
-              ? `${items.length} ${items.length === 1 ? "línea" : "líneas"}`
-              : "Líneas"}
+              ? `${items.length} ${items.length === 1 ? "item" : "items"}`
+              : "Items"}
           </p>
         </div>
 
@@ -238,7 +238,7 @@ export function OrderInspector({
           <div className="h-24 animate-pulse rounded-xl bg-muted" />
         ) : items.length === 0 ? (
           <p className="rounded-xl bg-muted/50 px-3 py-4 text-center text-[12px] text-muted-foreground">
-            Esta orden no tiene líneas.
+            This order has no items.
           </p>
         ) : (
           <div className="flex flex-col">
@@ -265,8 +265,8 @@ export function OrderInspector({
                       <span className="mt-0.5 block text-[11.5px] leading-snug text-muted-foreground">
                         {anulada
                           ? i.cancel_reason
-                            ? `Anulada: ${i.cancel_reason}`
-                            : "Anulada"
+                            ? `Cancelled: ${i.cancel_reason}`
+                            : "Cancelled"
                           : [opciones, i.notes].filter(Boolean).join(" · ")}
                       </span>
                     )}
@@ -294,14 +294,14 @@ export function OrderInspector({
         </div>
         {(d.discount ?? 0) > 0 && (
           <div className="flex items-baseline justify-between py-0.5">
-            <span className="text-[12.5px] text-muted-foreground">Descuento</span>
+            <span className="text-[12.5px] text-muted-foreground">Discount</span>
             <span className="text-[12.5px] tabular-nums text-emerald-600 dark:text-emerald-400">
               −{formatCurrency(d.discount)}
             </span>
           </div>
         )}
         <div className="flex items-baseline justify-between py-0.5">
-          <span className="text-[12.5px] text-muted-foreground">IGV incluido</span>
+          <span className="text-[12.5px] text-muted-foreground">IGV included</span>
           <span className="text-[12.5px] tabular-nums text-muted-foreground">
             {formatCurrency(d.tax ?? 0)}
           </span>
@@ -317,13 +317,13 @@ export function OrderInspector({
           {puedeCobrar && falta > 0 && (
             <Button variant="secondary" className="h-10 flex-1" onClick={() => onCobrar(orden)}>
               <Banknote className="mr-1.5 h-[15px] w-[15px]" />
-              {cobrado > 0 ? `Cobrar ${formatCurrency(falta)}` : "Cobrar"}
+              {cobrado > 0 ? `Charge ${formatCurrency(falta)}` : "Charge"}
             </Button>
           )}
           <button
             type="button"
             onClick={() => onImprimir(orden)}
-            aria-label="Imprimir la boleta"
+            aria-label="Print receipt"
             className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-muted text-muted-foreground transition-colors hover:text-foreground"
           >
             <Printer className="h-[15px] w-[15px]" />
@@ -332,7 +332,7 @@ export function OrderInspector({
             <button
               type="button"
               onClick={() => onAnular(orden)}
-              aria-label="Anular la orden"
+              aria-label="Cancel order"
               className="flex h-10 w-10 items-center justify-center rounded-[11px] bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20"
             >
               <X className="h-[15px] w-[15px]" />

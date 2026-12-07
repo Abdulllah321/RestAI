@@ -178,7 +178,7 @@ export function TablesProvider({ children }: { children: ReactNode }) {
       result[request.table_id] = {
         type: request.type,
         customerName:
-          (request as { customer_name?: string | null }).customer_name || "Cliente",
+          (request as { customer_name?: string | null }).customer_name || "Guest",
       };
     }
     return result;
@@ -266,7 +266,7 @@ export function TablesProvider({ children }: { children: ReactNode }) {
           return [
             {
               id: payload.sessionId,
-              customer_name: payload.customerName || "Cliente",
+              customer_name: payload.customerName || "Guest",
               customer_phone: null,
               started_at: new Date(msg.timestamp).toISOString(),
               table_id: payload.tableId,
@@ -314,8 +314,8 @@ export function TablesProvider({ children }: { children: ReactNode }) {
       void queryClient.invalidateQueries({ queryKey: ["service-requests"] });
       toast.info(
         type === "table:request_bill"
-          ? `Mesa ${payload.tableNumber}: ${payload.customerName || "Cliente"} solicita la cuenta`
-          : `Mesa ${payload.tableNumber}: ${payload.customerName || "Cliente"} solicita mozo`,
+          ? `Table ${payload.tableNumber}: ${payload.customerName || "Guest"} requests the bill`
+          : `Table ${payload.tableNumber}: ${payload.customerName || "Guest"} calls a waiter`,
       );
     },
     [currentTableIds, queryClient, refetchPendingSessions],
@@ -329,14 +329,14 @@ export function TablesProvider({ children }: { children: ReactNode }) {
 
   const emptyMessage =
     onlyMine && canFilterMine
-      ? "No tienes mesas asignadas aquí. Quita «Solo mis mesas» para ver toda la sala."
+      ? 'You have no tables assigned here. Turn off "My tables only" to view the full floor.'
       : stateFilter !== ALL_STATES
-        ? "Ninguna mesa coincide con este filtro."
+        ? "No tables match this filter."
         : space === UNASSIGNED_SPACE
-          ? "Todas las mesas están asignadas a un espacio."
+          ? "All tables are assigned to an area."
           : canCreateLayout
-            ? "No hay mesas aquí todavía. Crea la primera con «Nueva mesa»."
-            : "No hay mesas aquí todavía. Pídele a un responsable que dé de alta las mesas del salón.";
+            ? 'No tables here yet. Create the first one with "New table".'
+            : "No tables here yet. Ask a manager to add floor tables.";
 
   return (
     <TablesContext.Provider

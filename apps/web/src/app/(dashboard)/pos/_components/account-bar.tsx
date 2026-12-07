@@ -53,7 +53,7 @@ export function AccountBar({
 
   const comensales =
     cuenta?.comensales && cuenta.comensales > 0
-      ? `${cuenta.comensales} ${cuenta.comensales === 1 ? "pers." : "pers."}`
+      ? `${cuenta.comensales} ${cuenta.comensales === 1 ? "guest" : "guests"}`
       : null;
 
   return (
@@ -64,8 +64,8 @@ export function AccountBar({
           onClick={onVerTodas}
           aria-label={
             cuenta
-              ? `Cuenta activa: ${cuenta.nombre}. Cambiar de cuenta`
-              : "Venta nueva. Ver las cuentas abiertas"
+              ? `Active tab: ${cuenta.nombre}. Switch tab`
+              : "New sale. View open tabs"
           }
           className={`flex min-w-0 flex-1 items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-colors ${
             cuenta
@@ -85,13 +85,13 @@ export function AccountBar({
             <span className="block truncate text-sm font-bold tracking-tight">
               {cuenta
                 ? [cuenta.nombre, comensales].filter(Boolean).join(" · ")
-                : "Cuenta nueva"}
+                : "New tab"}
             </span>
             <span className="block truncate text-[11.5px] text-muted-foreground">
               {cuenta
                 ? [cuenta.cliente, formatearApertura(cuenta.minutos)].filter(Boolean).join(" · ") ||
                   estadoDe(cuenta)
-                : "Lo que cantes aquí abre una cuenta"}
+                : "Items you add here start a new tab"}
             </span>
           </span>
 
@@ -111,8 +111,8 @@ export function AccountBar({
           <button
             type="button"
             onClick={onNuevaCuenta}
-            aria-label="Empezar una cuenta nueva"
-            title="Cuenta nueva"
+            aria-label="Start a new tab"
+            title="New tab"
             className="flex h-[58px] w-[52px] shrink-0 items-center justify-center rounded-2xl border border-dashed border-border text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
           >
             <Plus className="h-4 w-4" />
@@ -137,10 +137,10 @@ export function AccountBar({
             ))}
           </span>
           <span className="min-w-0 flex-1 truncate text-left">
-            {otras} {otras === 1 ? "cuenta más abierta" : "cuentas más abiertas"}
-            {porCobrar > 0 && ` · ${formatCurrency(porCobrar)} por cobrar`}
+            {otras} more open {otras === 1 ? "tab" : "tabs"}
+            {porCobrar > 0 && ` · ${formatCurrency(porCobrar)} due`}
           </span>
-          <span className="shrink-0 font-bold text-foreground/80">Ver todas</span>
+          <span className="shrink-0 font-bold text-foreground/80">View all</span>
         </button>
       )}
     </div>

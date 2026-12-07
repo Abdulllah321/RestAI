@@ -124,7 +124,7 @@ describe("secciones", () => {
     });
     expect(secciones).toHaveLength(1);
     expect(secciones[0]!.titulo).toBe("Fondos");
-    expect(secciones[0]!.nota).toBe("2 platos");
+    expect(secciones[0]!.nota).toBe("2 items");
   });
 
   test("buscando se mantienen las secciones: saber dónde está el plato es parte de la respuesta", () => {
@@ -136,7 +136,7 @@ describe("secciones", () => {
     });
     // Las que no tienen ninguna coincidencia desaparecen, no se quedan vacías.
     for (const s of secciones) expect(s.platos.length).toBeGreaterThan(0);
-    expect(secciones.every((s) => /coincide/.test(s.nota))).toBe(true);
+    expect(secciones.every((s) => /match/.test(s.nota))).toBe(true);
   });
 
   test("la nota concuerda en singular", () => {
@@ -147,7 +147,7 @@ describe("secciones", () => {
       busqueda: "causa",
     });
     expect(secciones).toHaveLength(1);
-    expect(secciones[0]!.nota).toBe("1 coincide");
+    expect(secciones[0]!.nota).toBe("1 match");
   });
 
   test("los agotados no se pintan: no se pueden vender", () => {
@@ -204,7 +204,7 @@ describe("secciones", () => {
       busqueda: "",
     });
     expect(secciones).toHaveLength(1);
-    expect(secciones[0]!.titulo).toBe("Sin categoría");
+    expect(secciones[0]!.titulo).toBe("Uncategorized");
   });
 });
 
@@ -270,7 +270,7 @@ describe("los platos anclados", () => {
       categoriaElegida: null,
       busqueda: "",
     });
-    expect(secciones[0]!.titulo).toBe("Los de siempre");
+    expect(secciones[0]!.titulo).toBe("Favorites");
     expect(secciones[0]!.anclada).toBe(true);
   });
 

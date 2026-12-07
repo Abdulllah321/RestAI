@@ -59,7 +59,7 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
     setSelected((prev) => {
       if (prev.includes(id)) return prev.filter((x) => x !== id);
       if (prev.length >= MAX_SOURCES) {
-        toast.warning(`Puedes juntar como máximo ${MAX_SOURCES} mesas a la vez`);
+        toast.warning(`You can merge at most ${MAX_SOURCES} tables at a time`);
         return prev;
       }
       return [...prev, id];
@@ -80,11 +80,11 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
       });
       const numbers = result.merged.map((m) => m.tableNumber).join(", ");
       toast.success(
-        `Cuentas de las mesas ${numbers} juntadas en la mesa ${result.target.number}`,
+        `Tabs from tables ${numbers} merged into table ${result.target.number}`,
       );
       onClose();
     } catch (err) {
-      const message = err instanceof Error ? err.message : "No se pudieron juntar las cuentas";
+      const message = err instanceof Error ? err.message : "Could not merge tabs";
       setError(message);
       toast.error(message);
     }
@@ -96,17 +96,17 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Merge className="h-5 w-5" aria-hidden="true" />
-            Juntar cuentas en la mesa {table.number}
+            Merge tabs into table {table.number}
           </DialogTitle>
           <DialogDescription>
-            Elige las mesas cuya cuenta se pasa a la mesa {table.number}. Esas mesas
-            quedarán libres.
+            Select the tables whose tabs will move into table {table.number}. Those tables
+            will be freed.
           </DialogDescription>
         </DialogHeader>
 
         {candidates.length === 0 ? (
           <p className="rounded-lg border border-dashed p-6 text-center text-sm text-muted-foreground">
-            No hay otras mesas ocupadas con cuenta abierta que juntar aquí.
+            No other occupied tables with open tabs to merge here.
           </p>
         ) : (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
@@ -118,7 +118,7 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
                   type="button"
                   role="checkbox"
                   aria-checked={isSelected}
-                  aria-label={`Mesa ${t.number}`}
+                  aria-label={`Table ${t.number}`}
                   onClick={() => toggle(t.id)}
                   className={cn(
                     "relative flex h-16 flex-col items-center justify-center rounded-xl border-2 transition-colors",
@@ -145,9 +145,9 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
 
         {selectedNumbers.length > 0 && (
           <p className="rounded-lg bg-muted/50 p-3 text-center text-sm">
-            Las cuentas de las mesas{" "}
-            <span className="font-semibold">{selectedNumbers.join(", ")}</span> pasan a
-            la <span className="font-semibold">mesa {table.number}</span>.
+            Tabs from tables{" "}
+            <span className="font-semibold">{selectedNumbers.join(", ")}</span> will move to{" "}
+            <span className="font-semibold">table {table.number}</span>.
           </p>
         )}
 
@@ -164,7 +164,7 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
             onClick={onClose}
             disabled={mergeSessions.isPending}
           >
-            Cancelar
+            Cancel
           </Button>
           <Button
             className="h-10 w-full sm:w-auto"
@@ -175,8 +175,8 @@ export function MergeTablesDialog({ table, tables, onClose }: MergeTablesDialogP
               <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
             )}
             {selected.length === 0
-              ? "Elige las mesas"
-              : `Juntar ${selected.length} ${selected.length === 1 ? "mesa" : "mesas"}`}
+              ? "Select tables"
+              : `Merge ${selected.length} ${selected.length === 1 ? "table" : "tables"}`}
           </Button>
         </DialogFooter>
       </DialogContent>

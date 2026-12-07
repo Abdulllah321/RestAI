@@ -81,10 +81,10 @@ export function buildZones(
     const key = zoneKeyOf(order);
     const label =
       key === ZONE_NO_TABLE
-        ? "Para llevar y reparto"
+        ? "Takeout & delivery"
         : key === ZONE_UNASSIGNED
-          ? "Mesas sin zona"
-          : (order.space_name ?? "Zona");
+          ? "Unassigned tables"
+          : (order.space_name ?? "Zone");
     // Las zonas reales se ordenan por piso; las dos especiales van al final.
     const floor =
       key === ZONE_NO_TABLE
@@ -99,15 +99,15 @@ export function buildZones(
   }
 
   const list = [...counts.entries()]
-    .sort(([, a], [, b]) => a.floor - b.floor || a.label.localeCompare(b.label, "es"))
+    .sort(([, a], [, b]) => a.floor - b.floor || a.label.localeCompare(b.label, "en"))
     .map(([key, z]) => ({ key, label: z.label, count: z.count, floor: z.floor }));
 
   // La preferencia guardada sobrevive incluso a que borren el espacio.
   if (activeZone !== ALL_ZONES && !counts.has(activeZone)) {
-    list.push({ key: activeZone, label: "Mi zona", count: 0, floor: Number.MAX_SAFE_INTEGER });
+    list.push({ key: activeZone, label: "My zone", count: 0, floor: Number.MAX_SAFE_INTEGER });
   }
 
-  return [{ key: ALL_ZONES, label: "Todo el local", count: orders.length, floor: -1 }, ...list];
+  return [{ key: ALL_ZONES, label: "All areas", count: orders.length, floor: -1 }, ...list];
 }
 
 /**

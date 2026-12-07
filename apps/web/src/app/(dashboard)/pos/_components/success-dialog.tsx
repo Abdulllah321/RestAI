@@ -42,10 +42,10 @@ export function SuccessDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Orden creada</DialogTitle>
+          <DialogTitle>Order created</DialogTitle>
           <DialogDescription>
-            La orden ya está en cocina. Puedes cobrarla o imprimir la comanda sin salir
-            del POS.
+            The order is now in the kitchen. You can take payment or print the ticket without
+            leaving POS.
           </DialogDescription>
         </DialogHeader>
 
@@ -58,12 +58,12 @@ export function SuccessDialog({
               <p className="font-mono text-2xl font-bold">{order.orderNumber}</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 {order.tableNumber != null
-                  ? `Mesa ${order.tableNumber}`
+                  ? `Table ${order.tableNumber}`
                   : order.type === "delivery"
                     ? "Delivery"
                     : order.type === "takeout"
-                      ? "Para llevar"
-                      : "Mostrador"}
+                      ? "Takeout"
+                      : "Counter"}
                 {" · "}
                 <span className="font-semibold text-foreground">
                   {formatCurrency(order.total)}
@@ -80,7 +80,7 @@ export function SuccessDialog({
           {canCharge && (
             <Button type="button" className="h-12 text-base font-semibold" onClick={onCharge}>
               <Wallet className="mr-2 h-5 w-5" />
-              Cobrar ahora
+              Charge now
             </Button>
           )}
           <Button
@@ -90,7 +90,7 @@ export function SuccessDialog({
             onClick={onPrintKitchenTicket}
           >
             <Printer className="mr-2 h-4 w-4" />
-            Imprimir comanda
+            Print ticket
           </Button>
           <Button
             type="button"
@@ -98,7 +98,7 @@ export function SuccessDialog({
             className="h-12"
             onClick={() => onOpenChange(false)}
           >
-            Nueva orden
+            New order
           </Button>
         </div>
       </DialogContent>

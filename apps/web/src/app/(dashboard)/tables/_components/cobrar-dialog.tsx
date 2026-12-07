@@ -44,19 +44,19 @@ import { useAuthStore } from "@/stores/auth-store";
 import { hasPermission } from "@/lib/permissions";
 
 const orderStatusLabels: Record<string, string> = {
-  pending: "En cola",
-  confirmed: "Confirmado",
-  preparing: "Preparando",
-  ready: "Listo",
-  served: "Servido",
-  completed: "Completado",
-  cancelled: "Cancelado",
+  pending: "Queued",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
 const paymentStatusMeta: Record<string, { label: string; className: string }> = {
-  unpaid: { label: "Sin pagar", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
-  partial: { label: "Parcial", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
-  paid: { label: "Pagado", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
+  unpaid: { label: "Unpaid", className: "bg-red-500/15 text-red-700 dark:text-red-400" },
+  partial: { label: "Partial", className: "bg-amber-500/15 text-amber-700 dark:text-amber-400" },
+  paid: { label: "Paid", className: "bg-green-500/15 text-green-700 dark:text-green-400" },
 };
 
 /**
@@ -196,35 +196,35 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
       if (hadOrders && remaining <= 0) {
         if (!canFreeTable) {
           toast.success(
-            `Cuenta de la mesa ${table.number} saldada. La libera el personal de sala.`,
+            `Bill for table ${table.number} settled. Dining staff will free the table.`,
           );
           handleClose();
           return;
         }
         try {
           await freeTable.mutateAsync({ tableId: table.id });
-          toast.success(`Mesa ${table.number} cobrada y liberada`);
+          toast.success(`Table ${table.number} paid and freed`);
         } catch (freeError) {
           // El cobro SÍ se registró: eso no se puede perder de vista. Lo único
           // que falló es liberar la mesa, y hay que decirlo o el mozo creerá
           // que la mesa quedó libre y sentará a otro cliente encima.
-          toast.success("Pago registrado");
+          toast.success("Payment recorded");
           toast.error(
             freeError instanceof Error
-              ? `No se pudo liberar la mesa: ${freeError.message}`
-              : "El pago se registró, pero la mesa no se pudo liberar",
+              ? `Could not free table: ${freeError.message}`
+              : "Payment was recorded, but the table could not be freed",
           );
         }
         handleClose();
         return;
       }
 
-      toast.success("Pago registrado");
+      toast.success("Payment recorded");
       resetForm();
     } catch (e) {
       // Sin el aviso visible, un cobro rechazado (línea anulada, orden cerrada,
       // caja sin abrir) parecía no haber hecho nada y el cajero volvía a pulsar.
-      const message = e instanceof Error ? e.message : "No se pudo registrar el pago";
+      const message = e instanceof Error ? e.message : "Could not record payment";
       setError(message);
       toast.error(message);
     }
@@ -236,12 +236,12 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Wallet className="h-5 w-5" aria-hidden="true" />
-            Cobrar — Mesa {table?.number}
+            Charge — Table {table?.number}
           </DialogTitle>
           <DialogDescription>
             {session
-              ? `Sesión de ${session.customer_name || "Cliente"}`
-              : "Pedidos y cobro de la mesa"}
+              ? `Session for ${session.customer_name || "Guest"}`
+              : "Table orders & payment"}
           </DialogDescription>
         </DialogHeader>
 
@@ -257,22 +257,21 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
             role="alert"
           >
             <p className="text-sm text-destructive">
-              No se pudo cargar la cuenta de la mesa
+              Could not load table bill
               {loadError instanceof Error ? `: ${loadError.message}` : "."}
             </p>
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" aria-hidden="true" />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : !session ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Esta mesa no tiene una cuenta abierta. Usa «Sentar» para abrirle una al
-            cliente.
+            This table has no open tab. Use &ldquo;Seat&rdquo; to open one for the guest.
           </p>
         ) : orders.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            La mesa aún no tiene pedidos.
+            This table has no orders yet.
           </p>
         ) : (
           <div className="space-y-3">
@@ -343,7 +342,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                                   {it.quantity}x {it.name}
                                   {cancelled && (
                                     <span className="ml-1 text-xs text-muted-foreground">
-                                      (anulado)
+                                      (cancelled)
                                     </span>
                                   )}
                                 </span>
@@ -360,16 +359,16 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                       <p className="text-sm font-bold">{formatCurrency(order.total)}</p>
                       {order.total_paid > 0 && order.remaining > 0 && (
                         <p className="text-[11px] text-muted-foreground">
-                          Pagado {formatCurrency(order.total_paid)}
+                          Paid {formatCurrency(order.total_paid)}
                         </p>
                       )}
                       {order.remaining > 0 ? (
                         <p className="text-[11px] text-red-600 dark:text-red-400">
-                          Falta {formatCurrency(order.remaining)}
+                          Due {formatCurrency(order.remaining)}
                         </p>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-[11px] text-green-600 dark:text-green-400">
-                          <CheckCircle className="h-3 w-3" aria-hidden="true" /> Pagado
+                          <CheckCircle className="h-3 w-3" aria-hidden="true" /> Paid
                         </span>
                       )}
                     </div>
@@ -383,7 +382,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                         onClick={() => startCharge(order)}
                       >
                         <Receipt className="mr-2 h-4 w-4" aria-hidden="true" />
-                        Cobrar este pedido
+                        Charge this order
                       </Button>
                     </div>
                   )}
@@ -391,31 +390,31 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                   {isCharging && (
                     <div className="space-y-3 border-t bg-muted/30 p-3">
                       <p className="text-xs text-muted-foreground">
-                        Marca los productos que paga este cliente.
+                        Select the items this guest is paying for.
                       </p>
                       <div className="flex items-center justify-between text-sm">
-                        <span className="text-muted-foreground">A cobrar (selección)</span>
+                        <span className="text-muted-foreground">To charge (selected)</span>
                         <span className="font-bold">{formatCurrency(owed)}</span>
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor={`method-${order.id}`}>Método de pago</Label>
+                        <Label htmlFor={`method-${order.id}`}>Payment method</Label>
                         <Select value={method} onValueChange={setMethod}>
                           <SelectTrigger id={`method-${order.id}`} className="h-10">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="cash">Efectivo</SelectItem>
-                            <SelectItem value="card">Tarjeta</SelectItem>
+                            <SelectItem value="cash">Cash</SelectItem>
+                            <SelectItem value="card">Card</SelectItem>
                             <SelectItem value="yape">Yape</SelectItem>
                             <SelectItem value="plin">Plin</SelectItem>
-                            <SelectItem value="transfer">Transferencia</SelectItem>
-                            <SelectItem value="other">Otro</SelectItem>
+                            <SelectItem value="transfer">Transfer</SelectItem>
+                            <SelectItem value="other">Other</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="grid grid-cols-2 gap-3">
                         <div className="space-y-1.5">
-                          <Label htmlFor={`rec-${order.id}`}>Monto recibido (S/)</Label>
+                          <Label htmlFor={`rec-${order.id}`}>Amount received (S/)</Label>
                           <Input
                             id={`rec-${order.id}`}
                             className="h-10"
@@ -429,7 +428,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label htmlFor={`tip-${order.id}`}>Propina (S/)</Label>
+                          <Label htmlFor={`tip-${order.id}`}>Tip (S/)</Label>
                           <Input
                             id={`tip-${order.id}`}
                             className="h-10"
@@ -445,20 +444,20 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                       </div>
                       {changeAmount > 0 && (
                         <p className="text-sm font-medium text-green-600 dark:text-green-400">
-                          Vuelto: {formatCurrency(changeAmount)}
+                          Change: {formatCurrency(changeAmount)}
                         </p>
                       )}
                       {insufficient && (
                         <p className="text-xs text-amber-600 dark:text-amber-400" role="alert">
-                          El monto recibido es menor que lo seleccionado.
+                          Amount received is less than the selected total.
                         </p>
                       )}
                       <div className="space-y-1.5">
-                        <Label htmlFor={`ref-${order.id}`}>Referencia</Label>
+                        <Label htmlFor={`ref-${order.id}`}>Reference</Label>
                         <Input
                           id={`ref-${order.id}`}
                           className="h-10"
-                          placeholder="N.º de operación, etc."
+                          placeholder="Transaction #, etc."
                           value={reference}
                           onChange={(e) => setReference(e.target.value)}
                         />
@@ -475,7 +474,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                           onClick={resetForm}
                           disabled={itemPayment.isPending}
                         >
-                          Cancelar
+                          Cancel
                         </Button>
                         <Button
                           className="h-10 flex-1"
@@ -485,7 +484,7 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                           {itemPayment.isPending && (
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
                           )}
-                          {itemPayment.isPending ? "Registrando..." : `Cobrar ${formatCurrency(owed)}`}
+                          {itemPayment.isPending ? "Recording..." : `Charge ${formatCurrency(owed)}`}
                         </Button>
                       </div>
                     </div>
@@ -501,13 +500,13 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
                 <span className="font-medium">{formatCurrency(totals.total)}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-muted-foreground">Pagado</span>
+                <span className="text-muted-foreground">Paid</span>
                 <span className="font-medium text-green-600 dark:text-green-400">
                   {formatCurrency(totals.total_paid)}
                 </span>
               </div>
               <div className="flex justify-between border-t pt-1 font-bold">
-                <span>Pendiente</span>
+                <span>Balance due</span>
                 <span className={totals.remaining > 0 ? "text-red-600 dark:text-red-400" : "text-green-600 dark:text-green-400"}>
                   {formatCurrency(totals.remaining)}
                 </span>
@@ -515,8 +514,8 @@ export function CobrarDialog({ table, onClose }: CobrarDialogProps) {
             </div>
 
             <p className="text-center text-[11px] text-muted-foreground">
-              Al saldar el total (pendiente en S/ 0), la mesa se libera
-              automáticamente y los pedidos se completan.
+              Once the full balance reaches S/ 0, the table is automatically freed and orders
+              are completed.
             </p>
           </div>
         )}

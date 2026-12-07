@@ -36,12 +36,12 @@ import type { PosOrderSnapshot } from "../page";
  */
 
 const METHODS = [
-  { value: "cash", label: "Efectivo" },
-  { value: "card", label: "Tarjeta" },
+  { value: "cash", label: "Cash" },
+  { value: "card", label: "Card" },
   { value: "yape", label: "Yape" },
   { value: "plin", label: "Plin" },
-  { value: "transfer", label: "Transferencia" },
-  { value: "other", label: "Otro" },
+  { value: "transfer", label: "Transfer" },
+  { value: "other", label: "Other" },
 ] as const;
 
 const METHOD_LABEL: Record<string, string> = Object.fromEntries(
@@ -169,11 +169,11 @@ export function ChargeDialog({
 
   const handleCharge = async () => {
     if (amountCents === null || amountCents <= 0) {
-      toast.error("Escribe un importe válido para cobrar");
+      toast.error("Enter a valid amount to charge");
       return;
     }
     if (tipCents === null) {
-      toast.error("La propina no es un importe válido");
+      toast.error("Tip amount is not valid");
       return;
     }
     try {
@@ -206,11 +206,11 @@ export function ChargeDialog({
       }
       toast.success(
         res.fully_paid
-          ? `Orden ${res.order_number} cobrada`
-          : `Cobro parcial registrado. Faltan ${formatCurrency(remaining)}`,
+          ? `Order ${res.order_number} paid`
+          : `Partial payment recorded. ${formatCurrency(remaining)} remaining`,
       );
     } catch (err: any) {
-      toast.error(err?.message || "No se pudo registrar el cobro");
+      toast.error(err?.message || "Could not record payment");
     }
   };
 
@@ -245,15 +245,15 @@ export function ChargeDialog({
     >
       <DialogContent className="flex max-h-[90vh] max-w-md flex-col overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Cobrar orden {order.orderNumber}</DialogTitle>
+          <DialogTitle>Charge order {order.orderNumber}</DialogTitle>
           <DialogDescription>
             {order.tableNumber != null
-              ? `Mesa ${order.tableNumber}`
+              ? `Table ${order.tableNumber}`
               : order.type === "delivery"
                 ? "Delivery"
                 : order.type === "takeout"
-                  ? "Para llevar"
-                  : "Mostrador"}
+                  ? "Takeout"
+                  : "Counter"}
             {order.customerName ? ` · ${order.customerName}` : ""}
           </DialogDescription>
         </DialogHeader>
@@ -261,23 +261,23 @@ export function ChargeDialog({
         {result?.fully_paid ? (
           <div className="flex flex-col items-center gap-3 py-6 text-center">
             <CheckCircle2 className="h-12 w-12 text-green-500" />
-            <p className="text-lg font-semibold">Cobro registrado</p>
+            <p className="text-lg font-semibold">Payment recorded</p>
             <p className="text-sm text-muted-foreground">
-              Orden {result.order_number} pagada por completo
-              {result.tip > 0 ? ` (propina ${formatCurrency(result.tip)})` : ""}.
+              Order {result.order_number} paid in full
+              {result.tip > 0 ? ` (tip ${formatCurrency(result.tip)})` : ""}.
             </p>
             {changeGiven > 0 && (
               <p className="text-sm font-medium text-green-600">
-                Vuelto: {formatCurrency(changeGiven)}
+                Change: {formatCurrency(changeGiven)}
               </p>
             )}
             <div className="mt-2 flex w-full flex-col gap-2">
               <Button type="button" variant="outline" className="h-12" onClick={handlePrintReceipt}>
                 <Printer className="mr-2 h-4 w-4" />
-                Imprimir recibo
+                Print receipt
               </Button>
               <Button type="button" className="h-12" onClick={() => onOpenChange(false)}>
-                Cerrar
+                Close
               </Button>
             </div>
           </div>
@@ -285,26 +285,26 @@ export function ChargeDialog({
           <div className="space-y-3">
             <div className="rounded-xl border bg-muted/50 p-3">
               <div className="flex items-center justify-between text-sm">
-                <span className="text-muted-foreground">Total de la orden</span>
+                <span className="text-muted-foreground">Order total</span>
                 <span className="tabular-nums">{formatCurrency(order.total)}</span>
               </div>
               {result && (
                 <div className="flex items-center justify-between text-sm">
-                  <span className="text-muted-foreground">Cobrado</span>
+                  <span className="text-muted-foreground">Paid</span>
                   <span className="tabular-nums">{formatCurrency(result.total_paid)}</span>
                 </div>
               )}
               <div className="mt-1 flex items-center justify-between border-t pt-1 text-base font-bold">
-                <span>Pendiente</span>
+                <span>Balance due</span>
                 <span className="tabular-nums text-primary">{formatCurrency(owed)}</span>
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="pos-charge-method">Método de pago</Label>
+              <Label htmlFor="pos-charge-method">Payment method</Label>
               <Select value={method} onValueChange={setMethod}>
                 <SelectTrigger id="pos-charge-method" className="h-11">
-                  <SelectValue placeholder="Método de pago" />
+                  <SelectValue placeholder="Payment method" />
                 </SelectTrigger>
                 <SelectContent>
                   {METHODS.map((m) => (
@@ -335,7 +335,7 @@ export function ChargeDialog({
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
                 <Label htmlFor="pos-charge-amount">
-                  {method === "cash" ? "Recibido (S/)" : "Monto (S/)"}
+                  {method === "cash" ? "Received (S/)" : "Amount (S/)"}
                 </Label>
                 <Input
                   id="pos-charge-amount"
@@ -348,7 +348,7 @@ export function ChargeDialog({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="pos-charge-tip">Propina (S/)</Label>
+                <Label htmlFor="pos-charge-tip">Tip (S/)</Label>
                 <Input
                   id="pos-charge-tip"
                   className={cn("h-11 tabular-nums", tipInvalid && "border-destructive")}
@@ -363,13 +363,13 @@ export function ChargeDialog({
 
             {(amountInvalid || tipInvalid) && (
               <p role="alert" className="text-xs font-medium text-destructive">
-                Escribe los importes en soles, con un máximo de dos decimales (ej. 24.50).
+                Enter amounts in soles with up to two decimals (e.g., 24.50).
               </p>
             )}
 
             {changePreview > 0 && (
               <p className="rounded-lg bg-green-500/10 px-3 py-2 text-sm font-semibold text-green-700 dark:text-green-400">
-                Vuelto: {formatCurrency(changePreview)}
+                Change: {formatCurrency(changePreview)}
               </p>
             )}
 
@@ -378,18 +378,18 @@ export function ChargeDialog({
                 role="alert"
                 className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs font-medium text-amber-700 dark:text-amber-400"
               >
-                Solo se registrarán {formatCurrency(owed)}: es todo lo que debe esta
-                orden. Revisa el importe antes de cobrar.
+                Only {formatCurrency(owed)} will be recorded: that is the remaining balance on this
+                order. Check the amount before charging.
               </p>
             )}
 
             {method !== "cash" && (
               <div className="space-y-1.5">
-                <Label htmlFor="pos-charge-reference">Referencia (opcional)</Label>
+                <Label htmlFor="pos-charge-reference">Reference (optional)</Label>
                 <Input
                   id="pos-charge-reference"
                   className="h-11"
-                  placeholder="Número de operación"
+                  placeholder="Transaction number"
                   value={reference}
                   maxLength={255}
                   onChange={(e) => setReference(e.target.value)}
@@ -400,8 +400,8 @@ export function ChargeDialog({
             {result && !result.fully_paid && (
               <>
                 <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-400">
-                  Cobro parcial registrado. Quedan {formatCurrency(owed)} por cobrar de la
-                  orden {result.order_number}.
+                  Partial payment recorded. {formatCurrency(owed)} remaining on order{" "}
+                  {result.order_number}.
                 </p>
                 {/*
                   El cliente que paga su parte también quiere su papel: sin este
@@ -414,7 +414,7 @@ export function ChargeDialog({
                   onClick={handlePrintReceipt}
                 >
                   <Printer className="mr-2 h-4 w-4" />
-                  Imprimir recibo
+                  Print receipt
                 </Button>
               </>
             )}
@@ -427,7 +427,7 @@ export function ChargeDialog({
                 onClick={() => onOpenChange(false)}
                 disabled={createPayment.isPending}
               >
-                {result ? "Cerrar" : "Cancelar"}
+                {result ? "Close" : "Cancel"}
               </Button>
               <Button
                 type="button"
@@ -438,19 +438,19 @@ export function ChargeDialog({
                 {createPayment.isPending ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Cobrando…
+                    Charging…
                   </>
                 ) : (
                   <>
                     <Wallet className="mr-2 h-4 w-4" />
-                    Cobrar {formatCurrency(chargeCents)}
+                    Charge {formatCurrency(chargeCents)}
                   </>
                 )}
               </Button>
             </div>
 
             <p className="text-center text-[11px] text-muted-foreground">
-              Método: {METHOD_LABEL[method]}
+              Method: {METHOD_LABEL[method]}
             </p>
           </div>
         )}

@@ -134,8 +134,8 @@ export default function OrdersPage() {
     : null;
 
   const subtitulo = enCurso
-    ? `${ordenes.length} ${ordenes.length === 1 ? "orden abierta" : "órdenes abiertas"}`
-    : (periodoActivo?.nombre ?? "Historial");
+    ? `${ordenes.length} ${ordenes.length === 1 ? "open order" : "open orders"}`
+    : (periodoActivo?.nombre ?? "History");
 
   /**
    * Avanzar o retroceder.
@@ -150,14 +150,14 @@ export default function OrdersPage() {
       { id: orden.id, status: destino },
       {
         onSuccess: () =>
-          toast.success(`${orden.order_number ?? "La orden"} · ${ETIQUETA_ESTADO[destino]}`),
+          toast.success(`${orden.order_number ?? "Order"} · ${ETIQUETA_ESTADO[destino]}`),
         onError: (err: any) => {
           const conflicto = err?.status === 409;
           toast.error(
-            conflicto ? "Alguien la movió antes que tú" : "No se pudo cambiar el estado",
+            conflicto ? "Someone moved it before you" : "Could not change status",
             {
               description: conflicto
-                ? "La cocina o el salón acaban de tocar esta orden. Se ha recargado."
+                ? "Kitchen or dining room just updated this order. Reloaded."
                 : err?.message,
             },
           );
@@ -171,17 +171,17 @@ export default function OrdersPage() {
     if (!porAnular) return;
     try {
       await actualizarEstado.mutateAsync({ id: porAnular.id, status: "cancelled" } as any);
-      toast.success("Orden anulada", {
-        description: "Las líneas no cobradas quedan anuladas y hay traza en la auditoría.",
+      toast.success("Order cancelled", {
+        description: "Unpaid items are cancelled and logged in the audit trail.",
       });
       if (ordenActivaId === porAnular.id) setOrdenActivaId(null);
     } catch (err: any) {
       // El servidor solo admite anular desde pendiente, confirmada o en cocina:
       // una orden lista o servida ya no se puede tirar por esta vía.
-      toast.error("No se pudo anular", {
+      toast.error("Could not cancel", {
         description:
           err?.status === 400
-            ? "Una orden que ya está lista o servida no se anula: hay que retrocederla primero."
+            ? "An order that is already ready or served cannot be cancelled: move it back first."
             : err?.message,
       });
     }
@@ -192,7 +192,7 @@ export default function OrdersPage() {
     const org = orgSettings as any;
     const branch = branchSettings as any;
     const base = {
-      businessName: org?.name || "Restaurante",
+      businessName: org?.name || "Restaurant",
       ruc: org?.ruc || org?.settings?.ruc || undefined,
       address: branch?.address || undefined,
       orderNumber: orden.order_number || orden.id,
@@ -217,8 +217,8 @@ export default function OrdersPage() {
     } catch {
       // Antes se imprimía igual con `items: []`: salía papel con importes y sin
       // líneas, y nadie se enteraba de que el detalle no había llegado.
-      toast.error("No se pudo leer el detalle de la orden", {
-        description: "No se ha impreso nada. Inténtalo de nuevo.",
+      toast.error("Could not read order details", {
+        description: "Nothing was printed. Please try again.",
       });
     }
   };
@@ -226,14 +226,14 @@ export default function OrdersPage() {
   if (consulta.error) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-extrabold tracking-tight">Órdenes</h1>
+        <h1 className="text-xl font-extrabold tracking-tight">Orders</h1>
         <div className="flex items-center justify-between rounded-lg border border-destructive/50 bg-destructive/5 p-4">
           <p className="text-sm text-destructive">
-            No se pudieron cargar las órdenes: {(consulta.error as Error).message}
+            Could not load orders: {(consulta.error as Error).message}
           </p>
           <Button variant="outline" size="sm" onClick={() => consulta.refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -258,7 +258,7 @@ export default function OrdersPage() {
   ) : (
     <div className="flex h-full items-center justify-center rounded-2xl bg-muted/25 p-6 text-center">
       <p className="max-w-[15rem] text-[12.5px] text-muted-foreground">
-        Elige una orden para ver qué se pidió, cobrarla o imprimir su boleta.
+        Select an order to view its items, take payment, or print the receipt.
       </p>
     </div>
   );
@@ -289,14 +289,13 @@ export default function OrdersPage() {
           activo={filtro}
           conteo={conteoFiltros}
           onCambiar={setFiltro}
-          nota="Ordenadas por urgencia, no por hora de entrada"
+          nota="Sorted by urgency, not entry time"
         />
       )}
 
       {resumen?.truncated && (
         <p className="rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] text-amber-600 dark:text-amber-400">
-          Hay más órdenes abiertas de las que caben en una carga. Usa el buscador
-          para llegar a la que necesitas.
+          There are more open orders than fit in one load. Use the search box to find the one you need.
         </p>
       )}
 
@@ -361,7 +360,7 @@ export default function OrdersPage() {
           }}
         >
           <SheetContent side="right" className="w-full p-0 sm:max-w-md">
-            <SheetTitle className="sr-only">Ficha de la orden</SheetTitle>
+            <SheetTitle className="sr-only">Order details</SheetTitle>
             <div className="h-full p-3">{inspector}</div>
           </SheetContent>
         </Sheet>
@@ -386,8 +385,8 @@ export default function OrdersPage() {
           onOpenChange={(v) => {
             if (!v) setPorAnular(null);
           }}
-          title="Anular la orden"
-          description={`Se anulan las líneas no cobradas de ${porAnular.order_number ?? "esta orden"}. Si ya se cobró algo, ese dinero sigue registrado y hay que devolverlo aparte.`}
+          title="Cancel order"
+          description={`Unpaid items of ${porAnular.order_number ?? "this order"} will be cancelled. Any amount already paid remains recorded and must be refunded separately.`}
           onConfirm={anular}
           loading={actualizarEstado.isPending}
         />

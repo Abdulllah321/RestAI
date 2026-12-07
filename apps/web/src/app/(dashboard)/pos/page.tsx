@@ -368,7 +368,7 @@ export default function PosPage() {
         setModDialogItem(item);
         setModDialogOpen(true);
       } catch (error) {
-        toast.error(error instanceof Error ? error.message : "No se pudo cargar el producto");
+        toast.error(error instanceof Error ? error.message : "Could not load item");
       } finally {
         inFlightItems.current.delete(item.id);
         setPendingItemIds((prev) => {
@@ -448,7 +448,7 @@ export default function PosPage() {
     if (cuentaActiva && cuentaActiva.tipo !== "mesa") {
       const orderId = cuentaActiva.orderIds[0];
       if (!orderId) {
-        toast.error("Esta cuenta ya no tiene un pedido al que añadir");
+        toast.error("This tab no longer has an order to add to");
         return null;
       }
       creatingOrderRef.current = true;
@@ -487,10 +487,10 @@ export default function PosPage() {
         setOrderNotes("");
         setMobileCartOpen(false);
         if (!silencioso) setSuccessDialog(true);
-        toast.success(`Añadido a ${cuentaActiva.nombre}`);
+        toast.success(`Added to ${cuentaActiva.nombre}`);
         return snapshot;
       } catch (err: any) {
-        toast.error(err?.message || "No se pudo añadir a la cuenta");
+        toast.error(err?.message || "Could not add to tab");
         return null;
       } finally {
         creatingOrderRef.current = false;
@@ -534,7 +534,7 @@ export default function PosPage() {
     if (claveMesa) {
       const mesa = (tablesData?.tables ?? []).find((t) => t.id === claveMesa);
       if (!mesa) {
-        toast.error("La mesa de esta cuenta ya no está disponible");
+        toast.error("The table for this tab is no longer available");
         return;
       }
       setMesaACobrar(mesa);
@@ -545,7 +545,7 @@ export default function PosPage() {
     if (!orden && cuenta) {
       const orderId = cuenta.orderIds[0];
       if (!orderId) {
-        toast.error("Esta cuenta ya no tiene un pedido que cobrar");
+        toast.error("This tab no longer has an order to charge");
         return;
       }
       const cargada = await cargarOrdenParaCobro(orderId);
@@ -592,7 +592,7 @@ export default function PosPage() {
         total: orden.total ?? 0,
       };
     } catch (err: any) {
-      toast.error(err?.message || "No se pudo abrir la cuenta para cobrarla");
+      toast.error(err?.message || "Could not open tab for payment");
       return null;
     }
   };
@@ -615,10 +615,10 @@ export default function PosPage() {
     const mesaEfectiva = enMesa ? cuentaActiva!.tableId : tableId;
 
     if (tipoEfectivo === "delivery" && deliveryFeeInvalid) {
-      toast.error("La tarifa de delivery debe ser un importe en soles (ej. 8.50)");
+      toast.error("Delivery fee must be a valid amount in S/ (e.g., 8.50)");
       return null;
     }
-    const effectiveCustomerName = customer?.name || customerName.trim() || "Cliente POS";
+    const effectiveCustomerName = customer?.name || customerName.trim() || "POS Guest";
     creatingOrderRef.current = true;
 
     try {
@@ -705,11 +705,11 @@ export default function PosPage() {
       */
       setClaveCuenta(null);
       toast.success(
-        tipoEfectivo === "dine_in" ? "Comanda enviada a cocina" : "Orden creada correctamente",
+        tipoEfectivo === "dine_in" ? "Ticket sent to kitchen" : "Order created",
       );
       return snapshot;
     } catch (err: any) {
-      toast.error(err?.message || "No se pudo crear la orden");
+      toast.error(err?.message || "Could not create order");
       return null;
     } finally {
       creatingOrderRef.current = false;
@@ -827,7 +827,7 @@ export default function PosPage() {
             variant="outline"
             className="h-14 shrink-0 rounded-2xl border-foreground/15 bg-background px-3.5 text-sm font-semibold shadow-lg"
             onClick={() => setCuentasAbiertasOpen(true)}
-            aria-label={`Ver las ${cuentas.length} cuentas abiertas`}
+            aria-label={`View ${cuentas.length} open tabs`}
           >
             <LayoutList className="mr-1.5 h-5 w-5" />
             {cuentas.length}
@@ -840,10 +840,14 @@ export default function PosPage() {
           <span className="flex min-w-0 items-center gap-2">
             <ShoppingCart className="h-5 w-5 shrink-0" />
             <span className="truncate">
-              {cuentaActiva ? cuentaActiva.nombre : totalQty > 0 ? `${totalQty} productos` : "Abrir pedido"}
+              {cuentaActiva
+                ? cuentaActiva.nombre
+                : totalQty > 0
+                  ? `${totalQty} ${totalQty === 1 ? "item" : "items"}`
+                  : "Open order"}
             </span>
           </span>
-          <span className="shrink-0">{totalQty > 0 ? formatCurrency(total) : "Sin productos"}</span>
+          <span className="shrink-0">{totalQty > 0 ? formatCurrency(total) : "No items"}</span>
         </Button>
       </div>
 
@@ -853,9 +857,9 @@ export default function PosPage() {
           className="flex h-[88vh] min-h-0 flex-col overflow-hidden rounded-t-[28px] border-t bg-background px-4 pb-4 pt-6"
         >
           <SheetHeader className="mb-4">
-            <SheetTitle>Pedido actual</SheetTitle>
+            <SheetTitle>Current order</SheetTitle>
             <SheetDescription>
-              Revisa el carrito, la mesa y el cliente, y confirma la orden desde aquí.
+              Review the cart, table, and guest, and confirm the order from here.
             </SheetDescription>
           </SheetHeader>
 
@@ -891,7 +895,7 @@ export default function PosPage() {
               }}
             >
               <Plus className="mr-1.5 h-4 w-4" />
-              Cuenta nueva
+              New tab
             </Button>
           }
         />

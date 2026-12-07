@@ -88,14 +88,14 @@ function RoomSummary() {
     <>
       <div className="p-5">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Ahora mismo
+          Right now
         </p>
         <div className="mt-2 flex items-baseline gap-2">
           <span className="text-[52px] font-extrabold leading-none tracking-[-0.05em] tabular-nums">
             {counts.occupied}
           </span>
           <span className="text-[15px] text-muted-foreground">
-            de {counts.total} mesas ocupadas
+            of {counts.total} tables occupied
           </span>
         </div>
 
@@ -104,7 +104,7 @@ function RoomSummary() {
           {allTables.map((t) => (
             <span
               key={t.id}
-              title={`Mesa ${t.number}`}
+              title={`Table ${t.number}`}
               className={cn(
                 "h-[26px] flex-1 rounded-[3px]",
                 t.status === "occupied"
@@ -122,7 +122,7 @@ function RoomSummary() {
         <div className="mt-4 flex gap-6">
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Comensales
+              Guests
             </p>
             <p className="mt-1 text-[20px] font-bold tabular-nums">
               {occupancy.seated}
@@ -131,13 +131,13 @@ function RoomSummary() {
           </div>
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Reservadas
+              Reserved
             </p>
             <p className="mt-1 text-[20px] font-bold tabular-nums">{counts.reserved}</p>
           </div>
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Libres
+              Available
             </p>
             <p className="mt-1 text-[20px] font-bold tabular-nums">{counts.available}</p>
           </div>
@@ -148,8 +148,8 @@ function RoomSummary() {
         {occupancy.unknown > 0 && (
           <p className="mt-3 text-[11.5px] text-muted-foreground">
             {occupancy.unknown === 1
-              ? "1 mesa no declaró cuántos comensales son."
-              : `${occupancy.unknown} mesas no declararon cuántos comensales son.`}
+              ? "1 table did not declare guest count."
+              : `${occupancy.unknown} tables did not declare guest count.`}
           </p>
         )}
       </div>
@@ -158,12 +158,12 @@ function RoomSummary() {
 
       <div className="p-5">
         <p className="mb-3 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Te están esperando
+          Waiting for you
         </p>
 
         {pendingSessions.length === 0 && avisos.length === 0 && (
           <p className="text-[13px] text-muted-foreground">
-            Nadie espera atención ahora mismo.
+            No one is waiting for attention right now.
           </p>
         )}
 
@@ -192,8 +192,8 @@ function RoomSummary() {
               />
               <div className="min-w-0 flex-1">
                 <p className="text-[14px] font-semibold">
-                  Mesa {mesa.number}{" "}
-                  {aviso.type === "request_bill" ? "pide la cuenta" : "llama al mozo"}
+                  Table {mesa.number}{" "}
+                  {aviso.type === "request_bill" ? "requests the bill" : "calls a waiter"}
                 </p>
                 <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
                   {aviso.customerName}
@@ -204,7 +204,7 @@ function RoomSummary() {
                 className="h-8 shrink-0 px-3 text-[12.5px]"
                 onClick={() => selectTable(mesa.id)}
               >
-                Ver mesa
+                View table
               </Button>
             </div>
           );
@@ -215,7 +215,7 @@ function RoomSummary() {
             href="/connections"
             className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-10 w-full")}
           >
-            Bandeja de avisos
+            Alert tray
           </Link>
         )}
       </div>
@@ -238,24 +238,24 @@ function PendingSessionRow({
       <span className="h-[9px] w-[9px] flex-none rounded-full bg-blue-600 dark:bg-blue-500" />
       <div className="min-w-0 flex-1">
         <p className="text-[14px] font-semibold">
-          {session.customer_name} quiere entrar a la {session.table_number}
+          {session.customer_name} wants to join table {session.table_number}
         </p>
         <p className="mt-0.5 truncate text-[11.5px] text-muted-foreground">
-          Escaneó el QR{session.customer_phone ? ` · ${session.customer_phone}` : ""}
+          Scanned QR{session.customer_phone ? ` · ${session.customer_phone}` : ""}
         </p>
       </div>
       <div className="flex shrink-0 gap-1.5">
         <Button
           variant="outline"
           className="h-8 w-8 p-0 text-destructive hover:text-destructive"
-          aria-label={`Rechazar el ingreso de ${session.customer_name} en la mesa ${session.table_number}`}
+          aria-label={`Reject ${session.customer_name}'s join request at table ${session.table_number}`}
           disabled={busy}
           onClick={() => {
             setBusy(true);
             reject.mutate(session.id, {
-              onSuccess: () => toast.success("Solicitud rechazada"),
+              onSuccess: () => toast.success("Request rejected"),
               onError: (e) =>
-                toast.error(e instanceof Error ? e.message : "No se pudo rechazar"),
+                toast.error(e instanceof Error ? e.message : "Could not reject"),
               onSettled: () => setBusy(false),
             });
           }}
@@ -274,10 +274,10 @@ function PendingSessionRow({
             approve.mutate(session.id, {
               onSuccess: () =>
                 toast.success(
-                  `${session.customer_name} ya puede pedir en la mesa ${session.table_number}`,
+                  `${session.customer_name} can now order at table ${session.table_number}`,
                 ),
               onError: (e) =>
-                toast.error(e instanceof Error ? e.message : "No se pudo aceptar"),
+                toast.error(e instanceof Error ? e.message : "Could not accept"),
               onSettled: () => setBusy(false),
             });
           }}
@@ -287,7 +287,7 @@ function PendingSessionRow({
           ) : (
             <Check className="mr-1 h-4 w-4" aria-hidden="true" />
           )}
-          Aceptar
+          Accept
         </Button>
       </div>
     </div>
@@ -297,10 +297,10 @@ function PendingSessionRow({
 // ── Ficha de una mesa ───────────────────────────────────────────────────────
 
 const ESTADO_LABEL: Record<string, string> = {
-  available: "Libre",
-  occupied: "Ocupada",
-  reserved: "Reservada",
-  maintenance: "Sin servicio",
+  available: "Available",
+  occupied: "Occupied",
+  reserved: "Reserved",
+  maintenance: "Out of service",
 };
 
 function TableDetail({
@@ -342,25 +342,25 @@ function TableDetail({
               {ESTADO_LABEL[table.status] ?? table.status}
             </p>
             <h2 className="mt-1 text-[40px] font-extrabold leading-none tracking-[-0.045em] tabular-nums">
-              Mesa {table.number}
+              Table {table.number}
             </h2>
             <p className="mt-2 text-[12.5px] text-muted-foreground">
               {sesion
                 ? sesion.status === "pending"
-                  ? `${sesion.customer_name} espera que le abran la cuenta`
+                  ? `${sesion.customer_name} is waiting to open the tab`
                   : sesion.customer_name
                 : table.status === "reserved"
-                  ? "Reservada"
+                  ? "Reserved"
                   : table.status === "maintenance"
-                    ? "Fuera de servicio"
-                    : "Lista para sentar"}
+                    ? "Out of service"
+                    : "Ready to seat"}
             </p>
           </div>
           <button
             type="button"
             onClick={() => selectTable(null)}
-            aria-label="Cerrar la ficha de la mesa"
-            title="Cerrar"
+            aria-label="Close table details"
+            title="Close"
             className="flex h-8 w-8 flex-none items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -370,13 +370,13 @@ function TableDetail({
         <div className="mt-5 flex gap-7">
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Aforo
+              Capacity
             </p>
             <p className="mt-1 text-[19px] font-bold tabular-nums">{table.capacity}</p>
           </div>
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Sentados
+              Seated
             </p>
             <p className="mt-1 text-[19px] font-bold tabular-nums">
               {typeof sesion?.guest_count === "number" ? sesion.guest_count : "—"}
@@ -384,7 +384,7 @@ function TableDetail({
           </div>
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Tiempo
+              Time
             </p>
             <p className="mt-1 text-[19px] font-bold tabular-nums">
               {sesion ? `${sesion.elapsed_minutes}m` : "—"}
@@ -392,7 +392,7 @@ function TableDetail({
           </div>
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Pedidos
+              Orders
             </p>
             <p className="mt-1 text-[19px] font-bold tabular-nums">
               {sesion ? sesion.order_count : "—"}
@@ -415,7 +415,7 @@ function TableDetail({
               </div>
             ) : lineas.length === 0 ? (
               <p className="text-[12.5px] text-muted-foreground">
-                La cuenta está abierta pero todavía no hay pedidos.
+                The tab is open, but there are no orders yet.
               </p>
             ) : (
               lineas.map((li) => (
@@ -434,14 +434,14 @@ function TableDetail({
                         : "text-blue-700 dark:text-blue-400",
                     )}
                   >
-                    {li.paid ? "cobrado" : formatCurrency(li.share)}
+                    {li.paid ? "paid" : formatCurrency(li.share)}
                   </span>
                 </div>
               ))
             )}
 
             <div className="mt-3 flex items-baseline justify-between">
-              <span className="text-[12px] text-muted-foreground">Por cobrar</span>
+              <span className="text-[12px] text-muted-foreground">Balance due</span>
               <span className="text-[26px] font-extrabold tracking-[-0.03em] tabular-nums">
                 {formatCurrency(sesion.remaining)}
               </span>
@@ -454,29 +454,29 @@ function TableDetail({
         {!layoutMode && ocupada && canCharge && (
           <Button className="mt-4 h-[50px] w-full text-[15px]" onClick={() => onCharge(table)}>
             <CreditCard className="mr-2 h-[17px] w-[17px]" aria-hidden="true" />
-            Cobrar
+            Charge
           </Button>
         )}
         {!layoutMode && !ocupada && puedeSentar && canOperateTables && (
           <Button className="mt-4 h-[50px] w-full text-[15px]" onClick={() => onSeat(table)}>
             <Users className="mr-2 h-[17px] w-[17px]" aria-hidden="true" />
-            Sentar cliente
+            Seat guest
           </Button>
         )}
 
         <div className={cn("mt-3 flex flex-wrap gap-1.5", layoutMode && "hidden")}>
           <SecondaryAction icon={QrCode} label="QR" onClick={() => onQr(table)} />
-          <SecondaryAction icon={History} label="Historial" onClick={() => onHistory(table)} />
+          <SecondaryAction icon={History} label="History" onClick={() => onHistory(table)} />
           {waiterAssignmentEnabled && canOperateTables && (
-            <SecondaryAction icon={UserCog} label="Mozo" onClick={() => onAssign(table)} />
+            <SecondaryAction icon={UserCog} label="Waiter" onClick={() => onAssign(table)} />
           )}
           {ocupada && canOperateTables && (
             <>
-              <SecondaryAction icon={ArrowRight} label="Mover" onClick={() => onMove(table)} />
-              <SecondaryAction icon={Layers} label="Juntar" onClick={() => onMerge(table)} />
+              <SecondaryAction icon={ArrowRight} label="Move" onClick={() => onMove(table)} />
+              <SecondaryAction icon={Layers} label="Merge" onClick={() => onMerge(table)} />
               <SecondaryAction
                 icon={ReceiptText}
-                label="Liberar"
+                label="Free"
                 onClick={() => onFree(table)}
               />
             </>
@@ -499,7 +499,7 @@ function TableDetail({
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
-                {k === "maintenance" ? "Mant." : ESTADO_LABEL[k]}
+                {k === "maintenance" ? "Maint." : ESTADO_LABEL[k]}
               </button>
             ))}
           </div>
@@ -508,7 +508,7 @@ function TableDetail({
         <div className="mt-4 flex items-center justify-between">
           <div>
             <p className="text-[10.5px] uppercase tracking-[0.14em] text-muted-foreground">
-              Código corto
+              Short code
             </p>
             <p className="mt-1 text-[16px] font-bold tracking-[0.1em] tabular-nums">
               {table.short_code ?? "—"}
@@ -521,7 +521,7 @@ function TableDetail({
               onClick={() => onDelete(table)}
             >
               <Trash2 className="mr-1.5 h-4 w-4" aria-hidden="true" />
-              Eliminar
+              Delete
             </Button>
           )}
         </div>

@@ -57,12 +57,12 @@ export function StageRail({
   return (
     <div className="flex min-h-0 flex-col gap-0.5">
       <p className="mb-2 ml-2.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-        Etapa
+        Stage
       </p>
 
       <button type="button" onClick={() => onEtapa(null)} className={fila(etapa === null)}>
         <span className="h-[7px] w-[7px] shrink-0 rounded-full bg-foreground" />
-        <span className="min-w-0 flex-1 truncate text-left">Todas</span>
+        <span className="min-w-0 flex-1 truncate text-left">All</span>
         <span className="text-[11.5px] font-bold tabular-nums text-muted-foreground">
           {ordenes.length}
         </span>
@@ -94,15 +94,15 @@ export function StageRail({
 
       <div className="mt-3 rounded-2xl bg-muted/60 p-3.5">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
-          En el salón
+          On the floor
         </p>
         <p className="mt-2 text-[30px] font-extrabold leading-none tabular-nums tracking-tight">
           {formatCurrency(enElSalon)}
         </p>
         <p className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
           {conSaldo === 0
-            ? "No queda nada por cobrar."
-            : `Saldo de ${conSaldo} ${conSaldo === 1 ? "orden abierta" : "órdenes abiertas"}. Ticket medio ${formatCurrency(ticketMedio)}.`}
+            ? "Nothing left to collect."
+            : `Balance across ${conSaldo} ${conSaldo === 1 ? "open order" : "open orders"}. Avg. ticket ${formatCurrency(ticketMedio)}.`}
         </p>
       </div>
     </div>
