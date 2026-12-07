@@ -71,6 +71,7 @@ export const ROUTE_PERMISSIONS: Record<string, string> = {
   "/campaigns": "loyalty:read",
   "/referrals": "loyalty:read",
   "/reports": "reports:read",
+  "/events": "events:read",
   "/audit": "audit:read",
   "/settings": "settings:read",
 };

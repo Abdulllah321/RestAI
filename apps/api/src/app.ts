@@ -35,6 +35,7 @@ import { referrals } from "./routes/referrals.js";
 import { cash } from "./routes/cash.js";
 import { serviceRequests } from "./routes/service-requests.js";
 import { voice } from "./routes/voice.js";
+import { eventsRoute } from "./routes/events.js";
 // `audit` es también el nombre del helper de escritura (lib/audit.ts); se
 // renombra al importar la RUTA para que no se confundan al leer el montaje.
 import { audit as auditRoute } from "./routes/audit.js";
@@ -135,6 +136,7 @@ app.route("/api/referrals", referrals);
 app.route("/api/cash", cash);
 app.route("/api/service-requests", serviceRequests);
 app.route("/api/audit", auditRoute);
+app.route("/api/events", eventsRoute);
 
 // 404 en JSON consistente con el resto de la API.
 app.notFound((c) =>

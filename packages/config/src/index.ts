@@ -31,6 +31,7 @@ export const PERMISSIONS = {
     "staff:*", "inventory:*", "loyalty:*",
     "customers:*",
     "payments:*", "cash:*", "reports:*", "invoices:*",
+    "events:*",
     "sunat:*", "audit:read",
     "settings:*",
   ],
@@ -42,6 +43,7 @@ export const PERMISSIONS = {
     "customers:*",
     "payments:*", "cash:*", "reports:read",
     "invoices:*", "sunat:read", "audit:read",
+    "events:*",
     "settings:read",
   ],
   cashier: [
@@ -59,6 +61,7 @@ export const PERMISSIONS = {
     "payments:create", "payments:read", "payments:void",
     "cash:read", "cash:manage",
     "customers:*",
+    "events:read", "events:update",
     // Para atender "quiero usar mis puntos" en caja.
     "loyalty:read", "loyalty:redeem",
     // Para asignar repartidor en delivery.
@@ -83,6 +86,7 @@ export const PERMISSIONS = {
     "payments:create", "payments:read",
     "customers:read", "customers:create",
     "loyalty:read",
+    "events:read",
     // Emitir el comprobante de su mesa, sí. Anularlo ante SUNAT o emitir una
     // nota de crédito, NO: eso vive en `invoices:void`, igual que `orders:void`
     // y `payments:void` están fuera de su alcance.
@@ -99,6 +103,7 @@ export const PERMISSIONS = {
     "orders:update_item_status",
     // Para ver stock y marcar un plato agotado (86).
     "inventory:read", "menu:availability",
+    "events:read",
   ],
 } as const;
 

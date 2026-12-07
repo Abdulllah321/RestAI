@@ -32,6 +32,7 @@ import {
   Receipt,
   ScrollText,
   ShieldAlert,
+  CalendarHeart,
 } from "lucide-react";
 import { Button } from "@restai/ui/components/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
@@ -66,6 +67,7 @@ const navGroups: NavGroup[] = [
       { href: "/orders", label: "Orders", icon: ClipboardList },
       { href: "/tables", label: "Tables", icon: Grid3X3 },
       { href: "/kitchen", label: "Kitchen", icon: ChefHat },
+      { href: "/events", label: "Events & Thekas", icon: CalendarHeart },
       { href: "/connections", label: "Connections", icon: Wifi },
       { href: "/menu", label: "Menu", icon: UtensilsCrossed },
     ],

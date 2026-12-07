@@ -58,6 +58,8 @@ export type AuditAction =
   | "campaign.send"
   | "customer.merge"
   | "customer.anonymize"
+  | "event.create"
+  | "event.payment"
   | "invoice.emit"
   | "invoice.void"
   | "sunat.config_update"

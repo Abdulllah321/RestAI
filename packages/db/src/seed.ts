@@ -490,6 +490,119 @@ async function seed() {
 
   console.log(`✅ ${inventoryItemsData.length} inventory items created`);
 
+  // 10. Create sample Desi catering & event contracts ("thekas")
+  const firstMenuItem = await db
+    .select({ id: schema.menuItems.id, name: schema.menuItems.name, price: schema.menuItems.price })
+    .from(schema.menuItems)
+    .where(eq(schema.menuItems.branch_id, branch.id))
+    .limit(4);
+
+  const walimaDate = new Date(Date.now() + 9 * 86_400_000);
+  const corpDate = new Date(Date.now() + 3 * 86_400_000);
+
+  const [ev1] = await db
+    .insert(schema.events)
+    .values({
+      organization_id: org.id,
+      branch_id: branch.id,
+      event_number: "EVT-WAL-0101",
+      title: "Ahmed & Fatima Walima Reception",
+      event_type: "walima",
+      status: "confirmed",
+      event_date: walimaDate,
+      guest_count: 250,
+      venue_name: "Royal Ballroom (Edison, NJ)",
+      venue_address: "1840 Oak Tree Rd, Edison, NJ 08820",
+      service_style: "full_theka",
+      host_name: "Tariq Ahmed",
+      host_phone: "(732) 555-0194",
+      host_email: "tariq.ahmed@example.com",
+      package_name: "Royal Mughlai Wedding Theka",
+      price_per_guest_cents: 4200,
+      setup_fee_cents: 50000,
+      service_charge_cents: 45000,
+      discount_cents: 0,
+      tax_cents: 94463,
+      total_cents: 1239463,
+      deposit_due_cents: 400000,
+      paid_cents: 400000,
+      staff_assigned: [
+        { name: "Chef Bilal", role: "Head Biryani & Deg Ustaz", phone: "(732) 555-0141" },
+        { name: "Usman Khan", role: "Live Charcoal BBQ Pitmaster", phone: "(732) 555-0162" },
+        { name: "Rashid Ali", role: "Tandoor Naan Master" },
+      ],
+      equipment_checklist: [
+        { label: "6x Chafing dishes & sternos", done: true },
+        { label: "3x Copper Dum Biryani Degs", done: true },
+        { label: "Live Charcoal Seekh Kabab Grill", done: false },
+        { label: "Portable Clay Tandoor + LPG", done: false },
+        { label: "300x Banquet plates & cutlery", done: true },
+      ],
+      dietary_notes: "100% Zabiha Halal. Nut-free Gulab Jamun tray for VIP table.",
+      notes: "Load-in at 3:00 PM; live Tandoor & BBQ setup starts 5:30 PM; dinner service 7:30 PM.",
+    })
+    .returning();
+
+  await db.insert(schema.eventPayments).values({
+    event_id: ev1.id,
+    organization_id: org.id,
+    amount_cents: 400000,
+    method: "zelle",
+    milestone: "deposit",
+    reference: "ZELLE-994821",
+    notes: "Initial booking retainer received",
+  });
+
+  if (firstMenuItem.length > 0) {
+    await db.insert(schema.eventMenuItems).values(
+      firstMenuItem.map((m, i) => ({
+        event_id: ev1.id,
+        menu_item_id: m.id,
+        name: `${m.name} (Catering Batch)`,
+        category_label: i % 2 === 0 ? "Biryani & Curries" : "Charcoal BBQ",
+        unit_label: "full tray",
+        quantity: 6,
+        unit_price_cents: 0,
+        total_cents: 0,
+        prep_notes: "250-guest wedding banquet batch",
+      })),
+    );
+  }
+
+  await db.insert(schema.events).values({
+    organization_id: org.id,
+    branch_id: branch.id,
+    event_number: "EVT-CORP-0102",
+    title: "Metro Health Diwali & Desi Feast",
+    event_type: "corporate",
+    status: "quoted",
+    event_date: corpDate,
+    guest_count: 80,
+    venue_name: "Metro Health Conference Atrium",
+    venue_address: "420 Wood Ave S, Iselin, NJ 08830",
+    service_style: "buffet_setup",
+    host_name: "Priya Sharma",
+    host_phone: "(732) 555-0188",
+    package_name: "Executive Desi Buffet",
+    price_per_guest_cents: 2800,
+    setup_fee_cents: 15000,
+    service_charge_cents: 12000,
+    discount_cents: 0,
+    tax_cents: 20708,
+    total_cents: 271708,
+    deposit_due_cents: 85000,
+    paid_cents: 0,
+    staff_assigned: [{ name: "Samir Patel", role: "Buffet Captain" }],
+    equipment_checklist: [
+      { label: "Chafing dishes & sternos", done: false },
+      { label: "Plates, cups, napkins & cutlery", done: false },
+    ],
+    dietary_notes: "Vegetarian Paneer Tikka & Dal Makhani kept on separate buffet table.",
+    notes: "Lunch setup by 11:30 AM.",
+  });
+
+  console.log("✅ 2 sample Desi events/thekas created");
+
   console.log("\n🎉 Seed completed!");
   console.log("\n📋 Login credentials:");
   console.log("   Admin:    admin@restai.pe / admin12345");

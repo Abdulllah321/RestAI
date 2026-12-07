@@ -15,3 +15,4 @@ export * from "./campaigns";
 export * from "./sunat";
 export * from "./operations";
 export * from "./voice";
+export * from "./events";

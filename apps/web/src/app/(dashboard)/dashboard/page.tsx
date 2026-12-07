@@ -28,6 +28,7 @@ import {
   Smartphone,
   TrendingUp,
   Wallet,
+  CalendarHeart,
 } from "lucide-react";
 import { Button, buttonVariants } from "@restai/ui/components/button";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -295,6 +296,13 @@ export default function DashboardPage() {
           >
             <ClipboardList className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
             Orders
+          </Link>
+          <Link
+            href="/events"
+            className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9")}
+          >
+            <CalendarHeart className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
+            Events &amp; Thekas
           </Link>
           <Link
             href="/reports"

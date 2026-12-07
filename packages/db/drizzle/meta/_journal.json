@@ -169,6 +169,13 @@
       "when": 1796600000000,
       "tag": "0023_modern_rms_features",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1796700000000,
+      "tag": "0024_events_management",
+      "breakpoints": true
     }
   ]
 }
