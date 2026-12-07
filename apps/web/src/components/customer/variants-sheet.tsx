@@ -70,8 +70,8 @@ export function VariantsSheet({
           <SheetTitle className="text-[22px] font-medium">{itemName}</SheetTitle>
           <p className="text-[13px] text-muted-foreground">
             {variants.length === 1
-              ? "1 en tu pedido"
-              : `${variants.length} formas distintas en tu pedido`}
+              ? "1 in your order"
+              : `${variants.length} variations in your order`}
           </p>
         </SheetHeader>
 
@@ -94,7 +94,7 @@ export function VariantsSheet({
 
               <div className="flex shrink-0 items-center gap-1 rounded-full border border-border p-1">
                 <Stepper
-                  label={`Quitar una unidad de ${describeVariant(v)}`}
+                  label={`Remove one ${describeVariant(v)}`}
                   onClick={() => updateLineQuantity(v.lineId, v.quantity - 1)}
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
@@ -103,7 +103,7 @@ export function VariantsSheet({
                   {v.quantity}
                 </span>
                 <Stepper
-                  label={`Añadir una unidad de ${describeVariant(v)}`}
+                  label={`Add one ${describeVariant(v)}`}
                   onClick={() => updateLineQuantity(v.lineId, v.quantity + 1)}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
@@ -120,7 +120,7 @@ export function VariantsSheet({
               onClick={repeatLast}
               className="flex h-14 items-center justify-between rounded-full bg-primary px-5 text-primary-foreground"
             >
-              <span className="text-[15px] font-medium">Otra igual a la última</span>
+              <span className="text-[15px] font-medium">Same as last one</span>
               <span className="truncate pl-3 text-[13px] opacity-75">
                 {describeVariant(last)}
               </span>
@@ -135,7 +135,7 @@ export function VariantsSheet({
             className="flex h-14 items-center justify-center gap-2.5 rounded-full border border-border"
           >
             <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
-            <span className="text-[15px] font-medium">Otra con opciones distintas</span>
+            <span className="text-[15px] font-medium">Add with different options</span>
           </button>
         </div>
       </SheetContent>

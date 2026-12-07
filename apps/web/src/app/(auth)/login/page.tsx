@@ -30,7 +30,7 @@ export default function LoginPage() {
       setLoading(true);
       await login(data.email, data.password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al iniciar sesión");
+      setError(err instanceof Error ? err.message : "Failed to sign in");
     } finally {
       setLoading(false);
     }
@@ -43,7 +43,7 @@ export default function LoginPage() {
           <span className="text-2xl font-bold text-primary-foreground">R</span>
         </div>
         <CardTitle className="text-2xl">RestAI</CardTitle>
-        <CardDescription>Inicia sesión en tu cuenta</CardDescription>
+        <CardDescription>Sign in to your account</CardDescription>
       </CardHeader>
       <form onSubmit={handleSubmit(onSubmit)}>
         <CardContent className="space-y-4">
@@ -57,7 +57,7 @@ export default function LoginPage() {
             <Input
               id="email"
               type="email"
-              placeholder="tu@email.com"
+              placeholder="you@email.com"
               {...register("email")}
             />
             {errors.email && (
@@ -65,7 +65,7 @@ export default function LoginPage() {
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="password">Contraseña</Label>
+            <Label htmlFor="password">Password</Label>
             <Input
               id="password"
               type="password"
@@ -81,12 +81,12 @@ export default function LoginPage() {
         </CardContent>
         <CardFooter className="flex flex-col gap-4">
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Ingresando..." : "Iniciar sesión"}
+            {loading ? "Signing in..." : "Sign in"}
           </Button>
           <p className="text-sm text-muted-foreground">
-            ¿No tienes cuenta?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/register" className="text-primary hover:underline">
-              Regístrate
+              Sign up
             </Link>
           </p>
         </CardFooter>

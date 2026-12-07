@@ -8,8 +8,8 @@ import { Toaster } from "sonner";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "RestAI - Sistema de Restaurantes",
-  description: "Plataforma inteligente para gestión de restaurantes",
+  title: "RestAI - Restaurant Management System",
+  description: "Smart platform for restaurant management",
 };
 
 /**
@@ -49,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="es" suppressHydrationWarning className="dark">
+    <html lang="en" suppressHydrationWarning className="dark">
       <body className={inter.className}>
         <Script
           id="restai-theme-init"

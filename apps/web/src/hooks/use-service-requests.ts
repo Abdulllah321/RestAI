@@ -31,8 +31,8 @@ export interface ServiceRequest {
 }
 
 export const SERVICE_REQUEST_LABELS: Record<ServiceRequestType, string> = {
-  call_waiter: "Llama al mozo",
-  request_bill: "Pide la cuenta",
+  call_waiter: "Calling waiter",
+  request_bill: "Requesting bill",
 };
 
 export function useServiceRequests(params?: {
@@ -89,11 +89,11 @@ export function useResolveServiceRequest() {
   });
 }
 
-/** "hace 2 min", "hace 45 s" — el dato que decide a qué mesa ir primero. */
+/** "2 min ago", "45s ago" — decides which table to attend first. */
 export function formatElapsed(seconds: number): string {
-  if (seconds < 60) return `hace ${seconds}s`;
+  if (seconds < 60) return `${seconds}s ago`;
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `hace ${minutes} min`;
+  if (minutes < 60) return `${minutes} min ago`;
   const hours = Math.floor(minutes / 60);
-  return `hace ${hours} h ${minutes % 60} min`;
+  return `${hours}h ${minutes % 60}m ago`;
 }

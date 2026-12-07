@@ -13,7 +13,7 @@ interface SearchInputProps {
 export function SearchInput({
   value,
   onChange,
-  placeholder = "Buscar...",
+  placeholder = "Search...",
   className,
 }: SearchInputProps) {
   return (

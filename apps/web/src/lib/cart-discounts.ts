@@ -94,7 +94,7 @@ export function computeCouponDiscount(params: {
     return {
       discount: 0,
       serverOnly: false,
-      blockedReason: `Pedido mínimo ${formatCurrency(coupon.min_order_amount)} · faltan ${formatCurrency(faltan)}`,
+      blockedReason: `Minimum order ${formatCurrency(coupon.min_order_amount)} · add ${formatCurrency(faltan)} more`,
     };
   }
 
@@ -102,8 +102,8 @@ export function computeCouponDiscount(params: {
   const faltaElPlato = (): string => {
     const nombre = coupon.menu_item_id ? menuItemNames[coupon.menu_item_id] : null;
     return nombre
-      ? `Agrega ${nombre} al carrito para usar este cupón`
-      : "Agrega al carrito el producto de este cupón";
+      ? `Add ${nombre} to your cart to use this coupon`
+      : "Add the coupon item to your cart";
   };
 
   let discount = 0;
@@ -157,7 +157,7 @@ export function computeCouponDiscount(params: {
   if (discount <= 0) {
     return {
       discount: 0,
-      blockedReason: "Este cupón no descuenta nada en tu pedido actual",
+      blockedReason: "This coupon doesn't apply any discount to your current order",
       serverOnly: false,
     };
   }
@@ -194,8 +194,8 @@ export function computeRedemptionDiscount(params: {
       return {
         discount: 0,
         blockedReason: name
-          ? `Agrega ${name} al carrito para aprovechar esta recompensa`
-          : "Agrega al carrito el producto de esta recompensa",
+          ? `Add ${name} to your cart to claim this reward`
+          : "Add the reward item to your cart",
       };
     }
     return { discount: Math.min(effectiveUnitPrice(match), remaining), blockedReason: null };

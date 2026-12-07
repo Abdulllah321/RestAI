@@ -31,7 +31,7 @@ export function ConfirmDialog({
   loading,
   variant = "destructive",
   confirmLabel,
-  cancelLabel = "Cancelar",
+  cancelLabel = "Cancel",
 }: ConfirmDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -54,8 +54,8 @@ export function ConfirmDialog({
             disabled={loading}
           >
             {loading
-              ? "Procesando..."
-              : confirmLabel ?? (variant === "destructive" ? "Eliminar" : "Confirmar")}
+              ? "Processing..."
+              : confirmLabel ?? (variant === "destructive" ? "Delete" : "Confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>

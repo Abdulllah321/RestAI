@@ -88,7 +88,7 @@ export function validateSelection(
       issues.push({
         groupId: group.id,
         groupName: group.name,
-        message: `No queda ninguna opción de "${group.name}" hoy. Avisa al mozo.`,
+        message: `No "${group.name}" options are left today. Let your waiter know.`,
         blocked: true,
       });
       continue;
@@ -101,8 +101,8 @@ export function validateSelection(
         groupName: group.name,
         message:
           min === 1
-            ? `Elige ${group.name.toLowerCase()}`
-            : `Elige al menos ${min} opciones de ${group.name.toLowerCase()}`,
+            ? `Choose ${group.name.toLowerCase()}`
+            : `Choose at least ${min} ${group.name.toLowerCase()} options`,
         blocked: false,
       });
     }
@@ -208,7 +208,7 @@ export function variantsInCart(items: CartItem[], menuItemId: string): CartItem[
  * que poder distinguir esa línea de las demás de un vistazo.
  */
 export function describeVariant(item: CartItem): string {
-  if (!item.modifiers?.length) return "clásica";
+  if (!item.modifiers?.length) return "classic";
   return item.modifiers.map((m) => m.name).join(" · ");
 }
 

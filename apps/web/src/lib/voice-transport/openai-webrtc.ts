@@ -163,7 +163,7 @@ export async function connectOpenAI(
     try {
       output = await cb.onToolCall(name, args);
     } catch (err) {
-      output = { error: err instanceof Error ? err.message : "Error inesperado" };
+      output = { error: err instanceof Error ? err.message : "Unexpected error" };
     }
 
     send({
@@ -228,7 +228,7 @@ export async function connectOpenAI(
       }
       case "error": {
         const err = event.error as { message?: string } | undefined;
-        cb.onError(err?.message || "El asistente tuvo un problema");
+        cb.onError(err?.message || "The assistant encountered an error");
         break;
       }
     }
@@ -250,7 +250,7 @@ export async function connectOpenAI(
 
   pc.addEventListener("connectionstatechange", () => {
     if (pc.connectionState === "failed" || pc.connectionState === "disconnected") {
-      cb.onError("Se perdió la conexión con el asistente");
+      cb.onError("Lost connection to the assistant");
     }
   });
 
@@ -265,7 +265,7 @@ export async function connectOpenAI(
       "Content-Type": "application/sdp",
     },
   });
-  if (!sdpRes.ok) throw new Error("No se pudo establecer el audio");
+  if (!sdpRes.ok) throw new Error("Could not establish audio connection");
 
   await pc.setRemoteDescription({ type: "answer", sdp: await sdpRes.text() });
 

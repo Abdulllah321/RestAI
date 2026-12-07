@@ -139,7 +139,7 @@ export function useExportCustomer() {
           .replace(/(^-|-$)/g, "") || id;
       const a = document.createElement("a");
       a.href = url;
-      a.download = `cliente-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.download = `customer-${slug}-${new Date().toISOString().slice(0, 10)}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();

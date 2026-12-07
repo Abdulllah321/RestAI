@@ -231,21 +231,21 @@ export function useToggleMenuAvailability() {
             if (!opciones?.silencioSiIgual) {
               toast.info(
                 disponibleDestino
-                  ? `«${nombre}» ya figuraba disponible en la carta`
-                  : `«${nombre}» ya figuraba como agotado`,
+                  ? `"${nombre}" is already marked as available on the menu`
+                  : `"${nombre}" is already marked as sold out`,
               );
             }
             return;
           }
 
           toast.success(
-            disponibleDestino ? `«${nombre}» vuelve a la carta` : `«${nombre}» marcado como agotado`,
+            disponibleDestino ? `"${nombre}" is back on the menu` : `"${nombre}" marked as sold out`,
             {
               description: disponibleDestino
-                ? "Los comensales ya pueden volver a pedirlo."
-                : "Los comensales y el POS dejan de verlo disponible.",
+                ? "Diners can order it again."
+                : "Hidden from diners and the POS.",
               action: {
-                label: "Deshacer",
+                label: "Undo",
                 onClick: () => alternar(menuItemId, nombre, !estaAgotado),
               },
             },
@@ -254,13 +254,13 @@ export function useToggleMenuAvailability() {
         onError: (err: any) => {
           toast.error(
             disponibleDestino
-              ? "No se pudo reponer el plato en la carta"
-              : "No se pudo marcar el plato como agotado",
+              ? "Could not restore dish to the menu"
+              : "Could not mark dish as sold out",
             {
               description:
                 err?.status === 404
-                  ? "Ese plato ya no está en la carta de esta sede."
-                  : err?.message || "Revisa la conexión e inténtalo de nuevo.",
+                  ? "This dish is no longer on this branch's menu."
+                  : err?.message || "Check your connection and try again.",
             },
           );
         },

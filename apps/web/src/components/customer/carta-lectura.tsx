@@ -59,7 +59,7 @@ export function CartaLectura({
   /** "Mesa 5", cuando se entra por el QR de una mesa. */
   subtitulo,
   /** Cómo se pide aquí. Se dice porque el comensal va a preguntárselo. */
-  comoPedir = "Cuando quieras pedir, llama a un mozo.",
+  comoPedir = "When you're ready to order, ask a waiter.",
 }: {
   branchName: string;
   currency?: string;
@@ -100,7 +100,7 @@ export function CartaLectura({
         <div className="mx-auto max-w-2xl px-4 pb-3 pt-4">
           <h1 className="text-[19px] font-semibold leading-tight">{branchName}</h1>
           <p className="mt-0.5 text-[12.5px] text-muted-foreground">
-            {subtitulo ? `${subtitulo} · Carta` : "Carta"}
+            {subtitulo ? `${subtitulo} · Menu` : "Menu"}
           </p>
 
           <div className="relative mt-3">
@@ -111,15 +111,15 @@ export function CartaLectura({
             <input
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
-              placeholder="Buscar un plato…"
-              aria-label="Buscar un plato"
+              placeholder="Search for a dish…"
+              aria-label="Search for a dish"
               className="h-11 w-full rounded-xl bg-muted pl-9 pr-9 text-[15px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
             />
             {busqueda && (
               <button
                 type="button"
                 onClick={() => setBusqueda("")}
-                aria-label="Borrar la búsqueda"
+                aria-label="Clear search"
                 className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-muted-foreground"
               >
                 <X className="h-4 w-4" />
@@ -148,8 +148,8 @@ export function CartaLectura({
         {q && (
           <p className="pt-4 text-[13px] text-muted-foreground">
             {visibles.length === 0
-              ? "Ningún plato coincide con lo que buscas."
-              : `${visibles.length} ${visibles.length === 1 ? "plato" : "platos"}`}
+              ? "No dishes match your search."
+              : `${visibles.length} ${visibles.length === 1 ? "dish" : "dishes"}`}
           </p>
         )}
 
@@ -179,7 +179,7 @@ export function CartaLectura({
           <div className="flex flex-col items-center gap-2 py-20 text-center">
             <UtensilsCrossed className="h-8 w-8 text-muted-foreground/40" aria-hidden="true" />
             <p className="text-sm text-muted-foreground">
-              Este local todavía no ha publicado su carta.
+              This restaurant hasn&apos;t published its menu yet.
             </p>
           </div>
         )}
@@ -247,12 +247,12 @@ function FilaLectura({
         <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
           {agotado && (
             <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
-              Se acabó hoy
+              Sold out today
             </span>
           )}
           {!agotado && alergenos.length > 0 && (
             <span className="rounded-md border border-border px-1.5 py-0.5 text-[11px] text-muted-foreground">
-              Contiene {alergenos.slice(0, 2).join(", ")}
+              Contains {alergenos.slice(0, 2).join(", ")}
             </span>
           )}
           {!agotado && plato.preparation_time_min ? (
@@ -295,7 +295,7 @@ function FichaLectura({
     >
       <button
         type="button"
-        aria-label="Cerrar"
+        aria-label="Close"
         onClick={onCerrar}
         className="absolute inset-0 bg-black/50"
       />
@@ -317,7 +317,7 @@ function FichaLectura({
             <button
               type="button"
               onClick={onCerrar}
-              aria-label="Cerrar la ficha"
+              aria-label="Close details"
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-muted-foreground"
             >
               <X className="h-4 w-4" />
@@ -332,7 +332,7 @@ function FichaLectura({
 
           {!plato.is_available && (
             <p className="mt-3 rounded-xl border border-border bg-muted/50 px-4 py-3 text-[13px] text-muted-foreground">
-              Hoy se acabó. Pregunta al mozo si vuelve mañana.
+              Sold out today. Ask your waiter if it will be back tomorrow.
             </p>
           )}
 

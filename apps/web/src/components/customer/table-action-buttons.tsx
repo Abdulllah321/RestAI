@@ -42,7 +42,7 @@ export function TableActionButtons({
         // 44px: se pulsa de pie, con el móvil en una mano y a veces con guantes.
         className="h-11 flex-1 gap-2 px-2"
         disabled={disabled}
-        aria-label={waiting > 0 ? `${label}. Disponible en ${waiting} segundos` : label}
+        aria-label={waiting > 0 ? `${label}. Available in ${waiting} seconds` : label}
         onClick={() => void send(action)}
       >
         {isSending ? (
@@ -51,7 +51,7 @@ export function TableActionButtons({
           <Icon className="h-4 w-4 shrink-0" />
         )}
         <span className="truncate text-sm font-medium">
-          {isSending ? "Enviando..." : waiting > 0 ? `Espera ${waiting} s` : label}
+          {isSending ? "Sending..." : waiting > 0 ? `Wait ${waiting} s` : label}
         </span>
       </Button>
     );
@@ -60,8 +60,8 @@ export function TableActionButtons({
   return (
     <div className={cn("space-y-2", className)}>
       <div className="flex gap-3">
-        {renderButton("request_bill", "Pedir la cuenta", Receipt)}
-        {renderButton("call_waiter", "Llamar al mozo", Bell)}
+        {renderButton("request_bill", "Request bill", Receipt)}
+        {renderButton("call_waiter", "Call waiter", Bell)}
       </div>
 
       {notice && (

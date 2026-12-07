@@ -100,7 +100,7 @@ export function useVoiceAgent(options: UseVoiceAgentOptions): UseVoiceAgentResul
 
   const connect = useCallback(async () => {
     if (!token) {
-      setError("Necesitas una sesión de mesa activa");
+      setError("You need an active table session");
       setState("error");
       return;
     }
@@ -119,7 +119,7 @@ export function useVoiceAgent(options: UseVoiceAgentOptions): UseVoiceAgentResul
       });
       const payload = await res.json();
       if (!res.ok || !payload?.success) {
-        throw new Error(payload?.error?.message || "No se pudo iniciar el asistente de voz");
+        throw new Error(payload?.error?.message || "Could not start the voice assistant");
       }
 
       const data = payload.data as VoiceGrant & { catalog: VoiceCatalogEntry[] };
@@ -168,10 +168,10 @@ export function useVoiceAgent(options: UseVoiceAgentOptions): UseVoiceAgentResul
       const denied = err instanceof DOMException && err.name === "NotAllowedError";
       setError(
         denied
-          ? "Necesito permiso para usar el micrófono"
+          ? "Microphone permission is required"
           : err instanceof Error
             ? err.message
-            : "No se pudo iniciar el asistente",
+            : "Could not start the assistant",
       );
       setState("error");
     }

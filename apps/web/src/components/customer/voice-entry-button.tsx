@@ -58,9 +58,9 @@ export function VoiceEntryButton({ branchSlug, tableCode }: VoiceEntryButtonProp
         <Mic className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-medium text-foreground">Pide hablando</span>
+        <span className="block text-sm font-medium text-foreground">Order by voice</span>
         <span className="block truncate text-xs text-muted-foreground">
-          Conversa con nuestro mesero y te lo muestra en pantalla
+          Talk with our AI waiter and see it on screen
         </span>
       </span>
       <ChevronRight className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

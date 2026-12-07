@@ -58,13 +58,13 @@ function readStoredCooldown(storageKey: string): CooldownMap {
 }
 
 const DEFAULT_SUCCESS: Record<TableAction, string> = {
-  request_bill: "Pedimos tu cuenta. El mozo ya está avisado.",
-  call_waiter: "Avisamos al mozo. Viene en camino.",
+  request_bill: "We've requested your bill. Your waiter has been notified.",
+  call_waiter: "We've notified your waiter. They're on their way.",
 };
 
 export const TABLE_ACTION_LABELS: Record<TableAction, string> = {
-  request_bill: "Pedir la cuenta",
-  call_waiter: "Llamar al mozo",
+  request_bill: "Request bill",
+  call_waiter: "Call waiter",
 };
 
 interface UseTableActionOptions {
@@ -129,7 +129,7 @@ export function useTableAction(
           : null;
 
       if (!token || !sessionId) {
-        const message = "Tu sesión de mesa no está activa. Vuelve a escanear el código QR.";
+        const message = "Your table session is not active. Please scan the QR code again.";
         setNotice({ kind: "error", message });
         toast.error(message);
         return;
@@ -139,7 +139,7 @@ export function useTableAction(
       if (waitMs > 0) {
         setNotice({
           kind: "info",
-          message: `Ya enviamos tu aviso. Puedes insistir en ${Math.ceil(waitMs / 1000)} s.`,
+          message: `We already sent your request. You can send another in ${Math.ceil(waitMs / 1000)} s.`,
         });
         return;
       }
@@ -184,7 +184,7 @@ export function useTableAction(
           }
 
           const message =
-            result?.error?.message || "No pudimos enviar tu aviso. Inténtalo de nuevo.";
+            result?.error?.message || "We couldn't send your request. Please try again.";
           setNotice({ kind: "error", message });
           toast.error(message);
           return;
@@ -206,7 +206,7 @@ export function useTableAction(
           toast.success(message);
         }
       } catch {
-        const message = "No hay conexión. Revisa tu red e inténtalo de nuevo.";
+        const message = "No connection. Check your network and try again.";
         setNotice({ kind: "error", message });
         toast.error(message);
       } finally {

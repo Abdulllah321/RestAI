@@ -99,7 +99,7 @@ describe("validateSelection", () => {
     const issues = validateSelection([g], {});
     expect(issues).toHaveLength(1);
     expect(issues[0]!.blocked).toBe(true);
-    expect(issues[0]!.message).toContain("Avisa al mozo");
+    expect(issues[0]!.message).toContain("waiter");
   });
 
   test("un grupo opcional vacío no molesta", () => {
@@ -205,7 +205,7 @@ describe("unitsInCart", () => {
 
 describe("describeVariant / summarizeVariants", () => {
   test("sin opciones se llama clásica, no queda en blanco", () => {
-    expect(describeVariant(linea())).toBe("clásica");
+    expect(describeVariant(linea())).toBe("classic");
   });
 
   test("con opciones las enumera", () => {
@@ -230,6 +230,6 @@ describe("describeVariant / summarizeVariants", () => {
         modifiers: [{ modifierId: "x", name: "palta extra", price: 400 }],
       }),
     ];
-    expect(summarizeVariants(items, "m1")).toBe("1 clásica · 1 palta extra");
+    expect(summarizeVariants(items, "m1")).toBe("1 classic · 1 palta extra");
   });
 });

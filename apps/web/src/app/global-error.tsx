@@ -22,10 +22,10 @@ export default function GlobalError({
           }}
         >
           <h2 style={{ fontSize: "1.5rem", fontWeight: 600 }}>
-            Algo salió mal
+            Something went wrong
           </h2>
           <p style={{ color: "#666" }}>
-            {error.message || "Error inesperado"}
+            {error.message || "Unexpected error"}
           </p>
           <button
             onClick={reset}
@@ -38,7 +38,7 @@ export default function GlobalError({
               cursor: "pointer",
             }}
           >
-            Intentar de nuevo
+            Try again
           </button>
         </div>
       </body>

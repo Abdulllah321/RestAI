@@ -29,11 +29,11 @@ interface Toast {
 
 function timeAgo(ts: number): string {
   const seconds = Math.floor((Date.now() - ts) / 1000);
-  if (seconds < 60) return "hace un momento";
+  if (seconds < 60) return "just now";
   const minutes = Math.floor(seconds / 60);
-  if (minutes < 60) return `hace ${minutes}m`;
+  if (minutes < 60) return `${minutes}m ago`;
   const hours = Math.floor(minutes / 60);
-  return `hace ${hours}h`;
+  return `${hours}h ago`;
 }
 
 const notificationIcon: Record<Notification["type"], typeof Bell> = {
@@ -133,8 +133,8 @@ export function NotificationBell() {
         type: r.type,
         message:
           r.type === "call_waiter"
-            ? `Mesa ${r.table_number ?? "?"} llama al mozo (${formatElapsed(r.elapsed_seconds)})`
-            : `Mesa ${r.table_number ?? "?"} pide la cuenta (${formatElapsed(r.elapsed_seconds)})`,
+            ? `Table ${r.table_number ?? "?"} is calling the waiter (${formatElapsed(r.elapsed_seconds)})`
+            : `Table ${r.table_number ?? "?"} is requesting the bill (${formatElapsed(r.elapsed_seconds)})`,
         timestamp: new Date(r.created_at).getTime(),
         tableNumber: r.table_number,
         tableId: r.table_id ?? undefined,
@@ -157,7 +157,7 @@ export function NotificationBell() {
       if (msg.type === "table:call_waiter") {
         addNotification({
           type: "call_waiter",
-          message: `Mesa ${payload.tableNumber}: ${payload.customerName || "Cliente"} solicita al mozo`,
+          message: `Table ${payload.tableNumber}: ${payload.customerName || "Customer"} is calling the waiter`,
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -165,7 +165,7 @@ export function NotificationBell() {
       } else if (msg.type === "table:request_bill") {
         addNotification({
           type: "request_bill",
-          message: `Mesa ${payload.tableNumber}: ${payload.customerName || "Cliente"} solicita la cuenta`,
+          message: `Table ${payload.tableNumber}: ${payload.customerName || "Customer"} is requesting the bill`,
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -173,7 +173,7 @@ export function NotificationBell() {
       } else if (msg.type === "session:pending") {
         addNotification({
           type: "session_pending",
-          message: `Mesa ${payload.tableNumber}: Nueva conexión de ${payload.customerName || "cliente"}`,
+          message: `Table ${payload.tableNumber}: New connection from ${payload.customerName || "customer"}`,
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -182,8 +182,8 @@ export function NotificationBell() {
         addNotification({
           type: "session_approved",
           message: payload.tableNumber
-            ? `Mesa ${payload.tableNumber}: conexión aprobada`
-            : "Una conexión fue aprobada",
+            ? `Table ${payload.tableNumber}: connection approved`
+            : "A connection was approved",
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -192,8 +192,8 @@ export function NotificationBell() {
         addNotification({
           type: "session_rejected",
           message: payload.tableNumber
-            ? `Mesa ${payload.tableNumber}: conexión rechazada`
-            : "Una conexión fue rechazada",
+            ? `Table ${payload.tableNumber}: connection rejected`
+            : "A connection was rejected",
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -202,8 +202,8 @@ export function NotificationBell() {
         addNotification({
           type: "session_ended",
           message: payload.tableNumber
-            ? `Mesa ${payload.tableNumber}: sesion finalizada`
-            : "Una sesion fue finalizada",
+            ? `Table ${payload.tableNumber}: session ended`
+            : "A session ended",
           tableNumber: payload.tableNumber ?? null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -213,7 +213,7 @@ export function NotificationBell() {
 
         addNotification({
           type: "order_new",
-          message: `Nuevo pedido #${orderPayload.orderNumber}`,
+          message: `New order #${orderPayload.orderNumber}`,
           tableNumber: null,
           tableId: payload.tableId,
           timestamp: msg.timestamp,
@@ -305,13 +305,13 @@ export function NotificationBell() {
         {open && (
           <div className="absolute right-0 top-full mt-2 w-80 bg-popover border rounded-lg shadow-lg z-50">
             <div className="flex items-center justify-between px-4 py-3 border-b">
-              <h3 className="text-sm font-semibold">Notificaciones</h3>
+              <h3 className="text-sm font-semibold">Notifications</h3>
               {notifications.length > 0 && (
                 <button
                   onClick={clearAll}
                   className="text-xs text-muted-foreground hover:text-foreground transition-colors"
                 >
-                  Limpiar todo
+                  Clear all
                 </button>
               )}
             </div>
@@ -319,7 +319,7 @@ export function NotificationBell() {
             <div className="max-h-80 overflow-y-auto">
               {notifications.length === 0 ? (
                 <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                  Sin notificaciones
+                  No notifications
                 </div>
               ) : (
                 notifications.map((notif) => {

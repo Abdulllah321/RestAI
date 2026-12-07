@@ -33,10 +33,19 @@ export function hasAnyPermission(role: string | undefined, permissions: string[]
   return permissions.some((p) => hasPermission(role, p));
 }
 
+const ROLE_LABELS: Record<string, string> = {
+  super_admin: "Super Admin",
+  org_admin: "Organization Admin",
+  branch_manager: "Branch Manager",
+  cashier: "Cashier",
+  waiter: "Waiter",
+  kitchen: "Kitchen",
+};
+
 /** Etiqueta legible del rol. Sustituye a las comparaciones contra 'owner'/'admin', que no existen. */
 export function roleLabel(role: string | undefined): string {
-  if (!role) return "Personal";
-  return ROLES[role as Role]?.label ?? "Personal";
+  if (!role) return "Staff";
+  return ROLE_LABELS[role] ?? ROLES[role as Role]?.label ?? "Staff";
 }
 
 /**

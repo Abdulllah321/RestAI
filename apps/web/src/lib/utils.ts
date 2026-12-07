@@ -32,7 +32,7 @@ export function formatCurrency(cents: number, currency: string = "PEN"): string 
 }
 
 export function formatDate(date: string | Date): string {
-  return new Intl.DateTimeFormat("es-PE", {
+  return new Intl.DateTimeFormat("en-US", {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "America/Lima",

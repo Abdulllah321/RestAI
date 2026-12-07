@@ -44,7 +44,7 @@ describe("cart-discounts", () => {
     });
 
     expect(result.discount).toBe(0);
-    expect(result.blockedReason).toContain("faltan");
+    expect(result.blockedReason).toContain("more");
   });
 
   it("respeta el tope máximo de descuento", () => {

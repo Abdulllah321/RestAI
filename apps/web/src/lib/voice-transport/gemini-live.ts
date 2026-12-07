@@ -267,7 +267,7 @@ export async function connectGemini(
         try {
           output = await cb.onToolCall(String(call.name ?? ""), call.args ?? {});
         } catch (err) {
-          output = { error: err instanceof Error ? err.message : "Error inesperado" };
+          output = { error: err instanceof Error ? err.message : "Unexpected error" };
         }
         return {
           id: call.id,
@@ -341,7 +341,7 @@ export async function connectGemini(
   }
 
   await new Promise<void>((resolve, reject) => {
-    const timeout = setTimeout(() => reject(new Error("El asistente no respondió a tiempo")), 15_000);
+    const timeout = setTimeout(() => reject(new Error("The assistant did not respond in time")), 15_000);
 
     ws.addEventListener("open", () => {
       // Setup MÍNIMO: el modelo, las instrucciones y las herramientas ya vienen
@@ -354,7 +354,7 @@ export async function connectGemini(
 
     ws.addEventListener("error", () => {
       clearTimeout(timeout);
-      reject(new Error("No se pudo conectar con el asistente"));
+      reject(new Error("Could not connect to the assistant"));
     });
   });
 
@@ -370,7 +370,7 @@ export async function connectGemini(
   });
 
   ws.addEventListener("close", () => {
-    if (!closed) cb.onError("Se perdió la conexión con el asistente");
+    if (!closed) cb.onError("Lost connection to the assistant");
   });
 
   return {

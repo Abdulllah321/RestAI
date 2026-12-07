@@ -56,44 +56,44 @@ const navGroups: NavGroup[] = [
   {
     label: "General",
     items: [
-      { href: "/", label: "Panel", icon: LayoutDashboard },
+      { href: "/", label: "Dashboard", icon: LayoutDashboard },
     ],
   },
   {
-    label: "Operaciones",
+    label: "Operations",
     items: [
       { href: "/pos", label: "POS", icon: Smartphone },
-      { href: "/orders", label: "Órdenes", icon: ClipboardList },
-      { href: "/tables", label: "Mesas", icon: Grid3X3 },
-      { href: "/kitchen", label: "Cocina", icon: ChefHat },
-      { href: "/connections", label: "Conexiones", icon: Wifi },
-      { href: "/menu", label: "Menú", icon: UtensilsCrossed },
+      { href: "/orders", label: "Orders", icon: ClipboardList },
+      { href: "/tables", label: "Tables", icon: Grid3X3 },
+      { href: "/kitchen", label: "Kitchen", icon: ChefHat },
+      { href: "/connections", label: "Connections", icon: Wifi },
+      { href: "/menu", label: "Menu", icon: UtensilsCrossed },
     ],
   },
   {
-    label: "Caja",
+    label: "Register",
     items: [
-      { href: "/payments", label: "Pagos", icon: CreditCard },
-      { href: "/caja", label: "Arqueo", icon: Wallet },
-      { href: "/invoices", label: "Comprobantes", icon: Receipt },
+      { href: "/payments", label: "Payments", icon: CreditCard },
+      { href: "/caja", label: "Cash Drawer", icon: Wallet },
+      { href: "/invoices", label: "Invoices", icon: Receipt },
     ],
   },
   {
-    label: "Gestión",
+    label: "Management",
     items: [
-      { href: "/inventory", label: "Inventario", icon: Package },
-      { href: "/staff", label: "Personal", icon: Users },
+      { href: "/inventory", label: "Inventory", icon: Package },
+      { href: "/staff", label: "Staff", icon: Users },
     ],
   },
   {
-    label: "Negocio",
+    label: "Business",
     items: [
-      { href: "/loyalty", label: "Fidelización", icon: Heart },
-      { href: "/campaigns", label: "Campañas", icon: Megaphone },
-      { href: "/referrals", label: "Referidos", icon: Share2 },
-      { href: "/reports", label: "Reportes", icon: BarChart3 },
-      { href: "/audit", label: "Auditoría", icon: ScrollText },
-      { href: "/settings", label: "Configuración", icon: Settings },
+      { href: "/loyalty", label: "Loyalty", icon: Heart },
+      { href: "/campaigns", label: "Campaigns", icon: Megaphone },
+      { href: "/referrals", label: "Referrals", icon: Share2 },
+      { href: "/reports", label: "Reports", icon: BarChart3 },
+      { href: "/audit", label: "Audit Log", icon: ScrollText },
+      { href: "/settings", label: "Settings", icon: Settings },
     ],
   },
 ];
@@ -203,12 +203,12 @@ export default function DashboardLayout({
   if (!user) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-6 text-center">
-        <div className="animate-pulse text-muted-foreground">Cargando tu sesión...</div>
+        <div className="animate-pulse text-muted-foreground">Loading your session...</div>
         <p className="text-sm text-muted-foreground max-w-xs">
-          Si esta pantalla no avanza, tu sesión pudo haber caducado.
+          If this screen doesn&apos;t load, your session may have expired.
         </p>
         <Button variant="outline" size="sm" onClick={() => router.push("/login")}>
-          Iniciar sesión de nuevo
+          Sign in again
         </Button>
       </div>
     );
@@ -262,7 +262,7 @@ export default function DashboardLayout({
                 {orgName}
               </p>
               <p className="text-[11px] text-muted-foreground truncate leading-tight">
-                Gestión del restaurante
+                Restaurant management
               </p>
             </div>
           )}
@@ -272,11 +272,11 @@ export default function DashboardLayout({
         {!collapsed && canSwitchBranch && (
           <div className="px-3 py-2 border-b border-sidebar-border">
             <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1 block">
-              Sede activa
+              Active branch
             </label>
             <Select value={selectedBranchId || undefined} onValueChange={handleBranchChange}>
               <SelectTrigger className="h-auto text-xs bg-sidebar-accent/50 text-sidebar-foreground border-sidebar-border py-1.5 focus:ring-sidebar-ring">
-                <SelectValue placeholder="Seleccionar sede" />
+                <SelectValue placeholder="Select branch" />
               </SelectTrigger>
               <SelectContent>
                 {availableBranches.map((branch: Branch) => (
@@ -374,7 +374,7 @@ export default function DashboardLayout({
               </div>
               <button
                 onClick={handleLogout}
-                title="Cerrar sesión"
+                title="Sign out"
                 className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
               >
                 <LogOut className="h-4 w-4" />
@@ -387,7 +387,7 @@ export default function DashboardLayout({
               </div>
               <button
                 onClick={handleLogout}
-                title="Cerrar sesión"
+                title="Sign out"
                 className="p-1.5 rounded-md text-muted-foreground hover:text-foreground hover:bg-sidebar-accent transition-colors"
               >
                 <LogOut className="h-3.5 w-3.5" />
@@ -424,7 +424,7 @@ export default function DashboardLayout({
                 <div className="md:hidden">
                   <Select value={selectedBranchId || undefined} onValueChange={handleBranchChange}>
                     <SelectTrigger className="h-auto text-xs py-1.5 w-auto min-w-[8rem]">
-                      <SelectValue placeholder="Sede" />
+                      <SelectValue placeholder="Branch" />
                     </SelectTrigger>
                     <SelectContent>
                       {availableBranches.map((branch: Branch) => (
@@ -481,11 +481,11 @@ export default function DashboardLayout({
               {canSwitchBranch && (
                 <div className="px-3 py-2 border-b border-sidebar-border">
                   <label className="text-[10px] font-medium text-muted-foreground uppercase tracking-wider mb-1 block">
-                    Sede activa
+                    Active branch
                   </label>
                   <Select value={selectedBranchId || undefined} onValueChange={handleBranchChange}>
                     <SelectTrigger className="h-auto text-xs bg-sidebar-accent/50 text-sidebar-foreground border-sidebar-border py-1.5 focus:ring-sidebar-ring">
-                      <SelectValue placeholder="Seleccionar sede" />
+                      <SelectValue placeholder="Select branch" />
                     </SelectTrigger>
                     <SelectContent>
                       {availableBranches.map((branch: Branch) => (
@@ -577,10 +577,10 @@ export default function DashboardLayout({
           ) : (
             <div className="flex flex-col items-center justify-center gap-3 py-20 text-center">
               <ShieldAlert className="h-10 w-10 text-muted-foreground" />
-              <h2 className="text-lg font-semibold">Esta sección no está disponible para tu rol</h2>
+              <h2 className="text-lg font-semibold">This section is not available for your role</h2>
               <p className="text-sm text-muted-foreground max-w-sm">
-                Tu cuenta de {roleLabel(user.role).toLowerCase()} no tiene acceso a esta pantalla.
-                Te llevamos de vuelta a tu zona de trabajo.
+                Your {roleLabel(user.role).toLowerCase()} account does not have access to this page.
+                Redirecting you back to your workspace.
               </p>
             </div>
           )}

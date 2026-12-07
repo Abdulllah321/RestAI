@@ -18,36 +18,36 @@ import { cn } from "@/lib/utils";
 /** Traducción de alérgenos. Se exporta: la lee también la carta de solo lectura. */
 export const ALERGENOS: Record<string, string> = {
   gluten: "gluten",
-  crustaceans: "crustáceos",
-  eggs: "huevo",
-  fish: "pescado",
-  peanuts: "maní",
-  soy: "soya",
-  milk: "lácteos",
-  nuts: "frutos secos",
-  celery: "apio",
-  mustard: "mostaza",
-  sesame: "ajonjolí",
-  sulphites: "sulfitos",
-  lupin: "altramuces",
-  molluscs: "moluscos",
-  shellfish: "mariscos",
+  crustaceans: "crustaceans",
+  eggs: "eggs",
+  fish: "fish",
+  peanuts: "peanuts",
+  soy: "soy",
+  milk: "dairy",
+  nuts: "tree nuts",
+  celery: "celery",
+  mustard: "mustard",
+  sesame: "sesame",
+  sulphites: "sulphites",
+  lupin: "lupin",
+  molluscs: "molluscs",
+  shellfish: "shellfish",
 };
 
 export const DIETAS: Record<string, string> = {
-  vegetarian: "Vegetariano",
-  vegan: "Vegano",
-  gluten_free: "Sin gluten",
-  dairy_free: "Sin lácteos",
-  nut_free: "Sin frutos secos",
+  vegetarian: "Vegetarian",
+  vegan: "Vegan",
+  gluten_free: "Gluten-free",
+  dairy_free: "Dairy-free",
+  nut_free: "Nut-free",
   halal: "Halal",
   kosher: "Kosher",
   keto: "Keto",
-  low_carb: "Bajo en carbohidratos",
+  low_carb: "Low carb",
 };
 
-/** El picante se dice con palabras: "3" no significa nada para quien no cocina. */
-export const PICANTE = ["", "Poco picante", "Picante", "Muy picante", "Bien picante", "Ardiente"];
+/** Spice level in plain words: "3" means nothing to a guest. */
+export const PICANTE = ["", "Mild", "Medium spicy", "Spicy", "Very spicy", "Extra hot"];
 
 export function DishFacts({
   prepTime,
@@ -76,7 +76,7 @@ export function DishFacts({
         <div className="flex flex-wrap items-center gap-2">
           {prepTime ? (
             <Chip icon={Clock}>
-              Listo en ~{prepTime} min
+              Ready in ~{prepTime} min
             </Chip>
           ) : null}
           {picante && (
@@ -108,15 +108,15 @@ export function DishFacts({
             aria-hidden="true"
           />
           <p className="text-[13px] leading-snug text-amber-900 dark:text-amber-200">
-            <span className="font-semibold">Contiene {alergenos.join(", ")}.</span>{" "}
-            Si tienes alguna alergia, avísale al mozo antes de pedir.
+            <span className="font-semibold">Contains {alergenos.join(", ")}.</span>{" "}
+            If you have any allergies, let your waiter know before ordering.
           </p>
         </div>
       )}
 
       {!hasOptions && (
         <p className="text-[13px] text-muted-foreground">
-          Este plato se sirve tal cual, sin opciones que elegir.
+          This dish is served as is, with no extra options to choose.
         </p>
       )}
     </div>

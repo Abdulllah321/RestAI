@@ -110,7 +110,7 @@ export function useCreateSpace() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["spaces"] }),
-    onError: notifyError("No se pudo crear el espacio"),
+    onError: notifyError("Could not create space"),
   });
 }
 
@@ -123,7 +123,7 @@ export function useUpdateSpace() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["spaces"] }),
-    onError: notifyError("No se pudo guardar el espacio"),
+    onError: notifyError("Could not save space"),
   });
 }
 
@@ -157,7 +157,7 @@ export function useCreateTable() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tables"] }),
-    onError: notifyError("No se pudo crear la mesa"),
+    onError: notifyError("Could not create table"),
   });
 }
 
@@ -170,7 +170,7 @@ export function useUpdateTable() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["tables"] }),
-    onError: notifyError("No se pudo guardar la mesa"),
+    onError: notifyError("Could not save table"),
   });
 }
 
@@ -241,10 +241,10 @@ export function useUpdateTablePosition() {
       // plano sin permiso `tables:layout`, que es configuración del local.
       toast.error(
         err instanceof ApiError && err.status === 403
-          ? "No tienes permiso para cambiar la distribución del salón"
+          ? "You do not have permission to edit the floor plan layout"
           : err instanceof Error
-            ? `No se pudo guardar la posición: ${err.message}`
-            : "No se pudo guardar la posición de la mesa",
+            ? `Could not save position: ${err.message}`
+            : "Could not save table position",
       );
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["tables"] }),
@@ -548,7 +548,7 @@ export function useAssignWaiter() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tables"] });
     },
-    onError: notifyError("No se pudo asignar el mozo"),
+    onError: notifyError("Could not assign waiter"),
   });
 }
 
@@ -562,7 +562,7 @@ export function useRemoveAssignment() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["tables"] });
     },
-    onError: notifyError("No se pudo quitar la asignación"),
+    onError: notifyError("Could not remove assignment"),
   });
 }
 
@@ -627,7 +627,7 @@ export function useCreateFixture() {
         body: JSON.stringify(data),
       }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["space-fixtures"] }),
-    onError: notifyError("No se pudo añadir el elemento al plano"),
+    onError: notifyError("Could not add element to floor plan"),
   });
 }
 
@@ -679,7 +679,7 @@ export function useUpdateFixture() {
       toast.error(
         err instanceof Error && err.message
           ? err.message
-          : "No se pudo mover el elemento del plano",
+          : "Could not move floor plan element",
       );
     },
     onSettled: () => qc.invalidateQueries({ queryKey: ["space-fixtures"] }),
@@ -692,6 +692,6 @@ export function useDeleteFixture() {
     mutationFn: (id: string) =>
       apiFetch(`/api/spaces/fixtures/${id}`, { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries({ queryKey: ["space-fixtures"] }),
-    onError: notifyError("No se pudo eliminar el elemento del plano"),
+    onError: notifyError("Could not delete floor plan element"),
   });
 }

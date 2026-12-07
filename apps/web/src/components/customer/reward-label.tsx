@@ -40,26 +40,26 @@ export function describeReward(
   const itemName = resolveItemName(reward, menuItemNames);
 
   if (reward.reward_type === "free_item") {
-    return itemName ? `${itemName} gratis` : "Un producto gratis";
+    return itemName ? `Free ${itemName}` : "One free item";
   }
 
   const value = reward.discount_value ?? 0;
 
   if (reward.discount_type === "percentage" && value > 0) {
-    return `${value}% de descuento`;
+    return `${value}% off`;
   }
 
   if (reward.discount_type === "fixed" && value > 0) {
-    return `${formatCurrency(value)} de descuento`;
+    return `${formatCurrency(value)} off`;
   }
 
   // Sin tipo declarado pero con plato asociado: es un producto gratis antiguo.
-  if (itemName) return `${itemName} gratis`;
+  if (itemName) return `Free ${itemName}`;
 
-  return "Recompensa del programa";
+  return "Program reward";
 }
 
 /** Etiqueta corta para insignias y listados compactos. */
 export function rewardKindLabel(reward: RewardLike): string {
-  return reward.reward_type === "free_item" ? "Producto gratis" : "Descuento";
+  return reward.reward_type === "free_item" ? "Free item" : "Discount";
 }

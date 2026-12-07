@@ -75,7 +75,7 @@ function formatTaxRate(rate: number): string {
 
 function formatDateTime(dateStr: string): string {
   const d = new Date(dateStr);
-  return d.toLocaleString("es-PE", {
+  return d.toLocaleString("en-US", {
     timeZone: "America/Lima",
     year: "numeric",
     month: "2-digit",
@@ -86,12 +86,12 @@ function formatDateTime(dateStr: string): string {
 }
 
 const methodLabels: Record<string, string> = {
-  cash: "Efectivo",
-  card: "Tarjeta",
+  cash: "Cash",
+  card: "Card",
   yape: "Yape",
   plin: "Plin",
-  transfer: "Transferencia",
-  other: "Otro",
+  transfer: "Transfer",
+  other: "Other",
 };
 
 function buildKitchenTicketHtml(data: KitchenTicketData): string {
@@ -120,14 +120,14 @@ function buildKitchenTicketHtml(data: KitchenTicketData): string {
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Ticket Cocina - #${esc(data.orderNumber)}</title>
+  <title>Kitchen Ticket - #${esc(data.orderNumber)}</title>
   <style>
     ${thermalStyles(80)}
     .order-num { font-size: 28px; font-weight: bold; text-align: center; letter-spacing: 2px; }
   </style>
 </head>
 <body>
-  <div class="center bold" style="font-size:14px;">COCINA</div>
+  <div class="center bold" style="font-size:14px;">KITCHEN</div>
   <div class="divider"></div>
   <div class="order-num">#${esc(data.orderNumber)}</div>
   <div class="divider"></div>
@@ -135,26 +135,26 @@ function buildKitchenTicketHtml(data: KitchenTicketData): string {
     <tr>
       <td>${
         data.tableNumber !== undefined && data.tableNumber !== null && data.tableNumber !== ""
-          ? `Mesa: ${esc(data.tableNumber)}`
+          ? `Table: ${esc(data.tableNumber)}`
           : data.orderType === "takeout"
-            ? "Para llevar"
+            ? "Takeout"
             : data.orderType === "delivery"
               ? "Delivery"
-              : "En local"
+              : "Dine-in"
       }</td>
       <td style="text-align:right;">${esc(formatDateTime(data.createdAt))}</td>
     </tr>
-    ${data.customerName ? `<tr><td colspan="2">Cliente: ${esc(data.customerName)}</td></tr>` : ""}
+    ${data.customerName ? `<tr><td colspan="2">Customer: ${esc(data.customerName)}</td></tr>` : ""}
   </table>
   <div class="divider"></div>
   <table>${itemsHtml}</table>
   ${
     data.notes
-      ? `<div class="divider"></div><div style="font-size:11px;">Nota: ${esc(data.notes)}</div>`
+      ? `<div class="divider"></div><div style="font-size:11px;">Note: ${esc(data.notes)}</div>`
       : ""
   }
   <div class="divider"></div>
-  <div class="center" style="font-size:10px;margin-top:4px;">*** FIN ***</div>
+  <div class="center" style="font-size:10px;margin-top:4px;">*** END ***</div>
   ${AUTO_PRINT_SCRIPT}
 </body>
 </html>`;
@@ -190,28 +190,28 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
     .join("");
 
   // Determine document title and customer info based on docType
-  let docTitle = "BOLETA DE VENTA";
+  let docTitle = "SALES RECEIPT (BOLETA)";
   let docInfoHtml = "";
   if (data.docType === "boleta_electronica") {
-    docTitle = "BOLETA DE VENTA ELECTRONICA";
+    docTitle = "ELECTRONIC RECEIPT (BOLETA)";
     if (data.docNumber) {
       docInfoHtml = `<div>DNI: ${esc(data.docNumber)}</div>`;
     }
     if (data.customerName) {
-      docInfoHtml += `<div>Cliente: ${esc(data.customerName)}</div>`;
+      docInfoHtml += `<div>Customer: ${esc(data.customerName)}</div>`;
     }
   } else if (data.docType === "factura") {
-    docTitle = "FACTURA";
+    docTitle = "INVOICE (FACTURA)";
     if (data.docNumber) {
       docInfoHtml = `<div>RUC: ${esc(data.docNumber)}</div>`;
     }
     if (data.docHolderName) {
-      docInfoHtml += `<div>Razon Social: ${esc(data.docHolderName)}</div>`;
+      docInfoHtml += `<div>Business Name: ${esc(data.docHolderName)}</div>`;
     }
   } else {
     // boleta_simple or default
     if (data.customerName) {
-      docInfoHtml = `<div>Cliente: ${esc(data.customerName)}</div>`;
+      docInfoHtml = `<div>Customer: ${esc(data.customerName)}</div>`;
     }
   }
 
@@ -239,7 +239,7 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
   <div class="divider"></div>
   <div class="center bold">${esc(docTitle)}</div>
   <div class="center" style="font-size:10px;">${esc(formatDateTime(data.createdAt))}</div>
-  <div class="center">Orden: #${esc(data.orderNumber)}</div>
+  <div class="center">Order: #${esc(data.orderNumber)}</div>
   ${docInfoHtml}
   <div class="divider"></div>
   <table>${itemsHtml}</table>
@@ -252,7 +252,7 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
     ${
       discount > 0
         ? `<tr>
-      <td>Descuento:</td>
+      <td>Discount:</td>
       <td style="text-align:right;">- S/ ${esc(formatCents(discount))}</td>
     </tr>`
         : ""
@@ -277,12 +277,12 @@ function buildReceiptTicketHtml(data: ReceiptTicketData): string {
   <div class="divider"></div>
   ${
     data.paymentMethod
-      ? `<div>Método de pago: ${esc(methodLabels[data.paymentMethod] || data.paymentMethod)}</div>`
+      ? `<div>Payment method: ${esc(methodLabels[data.paymentMethod] || data.paymentMethod)}</div>`
       : ""
   }
   <div class="divider"></div>
-  <div class="center" style="font-size:10px;margin-top:4px;">Gracias por su preferencia</div>
-  <div class="center" style="font-size:9px;">*** FIN ***</div>
+  <div class="center" style="font-size:10px;margin-top:4px;">Thank you for your visit</div>
+  <div class="center" style="font-size:9px;">*** END ***</div>
   ${AUTO_PRINT_SCRIPT}
 </body>
 </html>`;

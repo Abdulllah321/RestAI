@@ -64,7 +64,7 @@ export function TableSheet({
       >
         <SheetHeader className="space-y-1 text-left">
           <SheetTitle className="text-[22px] font-medium">
-            {tableNumber ? `Mesa ${tableNumber}` : "Tu mesa"}
+            {tableNumber ? `Table ${tableNumber}` : "Your table"}
           </SheetTitle>
           {orderSummary && (
             <p className="text-[13px] text-muted-foreground">{orderSummary}</p>
@@ -74,8 +74,8 @@ export function TableSheet({
         <div className="mt-4 flex flex-col gap-2.5">
           <ActionRow
             icon={Bell}
-            title="Llamar al mozo"
-            hint="Alguien se acerca a tu mesa"
+            title="Call waiter"
+            hint="Someone will come to your table"
             action="call_waiter"
             send={send}
             pendingAction={pendingAction}
@@ -83,8 +83,8 @@ export function TableSheet({
           />
           <ActionRow
             icon={Receipt}
-            title="Pedir la cuenta"
-            hint={pendingAmount ? `Total de la mesa: ${pendingAmount}` : "Avisamos para cobrarte"}
+            title="Request bill"
+            hint={pendingAmount ? `Table total: ${pendingAmount}` : "We'll let staff know you're ready to pay"}
             action="request_bill"
             send={send}
             pendingAction={pendingAction}
@@ -93,8 +93,8 @@ export function TableSheet({
 
           <NavRow
             icon={ClipboardList}
-            title="Mis pedidos"
-            hint="Mira qué está en cocina y qué ya llegó"
+            title="My orders"
+            hint="See what's in the kitchen and what's already served"
             onClick={() => go(`/${branchSlug}/${tableCode}/status`)}
           />
 
@@ -103,8 +103,8 @@ export function TableSheet({
           {voiceEnabled && (
             <NavRow
               icon={Mic}
-              title="Pedir hablando"
-              hint="Dile qué quieres y lo vas viendo en pantalla"
+              title="Order by voice"
+              hint="Tell us what you'd like and watch it appear on screen"
               onClick={() => go(`/${branchSlug}/${tableCode}/voz`)}
             />
           )}
@@ -157,7 +157,7 @@ function ActionRow({
       type="button"
       disabled={disabled}
       onClick={() => void send(action)}
-      aria-label={waiting > 0 ? `${title}. Disponible en ${waiting} segundos` : title}
+      aria-label={waiting > 0 ? `${title}. Available in ${waiting} seconds` : title}
       className={cn(
         "flex min-h-[62px] items-center gap-3.5 rounded-2xl border border-border px-4 text-left transition-colors",
         disabled ? "opacity-60" : "hover:bg-muted/60",

@@ -270,7 +270,7 @@ async function fetchInvoiceFile(path: string): Promise<Blob> {
 
   const contentType = res.headers.get("content-type") ?? "";
   if (!res.ok || contentType.includes("application/json")) {
-    let message = "No se pudo descargar el archivo";
+    let message = "Could not download file";
     try {
       const json = await res.json();
       message = json?.error?.message || message;
@@ -312,20 +312,20 @@ export async function downloadInvoiceCdr(invoice: Invoice): Promise<void> {
 // ───────────────────────────────────────────────────────────────────────────
 
 export const INVOICE_TYPE_LABELS: Record<InvoiceType, string> = {
-  boleta: "Boleta",
-  factura: "Factura",
-  nota_credito: "Nota de crédito",
-  nota_debito: "Nota de débito",
+  boleta: "Receipt (Boleta)",
+  factura: "Invoice (Factura)",
+  nota_credito: "Credit Note",
+  nota_debito: "Debit Note",
 };
 
 export const SUNAT_STATUS_LABELS: Record<SunatStatus, string> = {
-  pending: "Pendiente de envío",
-  sent: "Enviado, esperando respuesta",
-  accepted: "Aceptado por SUNAT",
-  observed: "Aceptado con observaciones",
-  rejected: "Rechazado por SUNAT",
-  voided: "Anulado",
-  error: "Error de envío",
+  pending: "Pending submission",
+  sent: "Sent, awaiting response",
+  accepted: "Accepted by SUNAT",
+  observed: "Accepted with observations",
+  rejected: "Rejected by SUNAT",
+  voided: "Voided",
+  error: "Submission error",
 };
 
 /**

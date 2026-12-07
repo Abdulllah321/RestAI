@@ -78,7 +78,7 @@ export async function apiFetch<T = any>(path: string, options?: ApiFetchOptions)
   const json = await res.json();
   if (!json.success) {
     throw new ApiError(
-      json.error?.message || "Error desconocido",
+      json.error?.message || "Unknown error",
       json.error?.code,
       res.status,
       json.error,
@@ -155,7 +155,7 @@ export async function apiFetchWithMeta<T = any>(
   const json = await res.json();
   if (!json.success) {
     throw new ApiError(
-      json.error?.message || "Error desconocido",
+      json.error?.message || "Unknown error",
       json.error?.code,
       res.status,
       json.error,

@@ -27,7 +27,7 @@ export function useAuth() {
     );
     const data = await res.json();
     if (!data.success)
-      throw new Error(data.error?.message || "Error al iniciar sesión");
+      throw new Error(data.error?.message || "Failed to sign in");
     setAuth(data.data.user, data.data.accessToken, data.data.refreshToken);
     if (data.data.user.branches?.length > 0) {
       setSelectedBranch(data.data.user.branches[0]);
@@ -58,7 +58,7 @@ export function useAuth() {
     );
     const data = await res.json();
     if (!data.success)
-      throw new Error(data.error?.message || "Error al registrarse");
+      throw new Error(data.error?.message || "Failed to sign up");
     setAuth(data.data.user, data.data.accessToken, data.data.refreshToken);
     // Quien acaba de registrarse es administrador de su organización: entra al panel.
     router.push(landingRouteForRole(data.data.user.role));

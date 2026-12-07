@@ -43,19 +43,19 @@ const statusColors: Record<string, string> = {
 };
 
 const statusLabels: Record<string, string> = {
-  pending: "Pendiente",
-  confirmed: "Confirmada",
-  preparing: "Preparando",
-  ready: "Lista",
-  served: "Servida",
-  completed: "Completada",
-  cancelled: "Anulada",
+  pending: "Pending",
+  confirmed: "Confirmed",
+  preparing: "Preparing",
+  ready: "Ready",
+  served: "Served",
+  completed: "Completed",
+  cancelled: "Cancelled",
 };
 
-/** Cuando la orden no tiene mesa, al menos se dice por qué. */
+/** When an order has no table, explain why. */
 const orderTypeLabels: Record<string, string> = {
-  dine_in: "En local (sin mesa)",
-  takeout: "Para llevar",
+  dine_in: "Dine-in (no table)",
+  takeout: "Takeout",
   delivery: "Delivery",
 };
 
@@ -127,44 +127,44 @@ export default function DashboardPage() {
   const statCards: StatCardProps[] = stats
     ? [
         {
-          title: "Órdenes hoy",
+          title: "Orders today",
           value: String(stats.totalOrders),
           hint:
             stats.totalOrders === 0
-              ? "Todavía no ha entrado ninguna orden hoy."
+              ? "No orders have come in today yet."
               : notCompleted > 0
-                ? `Todas las del día salvo las anuladas. ${stats.completedOrders} ya completadas y ${notCompleted} aún en curso.`
-                : `Todas las del día salvo las anuladas. Las ${stats.completedOrders} están completadas.`,
+                ? `All orders today excluding cancelled ones. ${stats.completedOrders} completed and ${notCompleted} still in progress.`
+                : `All orders today excluding cancelled ones. All ${stats.completedOrders} are completed.`,
           icon: ClipboardList,
         },
         {
-          title: "Ingresos hoy",
+          title: "Revenue today",
           value: formatCurrency(stats.revenueToday),
           hint:
             stats.completedOrders === 0
-              ? "Aún no se ha completado ninguna orden: los ingresos suman al cerrarse."
-              : `Solo de las ${stats.completedOrders} órdenes completadas. Las que siguen en cocina no suman hasta cerrarse.`,
+              ? "No orders completed yet: revenue is counted when orders are closed."
+              : `From the ${stats.completedOrders} completed orders only. Orders still in the kitchen count once closed.`,
           icon: DollarSign,
         },
         {
-          title: "Ticket promedio",
+          title: "Average ticket",
           value: formatCurrency(stats.averageOrderValue),
           hint:
             stats.completedOrders === 0
-              ? "Se calcula en cuanto se cierre la primera orden del día."
-              : "Ingresos del día divididos entre las órdenes completadas.",
+              ? "Calculated as soon as the first order of the day is closed."
+              : "Today's revenue divided by completed orders.",
           icon: Receipt,
         },
         {
-          title: "Órdenes activas",
+          title: "Active orders",
           value: String(stats.activeOrders),
-          hint: "En cola, confirmadas, en preparación o listas para servir.",
+          hint: "Queued, confirmed, preparing, or ready to serve.",
           icon: TrendingUp,
         },
         {
-          title: "Mesas ocupadas",
+          title: "Occupied tables",
           value: `${stats.occupiedTables}/${stats.totalTables}`,
-          hint: "Mesas con visita abierta sobre el total configurado.",
+          hint: "Tables with an open visit out of the configured total.",
           icon: Grid3X3,
         },
       ]
@@ -173,13 +173,13 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Panel"
-        description="Resumen del día de tu restaurante"
+        title="Dashboard"
+        description="Daily summary of your restaurant"
         actions={
           <Button
             variant="outline"
             className="h-10"
-            aria-label="Actualizar los datos del panel"
+            aria-label="Refresh dashboard data"
             disabled={statsFetching}
             onClick={() => {
               refetchStats();
@@ -191,7 +191,7 @@ export default function DashboardPage() {
               className={`h-4 w-4 mr-2 ${statsFetching ? "animate-spin" : ""}`}
               aria-hidden="true"
             />
-            Actualizar
+            Refresh
           </Button>
         }
       />
@@ -204,7 +204,7 @@ export default function DashboardPage() {
           className="rounded-lg border border-destructive/50 bg-destructive/5 p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <p className="text-sm text-destructive">
-            No se pudo comprobar el stock de insumos: {(lowStockError as Error).message}
+            Could not check ingredient stock: {(lowStockError as Error).message}
           </p>
           <Button
             variant="outline"
@@ -212,7 +212,7 @@ export default function DashboardPage() {
             onClick={() => refetchLowStock()}
           >
             <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-            Reintentar
+            Retry
           </Button>
         </div>
       )}
@@ -232,21 +232,21 @@ export default function DashboardPage() {
               <div>
                 <p className="text-sm font-semibold text-amber-900 dark:text-amber-200">
                   {lowStockItems.length === 1
-                    ? "1 insumo por debajo del mínimo"
-                    : `${lowStockItems.length} insumos por debajo del mínimo`}
+                    ? "1 item below minimum stock"
+                    : `${lowStockItems.length} items below minimum stock`}
                 </p>
                 <ul className="mt-1 space-y-0.5 text-sm text-amber-900/90 dark:text-amber-200/90">
                   {lowStockItems.slice(0, 5).map((item) => (
                     <li key={item.id}>
-                      <span className="font-medium">{item.name}</span>: quedan{" "}
-                      {Number(item.current_stock)} {item.unit} (mínimo{" "}
+                      <span className="font-medium">{item.name}</span>:{" "}
+                      {Number(item.current_stock)} {item.unit} left (min{" "}
                       {Number(item.min_stock)} {item.unit})
                     </li>
                   ))}
                 </ul>
                 {lowStockItems.length > 5 && (
                   <p className="mt-1 text-xs text-amber-900/80 dark:text-amber-200/80">
-                    y {lowStockItems.length - 5} más.
+                    and {lowStockItems.length - 5} more.
                   </p>
                 )}
               </div>
@@ -257,7 +257,7 @@ export default function DashboardPage() {
               href="/inventory"
               className={cn(buttonVariants({ variant: "outline" }), "h-10 shrink-0")}
             >
-              Ver inventario
+              View inventory
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -271,11 +271,11 @@ export default function DashboardPage() {
           className="p-4 rounded-lg border border-destructive/50 bg-destructive/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
           <p className="text-sm text-destructive">
-            No se pudieron cargar las estadísticas: {statsError.message}
+            Could not load statistics: {statsError.message}
           </p>
           <Button variant="outline" className="h-10" onClick={() => refetchStats()}>
             <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-            Reintentar
+            Retry
           </Button>
         </div>
       ) : (
@@ -301,24 +301,24 @@ export default function DashboardPage() {
         {/* Órdenes recientes */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Órdenes recientes</CardTitle>
+            <CardTitle>Recent orders</CardTitle>
             {/* h-10: en tablet un enlace de 20px de alto se falla al tocarlo. */}
             <Link
               href="/orders"
               className="inline-flex items-center h-10 px-2 -mr-2 text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
             >
-              Ver todas
+              View all
             </Link>
           </CardHeader>
           <CardContent>
             {ordersError ? (
               <div role="alert" className="text-center py-4">
                 <p className="text-sm text-destructive mb-3">
-                  No se pudieron cargar las órdenes: {(ordersError as Error).message}
+                  Could not load orders: {(ordersError as Error).message}
                 </p>
                 <Button variant="outline" className="h-10" onClick={() => refetchOrders()}>
                   <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Reintentar
+                  Retry
                 </Button>
               </div>
             ) : ordersLoading ? (
@@ -342,7 +342,7 @@ export default function DashboardPage() {
             ) : orders.length === 0 ? (
               <div className="text-center py-6">
                 <p className="text-sm text-muted-foreground">
-                  Todavía no hay órdenes hoy. Aparecerán aquí en cuanto se registre la primera.
+                  No orders today yet. They will appear here as soon as the first one is placed.
                 </p>
               </div>
             ) : (
@@ -350,8 +350,8 @@ export default function DashboardPage() {
                 {orders.map((order) => {
                   const place =
                     order.table_number != null
-                      ? `Mesa ${order.table_number}`
-                      : orderTypeLabels[order.type] ?? "Sin mesa";
+                      ? `Table ${order.table_number}`
+                      : orderTypeLabels[order.type] ?? "No table";
                   return (
                     <li
                       key={order.id}
@@ -385,23 +385,23 @@ export default function DashboardPage() {
         {/* Actividad de mesas */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle>Actividad de mesas</CardTitle>
+            <CardTitle>Table activity</CardTitle>
             <Link
               href="/tables"
               className="inline-flex items-center h-10 px-2 -mr-2 text-sm text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
             >
-              Ver salón
+              View floor
             </Link>
           </CardHeader>
           <CardContent>
             {tablesError ? (
               <div role="alert" className="text-center py-4">
                 <p className="text-sm text-destructive mb-3">
-                  No se pudieron cargar las mesas: {(tablesError as Error).message}
+                  Could not load tables: {(tablesError as Error).message}
                 </p>
                 <Button variant="outline" className="h-10" onClick={() => refetchTables()}>
                   <RefreshCw className="h-4 w-4 mr-2" aria-hidden="true" />
-                  Reintentar
+                  Retry
                 </Button>
               </div>
             ) : tablesLoading ? (
@@ -413,13 +413,13 @@ export default function DashboardPage() {
             ) : tableList.length === 0 ? (
               <div className="text-center py-6 space-y-3">
                 <p className="text-sm text-muted-foreground">
-                  Aún no hay mesas configuradas en esta sede.
+                  No tables configured in this branch yet.
                 </p>
                 <Link
                   href="/tables"
                   className={cn(buttonVariants({ variant: "outline" }), "h-10")}
                 >
-                  Configurar mesas
+                  Configure tables
                 </Link>
               </div>
             ) : (
@@ -436,7 +436,7 @@ export default function DashboardPage() {
                       }`}
                     >
                       <span className="text-lg font-bold">{table.number}</span>
-                      <span className="text-[10px]">{occupied ? "Ocupada" : "Libre"}</span>
+                      <span className="text-[10px]">{occupied ? "Occupied" : "Available"}</span>
                     </div>
                   );
                 })}
