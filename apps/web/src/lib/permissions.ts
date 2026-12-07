@@ -55,7 +55,7 @@ export function roleLabel(role: string | undefined): string {
  * montarse. Si una pantalla necesita varios, se pone el que la haría inútil sin él.
  */
 export const ROUTE_PERMISSIONS: Record<string, string> = {
-  "/": "reports:read",
+  "/dashboard": "reports:read",
   "/pos": "orders:create",
   "/orders": "orders:read",
   "/tables": "tables:read",
@@ -97,7 +97,7 @@ export function landingRouteForRole(role: string | undefined): string {
   for (const href of preferred[role ?? ""] ?? []) {
     if (canAccessRoute(role, href)) return href;
   }
-  if (canAccessRoute(role, "/")) return "/";
+  if (canAccessRoute(role, "/dashboard")) return "/dashboard";
   const first = Object.keys(ROUTE_PERMISSIONS).find((href) => canAccessRoute(role, href));
   return first ?? "/login";
 }

@@ -73,6 +73,7 @@ export interface RecentOrder {
   customer_name: string | null;
   created_at: string;
   payment_status: "paid" | "partial" | "unpaid";
+  scheduled_for?: string | null;
 }
 
 export function useRecentOrders(limit = 6) {

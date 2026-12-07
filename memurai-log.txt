@@ -29,3 +29,15 @@
 [11268] 07 Dec 17:11:46.293 * Background saving started by pid 12168
 [12168] 07 Dec 17:11:46.499 * DB saved on disk
 [11268] 07 Dec 17:11:46.530 * Background saving terminated with success
+[11268] 07 Dec 17:21:33.354 * 100 changes in 300 seconds. Saving...
+[11268] 07 Dec 17:21:33.374 * Background saving started by pid 10764
+[10764] 07 Dec 17:21:33.513 * DB saved on disk
+[11268] 07 Dec 17:21:33.581 * Background saving terminated with success
+[11268] 07 Dec 17:26:34.081 * 100 changes in 300 seconds. Saving...
+[11268] 07 Dec 17:26:34.097 * Background saving started by pid 10036
+[10036] 07 Dec 17:26:34.228 * DB saved on disk
+[11268] 07 Dec 17:26:34.329 * Background saving terminated with success
+[11268] 07 Dec 17:31:35.013 * 100 changes in 300 seconds. Saving...
+[11268] 07 Dec 17:31:35.037 * Background saving started by pid 9220
+[9220] 07 Dec 17:31:35.195 * DB saved on disk
+[11268] 07 Dec 17:31:35.263 * Background saving terminated with success

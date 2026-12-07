@@ -56,7 +56,7 @@ const navGroups: NavGroup[] = [
   {
     label: "General",
     items: [
-      { href: "/", label: "Dashboard", icon: LayoutDashboard },
+      { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
     ],
   },
   {
