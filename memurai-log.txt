@@ -7,3 +7,12 @@
 [11212] 07 Dec 06:58:40.866 # Memurai QID = F84D1F7D2391F96E;4C3058ED1FD7712A;9C1020F3282E3C1;7A09B558EBC6CBC3;4C3057ED1FD76F77;4C3053ED1FD768AB
 [11212] 07 Dec 06:58:40.871 * Server initialized
 [11212] 07 Dec 06:58:40.873 * Ready to accept connections tcp
+[6588] 07 Dec 16:58:33.131 # --- Memurai is starting ---
+[6588] 07 Dec 16:58:33.146 # Memurai Developer version=4.1.7, API=7.2.11, instance-name=, pid=6588, just started
+[6588] 07 Dec 16:58:33.146 # Usage of Memurai Developer Edition in a production environment is prohibited; it also automatically shuts down after 10 days. For more details see: https://www.memurai.com/faq
+[6588] 07 Dec 16:58:33.146 * Configuration loaded
+[6588] 07 Dec 16:58:33.146 * monotonic clock: Windows QueryPerformanceCounter
+[6588] 07 Dec 16:58:33.146 * Running mode=standalone, port=6379.
+[6588] 07 Dec 16:58:33.165 # Memurai QID = F84D1F7D2391F96E;4C3058ED1FD7712A;9C1020F3282E3C1;7A09B558EBC6CBC3;4C3057ED1FD76F77;4C3053ED1FD768AB
+[6588] 07 Dec 16:58:33.165 * Server initialized
+[6588] 07 Dec 16:58:33.165 * Ready to accept connections tcp

@@ -24,6 +24,8 @@ import {
   ChefHat,
   Wallet,
   PauseCircle,
+  CalendarClock,
+  Search,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -85,6 +87,12 @@ export function CartSidebar({
   onIsPaidChange,
   holdCourse = false,
   onHoldCourseChange,
+  customerPhone = "",
+  onCustomerPhoneChange,
+  scheduledFor = "",
+  onScheduledForChange,
+  onCallerLookup,
+  callerLookupPending = false,
   taxRate = 825,
   tableId,
   onTableChange,
@@ -131,6 +139,12 @@ export function CartSidebar({
   onIsPaidChange: (v: boolean) => void;
   holdCourse?: boolean;
   onHoldCourseChange?: (v: boolean) => void;
+  customerPhone?: string;
+  onCustomerPhoneChange?: (v: string) => void;
+  scheduledFor?: string;
+  onScheduledForChange?: (v: string) => void;
+  onCallerLookup?: (phone: string) => void;
+  callerLookupPending?: boolean;
   /** Branch sales tax rate in basis points (825 = 8.25%). */
   taxRate?: number;
   /** Mesa del pedido "Aquí". null = venta de mostrador sin mesa. */
@@ -349,7 +363,7 @@ export function CartSidebar({
             aria-label="Delivery address"
           />
           <div className="relative">
-            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">S/</span>
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">$</span>
             <Input
               type="number"
               inputMode="decimal"
@@ -359,13 +373,13 @@ export function CartSidebar({
               className={cn("h-11 pl-9 text-sm", deliveryFeeInvalid && "border-destructive")}
               min="0"
               step="0.5"
-              aria-label="Delivery fee in soles"
+              aria-label="Delivery fee in dollars"
               aria-invalid={deliveryFeeInvalid}
             />
           </div>
           {deliveryFeeInvalid && (
             <p role="alert" className="text-xs font-medium text-destructive">
-              Enter the fee in soles with up to two decimals (e.g., 8.50).
+              Enter the fee in dollars with up to two decimals (e.g., 4.99).
             </p>
           )}
           {canReadStaff && (
@@ -543,6 +557,56 @@ export function CartSidebar({
             className="h-11 text-sm"
             aria-label="Order notes"
           />
+          {orderType !== "dine_in" && !cuenta && (onCustomerPhoneChange || onScheduledForChange) && (
+            <div className="space-y-2 rounded-xl border border-dashed p-2.5">
+              {onCustomerPhoneChange && (
+                <div className="flex gap-1.5">
+                  <div className="relative flex-1">
+                    <Phone className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+                    <Input
+                      type="tel"
+                      inputMode="tel"
+                      placeholder="Caller phone lookup…"
+                      value={customerPhone}
+                      onChange={(e) => onCustomerPhoneChange(e.target.value)}
+                      className="h-9 pl-8 text-xs"
+                      aria-label="Customer phone"
+                    />
+                  </div>
+                  {onCallerLookup && (
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="h-9 px-2.5 text-xs"
+                      disabled={callerLookupPending || customerPhone.replace(/\D/g, "").length < 4}
+                      onClick={() => onCallerLookup(customerPhone)}
+                    >
+                      {callerLookupPending ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Search className="h-3.5 w-3.5 mr-1" />
+                      )}
+                      Lookup
+                    </Button>
+                  )}
+                </div>
+              )}
+              {onScheduledForChange && (
+                <div className="flex items-center gap-2">
+                  <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
+                  <Input
+                    type="datetime-local"
+                    value={scheduledFor}
+                    onChange={(e) => onScheduledForChange(e.target.value)}
+                    className="h-9 flex-1 text-xs"
+                    aria-label="Scheduled catering or pickup time"
+                    title="Optional scheduled pickup or catering time"
+                  />
+                </div>
+              )}
+            </div>
+          )}
           {orderType === "dine_in" && onHoldCourseChange && (
             <button
               type="button"

@@ -48,6 +48,13 @@ export function useInventoryAlerts() {
   });
 }
 
+export function useRecipeSummary() {
+  return useQuery({
+    queryKey: ["inventory", "recipes", "summary"],
+    queryFn: () => apiFetch("/api/inventory/recipes"),
+  });
+}
+
 export function useRecipe(menuItemId: string) {
   return useQuery({
     queryKey: ["inventory", "recipes", menuItemId],

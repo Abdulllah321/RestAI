@@ -49,6 +49,8 @@ export interface OrdenFila extends OrdenParaUrgencia {
   total?: number;
   total_paid?: number;
   delivery_address?: string | null;
+  scheduled_for?: string | null;
+  customer_phone?: string | null;
 }
 
 /** "Mesa 12", "Delivery · San Isidro", "Para llevar". */
@@ -206,6 +208,17 @@ function Fila({
             {orden.order_number ?? "—"}
           </span>
           <span className="truncate text-[13px]">{dondeVa(orden)}</span>
+          {orden.scheduled_for && (
+            <span className="shrink-0 rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+              Scheduled{" "}
+              {new Date(orden.scheduled_for).toLocaleString("en-US", {
+                month: "short",
+                day: "numeric",
+                hour: "numeric",
+                minute: "2-digit",
+              })}
+            </span>
+          )}
         </span>
         <span className="truncate text-[11.5px] text-muted-foreground">
           {[

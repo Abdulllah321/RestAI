@@ -1,7 +1,7 @@
 import { and, desc, eq, gte, inArray, isNotNull, isNull, lte, sql } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { db, schema, type DbOrTx } from "@restai/db";
-import { peruCivilDate } from "../lib/timezone.js";
+import { branchCivilDate, peruCivilDate } from "../lib/timezone.js";
 
 /**
  * Arqueo de caja.
@@ -338,7 +338,15 @@ export async function openCashSession(params: {
   /** Solo para pruebas/backfill: por defecto, el día civil de Lima de hoy. */
   businessDate?: string;
 }): Promise<CashSessionWithTotals> {
-  const business_date = params.businessDate ?? peruCivilDate();
+  let business_date = params.businessDate;
+  if (!business_date) {
+    const [branch] = await db
+      .select({ timezone: schema.branches.timezone })
+      .from(schema.branches)
+      .where(eq(schema.branches.id, params.branchId))
+      .limit(1);
+    business_date = branchCivilDate(new Date(), branch?.timezone || "America/Lima");
+  }
 
   let session: CashSessionRow;
   try {

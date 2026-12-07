@@ -11,10 +11,36 @@
  * segunda pantalla filtra por fechas, la copia y la original divergen.
  */
 
+import { branchCivilDayStart } from "./timezone.js";
+
 /** Perú no cambia la hora en todo el año. */
 export const DESFASE_PERU = "-05:00";
 
 const SOLO_FECHA = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Branch-timezone aware civil date parser for query filters (`start`/`end`).
+ */
+export function fechaDeSede(
+  valor: string | null | undefined,
+  frontera: "inicio" | "fin",
+  timeZone: string = "America/Lima",
+): Date | null {
+  if (!valor) return null;
+  if (SOLO_FECHA.test(valor)) {
+    if (frontera === "inicio") {
+      const d = branchCivilDayStart(valor, timeZone);
+      return Number.isNaN(d.getTime()) ? null : d;
+    }
+    const [y, m, dNum] = valor.split("-").map(Number);
+    const next = new Date(Date.UTC(y, m - 1, dNum + 1));
+    const nextStr = `${next.getUTCFullYear()}-${String(next.getUTCMonth() + 1).padStart(2, "0")}-${String(next.getUTCDate()).padStart(2, "0")}`;
+    const endStart = branchCivilDayStart(nextStr, timeZone);
+    return Number.isNaN(endStart.getTime()) ? null : new Date(endStart.getTime() - 1);
+  }
+  const d = new Date(valor);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
 
 /**
  * Convierte lo que llega por HTTP en un instante.

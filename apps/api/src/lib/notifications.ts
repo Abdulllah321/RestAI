@@ -76,11 +76,11 @@ function shell(opts: {
 }): string {
   const { brand, preheader, heading, bodyHtml, transactional } = opts;
   const footer = transactional
-    ? `${esc(brand)} · Este es un mensaje de servicio relacionado con tu cuenta.`
-    : `${esc(brand)} · Recibes esto porque aceptaste recibir comunicaciones. Puedes darte de baja cuando quieras.`;
+    ? `${esc(brand)} · This is a transactional service message regarding your account.`
+    : `${esc(brand)} · You are receiving this because you opted in to updates. You can unsubscribe at any time.`;
 
   return `<!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -109,7 +109,7 @@ function shell(opts: {
             </td>
           </tr>
         </table>
-        <p style="margin:16px 0 0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:11px;color:#cbd5e1;">Enviado con RestAI</p>
+        <p style="margin:16px 0 0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:11px;color:#cbd5e1;">Sent with RestAI</p>
       </td>
     </tr>
   </table>
@@ -130,37 +130,33 @@ function codeBox(code: string): string {
 function buildTemplate(p: SendParams): { subject: string; html: string } {
   const d = p.data ?? {};
   const brand = String(p.orgName || "RestAI");
-  const name = esc(d.customerName || "cliente");
+  const name = esc(d.customerName || "guest");
   const transactional = TRANSACTIONAL_TYPES.has(p.type);
   const wrap = (heading: string, preheader: string, bodyHtml: string) =>
     shell({ brand, preheader, heading, bodyHtml, transactional });
 
   switch (p.type) {
     case "welcome": {
-      // The welcome coupon is optional and configured by the org admin
-      // (org.settings.welcome_coupon_id). When set, it is surfaced prominently.
       const welcomeCoupon = d.couponCode
-        ? paragraph(`Para darte la bienvenida${d.couponName ? `, aquí tienes <b>${esc(d.couponName)}</b>` : ", aquí tienes un cupón"}. Úsalo en tu próximo pedido:`) +
+        ? paragraph(`As a welcome gift${d.couponName ? `, here is <b>${esc(d.couponName)}</b>` : ", here is a coupon"}. Use it on your next order:`) +
           codeBox(String(d.couponCode))
         : "";
       return {
-        subject: `¡Bienvenido a ${brand}! 🎉`,
+        subject: `Welcome to ${brand}!`,
         html: wrap(
-          `¡Hola ${name}! Bienvenido 👋`,
-          `Tu cuenta de fidelidad en ${brand} ya está lista`,
-          paragraph(`Gracias por unirte a <b>${esc(brand)}</b>. Tu cuenta de fidelidad ya está activa: <b>acumulas puntos con cada pedido</b> y podrás canjearlos por recompensas.`) +
+          `Hi ${name}, welcome!`,
+          `Your rewards account at ${brand} is ready`,
+          paragraph(`Thanks for joining <b>${esc(brand)}</b>. Your loyalty account is active: <b>you earn points with every order</b> and can redeem them for rewards.`) +
           (d.pointsBalance != null
-            ? paragraph(`Saldo inicial: <b>${esc(d.pointsBalance)} puntos</b>.`)
+            ? paragraph(`Starting balance: <b>${esc(d.pointsBalance)} points</b>.`)
             : "") +
           welcomeCoupon +
-          paragraph(`Te avisaremos por este medio cuando tengas cupones y recompensas disponibles. ¡Nos vemos pronto!`),
+          paragraph(`We will notify you here whenever new coupons or rewards are ready. See you soon!`),
         ),
       };
     }
     case "campaign": {
-      // Admin-authored broadcast: data.subject / data.title / data.message are
-      // controlled by the campaign. An optional coupon code can be attached.
-      const subject = d.subject ? String(d.subject) : `Novedades de ${brand}`;
+      const subject = d.subject ? String(d.subject) : `Updates from ${brand}`;
       const heading = d.title ? esc(String(d.title)) : esc(subject);
       const message = d.message
         ? paragraph(esc(String(d.message)).replace(/\n/g, "<br>"))
@@ -170,71 +166,71 @@ function buildTemplate(p: SendParams): { subject: string; html: string } {
         html: wrap(
           heading,
           subject,
-          paragraph(`Hola ${name},`) +
+          paragraph(`Hi ${name},`) +
           message +
           (d.couponCode
-            ? paragraph(`Usa este código en tu próximo pedido:`) + codeBox(String(d.couponCode))
+            ? paragraph(`Use this code on your next order:`) + codeBox(String(d.couponCode))
             : ""),
         ),
       };
     }
     case "login_code":
       return {
-        subject: `Tu código de acceso: ${String(d.code ?? "")}`,
+        subject: `Your sign-in code: ${String(d.code ?? "")}`,
         html: wrap(
-          `Tu código de acceso`,
-          `Usa este código para iniciar sesión en ${brand}`,
-          paragraph(`Hola ${name}, usa este código para iniciar sesión en <b>${esc(brand)}</b>:`) +
+          `Your sign-in code`,
+          `Use this code to sign in at ${brand}`,
+          paragraph(`Hi ${name}, enter this verification code to sign in at <b>${esc(brand)}</b>:`) +
           codeBox(String(d.code ?? "")) +
-          paragraph(`El código expira en <b>${esc(d.expiresMinutes ?? 10)} minutos</b>. Si no solicitaste iniciar sesión, ignora este correo.`),
+          paragraph(`This code expires in <b>${esc(d.expiresMinutes ?? 10)} minutes</b>. If you didn't request this, you can safely ignore this email.`),
         ),
       };
     case "coupon_assigned":
       return {
-        subject: `Tienes un nuevo cupón en ${brand} 🏷️`,
+        subject: `You received a new coupon at ${brand}`,
         html: wrap(
-          `Un cupón para ti 🏷️`,
-          `${d.couponName ?? "Tienes un cupón nuevo"} en ${brand}`,
-          paragraph(`Hola ${name}, te regalamos <b>${esc(d.couponName)}</b>${d.couponDescription ? ` — ${esc(d.couponDescription)}` : ""}.`) +
-          paragraph(`Usa este código en tu próximo pedido:`) +
+          `A coupon for you`,
+          `${d.couponName ?? "You have a new coupon"} at ${brand}`,
+          paragraph(`Hi ${name}, we sent you <b>${esc(d.couponName)}</b>${d.couponDescription ? ` — ${esc(d.couponDescription)}` : ""}.`) +
+          paragraph(`Use this code on your next order:`) +
           codeBox(String(d.couponCode ?? "")) +
-          (d.expiresOn ? paragraph(`Válido hasta el <b>${esc(d.expiresOn)}</b>.`) : ""),
+          (d.expiresOn ? paragraph(`Valid through <b>${esc(d.expiresOn)}</b>.`) : ""),
         ),
       };
     case "points_earned":
       return {
-        subject: `Ganaste ${String(d.points ?? "")} puntos en ${brand}`,
+        subject: `You earned ${String(d.points ?? "")} points at ${brand}`,
         html: wrap(
-          `Sumaste ${esc(d.points)} puntos 🎉`,
-          `Tu saldo en ${brand} creció`,
-          paragraph(`Hola ${name}, tu saldo ahora es de <b>${esc(d.balance)} puntos</b>. ¡Sigue acumulando para tu próxima recompensa!`),
+          `+${esc(d.points)} points earned`,
+          `Your points balance at ${brand} grew`,
+          paragraph(`Hi ${name}, your balance is now <b>${esc(d.balance)} points</b>. Keep earning toward your next reward!`),
         ),
       };
     case "reward_unlocked":
       return {
-        subject: `Ya puedes canjear "${String(d.rewardName ?? "")}"`,
+        subject: `You can now redeem "${String(d.rewardName ?? "")}"`,
         html: wrap(
-          `Desbloqueaste una recompensa 🎁`,
-          `Tienes puntos suficientes para canjear en ${brand}`,
-          paragraph(`Hola ${name}, con tus <b>${esc(d.balance)} puntos</b> ya puedes canjear <b>${esc(d.rewardName)}</b> (${esc(d.pointsCost)} pts). Pídela en tu próxima visita.`),
+          `Reward unlocked`,
+          `You have enough points to redeem at ${brand}`,
+          paragraph(`Hi ${name}, with <b>${esc(d.balance)} points</b> you can now redeem <b>${esc(d.rewardName)}</b> (${esc(d.pointsCost)} pts). Ask for it or redeem from your table QR!`),
         ),
       };
     case "points_expiring":
       return {
-        subject: `Tus ${String(d.points ?? "")} puntos están por expirar`,
+        subject: `Your ${String(d.points ?? "")} points are expiring soon`,
         html: wrap(
-          `No pierdas tus puntos ⏳`,
-          `Tus puntos en ${brand} están por vencer`,
-          paragraph(`Hola ${name}, <b>${esc(d.points)} puntos</b> expiran el <b>${esc(d.expiresOn)}</b>. Visítanos antes para usarlos.`),
+          `Don't lose your points`,
+          `Your points at ${brand} are about to expire`,
+          paragraph(`Hi ${name}, <b>${esc(d.points)} points</b> expire on <b>${esc(d.expiresOn)}</b>. Visit us soon to redeem them.`),
         ),
       };
     case "birthday":
       return {
-        subject: `¡Feliz cumpleaños! Un regalo de ${brand} 🎂`,
+        subject: `Happy Birthday from ${brand}!`,
         html: wrap(
-          `¡Feliz cumpleaños! 🎂`,
-          `${brand} te tiene una sorpresa`,
-          paragraph(`Hola ${name}, para celebrar te dejamos <b>${esc(d.rewardDescription || "un beneficio especial")}</b>. ${d.couponCode ? `Usa el código <b>${esc(d.couponCode)}</b>.` : ""}`),
+          `Happy Birthday!`,
+          `${brand} has a birthday treat for you`,
+          paragraph(`Hi ${name}, to celebrate we left you <b>${esc(d.rewardDescription || "a special birthday reward")}</b>. ${d.couponCode ? `Use code <b>${esc(d.couponCode)}</b>.` : ""}`),
         ),
       };
     default:

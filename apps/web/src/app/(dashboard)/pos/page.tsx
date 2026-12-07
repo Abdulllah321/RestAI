@@ -167,6 +167,9 @@ export default function PosPage() {
   const [paymentMethod, setPaymentMethod] = useState("");
   const [isPaid, setIsPaid] = useState(false);
   const [holdCourse, setHoldCourse] = useState(false);
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [scheduledFor, setScheduledFor] = useState("");
+  const [callerLookupPending, setCallerLookupPending] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   /*
@@ -644,6 +647,17 @@ export default function PosPage() {
       // Cliente: es este id, y no el nombre, lo que hace que la venta sume puntos.
       if (customer) orderData.customerId = customer.id;
 
+      if (tipoEfectivo !== "dine_in") {
+        const cleanPhone = (customerPhone || deliveryPhone).trim();
+        if (cleanPhone) orderData.customerPhone = cleanPhone;
+        if (scheduledFor) {
+          const parsedSchedule = new Date(scheduledFor);
+          if (!Number.isNaN(parsedSchedule.getTime())) {
+            orderData.scheduledFor = parsedSchedule.toISOString();
+          }
+        }
+      }
+
       if (tipoEfectivo === "delivery") {
         if (deliveryPhone) orderData.deliveryPhone = deliveryPhone;
         if (deliveryAddress) orderData.deliveryAddress = deliveryAddress;
@@ -696,6 +710,8 @@ export default function PosPage() {
       setDeliveryDriverId("");
       setPaymentMethod("");
       setIsPaid(false);
+      setCustomerPhone("");
+      setScheduledFor("");
       setMobileCartOpen(false);
       if (!silencioso) setSuccessDialog(true);
       /*
@@ -794,6 +810,56 @@ export default function PosPage() {
     onIsPaidChange: setIsPaid,
     holdCourse,
     onHoldCourseChange: setHoldCourse,
+    customerPhone,
+    onCustomerPhoneChange: setCustomerPhone,
+    scheduledFor,
+    onScheduledForChange: setScheduledFor,
+    callerLookupPending,
+    onCallerLookup: async (phone: string) => {
+      setCallerLookupPending(true);
+      try {
+        const res = await apiFetch<{
+          customer: { id: string; name: string; phone: string | null; email: string | null } | null;
+          recentOrders: Array<{
+            customer_name: string | null;
+            delivery_address: string | null;
+            delivery_phone: string | null;
+          }>;
+        }>(`/api/orders/customer-lookup?phone=${encodeURIComponent(phone)}`);
+        if (res.customer) {
+          setCustomer({
+            id: res.customer.id,
+            name: res.customer.name,
+            phone: res.customer.phone,
+            email: res.customer.email,
+            pointsBalance: 0,
+          });
+          setCustomerName(res.customer.name);
+        } else if (res.recentOrders?.[0]?.customer_name) {
+          setCustomerName(res.recentOrders[0].customer_name);
+        }
+        const recentAddr = res.recentOrders?.find((o) => o.delivery_address)?.delivery_address;
+        if (recentAddr && !deliveryAddress.trim()) {
+          setDeliveryAddress(recentAddr);
+        }
+        if (orderType === "delivery" && !deliveryPhone.trim()) {
+          setDeliveryPhone(phone);
+        }
+        if (res.customer || (res.recentOrders?.length ?? 0) > 0) {
+          toast.success(
+            res.customer
+              ? `Matched returning guest: ${res.customer.name}`
+              : `Filled details from recent order`,
+          );
+        } else {
+          toast.info("No previous customer found for that phone number");
+        }
+      } catch (err: any) {
+        toast.error(err?.message || "Could not look up phone number");
+      } finally {
+        setCallerLookupPending(false);
+      }
+    },
   };
 
   return (

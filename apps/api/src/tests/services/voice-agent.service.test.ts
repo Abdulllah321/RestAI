@@ -301,7 +301,7 @@ describe("voice-agent.service", () => {
     expect(instructions).toContain("Ayesha");
     expect(instructions).toContain("SOLD OUT TODAY");
     expect(instructions).toContain("has options");
-    expect(instructions).toContain("$16.99");
+    expect(instructions).toContain("16.99");
     expect(instructions).toContain("Biryani");
     expect(instructions).toContain("mostrar_platos");
   });

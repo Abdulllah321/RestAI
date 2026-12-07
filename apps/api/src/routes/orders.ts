@@ -17,7 +17,7 @@ import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
 import { realtime } from "../infrastructure/container.js";
-import { fechaDeLima } from "../lib/lima-date.js";
+import { fechaDeSede } from "../lib/lima-date.js";
 import { z } from "zod";
 import {
   createOrder,
@@ -359,6 +359,68 @@ async function rollbackOpenedSession(params: {
 const ESTADOS_CERRADOS = ["completed", "cancelled"] as const;
 
 // GET / - List orders
+// GET /customer-lookup?phone=... - Caller ID / returning takeout & delivery customer lookup
+orders.get("/customer-lookup", requirePermission("orders:read"), async (c) => {
+  const tenant = c.get("tenant") as any;
+  const rawPhone = (c.req.query("phone") || "").trim();
+  const digits = rawPhone.replace(/\D/g, "");
+  if (digits.length < 4) {
+    return c.json({ success: true, data: { customer: null, recentOrders: [] } });
+  }
+
+  const pattern = `%${digits.slice(-10)}%`;
+
+  const [customer] = await db
+    .select({
+      id: schema.customers.id,
+      name: schema.customers.name,
+      phone: schema.customers.phone,
+      email: schema.customers.email,
+    })
+    .from(schema.customers)
+    .where(
+      and(
+        eq(schema.customers.organization_id, tenant.organizationId),
+        sql`regexp_replace(coalesce(${schema.customers.phone}, ''), '\\D', '', 'g') like ${pattern}`,
+      ),
+    )
+    .limit(1);
+
+  const recentOrders = await db
+    .select({
+      id: schema.orders.id,
+      order_number: schema.orders.order_number,
+      type: schema.orders.type,
+      customer_name: schema.orders.customer_name,
+      customer_phone: schema.orders.customer_phone,
+      delivery_address: schema.orders.delivery_address,
+      delivery_phone: schema.orders.delivery_phone,
+      total: schema.orders.total,
+      created_at: schema.orders.created_at,
+    })
+    .from(schema.orders)
+    .where(
+      and(
+        eq(schema.orders.organization_id, tenant.organizationId),
+        eq(schema.orders.branch_id, tenant.branchId),
+        or(
+          sql`regexp_replace(coalesce(${schema.orders.customer_phone}, ''), '\\D', '', 'g') like ${pattern}`,
+          sql`regexp_replace(coalesce(${schema.orders.delivery_phone}, ''), '\\D', '', 'g') like ${pattern}`,
+        ),
+      ),
+    )
+    .orderBy(desc(schema.orders.created_at))
+    .limit(5);
+
+  return c.json({
+    success: true,
+    data: {
+      customer: customer ?? null,
+      recentOrders,
+    },
+  });
+});
+
 orders.get("/", requirePermission("orders:read"), zValidator("query", orderQuerySchema), async (c) => {
   const tenant = c.get("tenant") as any;
   const { status, scope, q, from, to, page, limit } = c.req.valid("query");
@@ -393,6 +455,7 @@ orders.get("/", requirePermission("orders:read"), zValidator("query", orderQuery
     const alternativas = [
       sql`lower(${schema.orders.order_number}) like ${patron}`,
       sql`lower(coalesce(${schema.orders.customer_name}, '')) like ${patron}`,
+      sql`lower(coalesce(${schema.orders.customer_phone}, '')) like ${patron}`,
     ];
     if (Number.isFinite(comoNumeroDeMesa)) {
       alternativas.push(sql`${schema.tables.number} = ${comoNumeroDeMesa}`);
@@ -401,8 +464,18 @@ orders.get("/", requirePermission("orders:read"), zValidator("query", orderQuery
     conditions.push(or(...alternativas)!);
   }
 
-  const desde = fechaDeLima(from, "inicio");
-  const hasta = fechaDeLima(to, "fin");
+  let branchTz = "America/New_York";
+  if (from || to) {
+    const [b] = await db
+      .select({ timezone: schema.branches.timezone })
+      .from(schema.branches)
+      .where(eq(schema.branches.id, tenant.branchId))
+      .limit(1);
+    branchTz = b?.timezone || branchTz;
+  }
+
+  const desde = fechaDeSede(from, "inicio", branchTz);
+  const hasta = fechaDeSede(to, "fin", branchTz);
   if (desde) conditions.push(gte(schema.orders.created_at, desde));
   if (hasta) conditions.push(lte(schema.orders.created_at, hasta));
 

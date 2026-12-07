@@ -23,6 +23,7 @@ import { PaymentMethodsChart } from "./_components/payment-methods-chart";
 import { TopItemsList } from "./_components/top-items-list";
 import { StaffSalesSection } from "./_components/staff-sales-section";
 import { OrgSalesSection } from "./_components/org-sales-section";
+import { MenuMarginsSection } from "./_components/menu-margins-section";
 import { methodLabel } from "./_components/method-labels";
 
 // Todos los rangos se calculan en hora de Lima: el `toISOString()` anterior
@@ -304,6 +305,8 @@ export default function ReportsPage() {
               </div>
 
               <TopItemsList topItems={topItems} isLoading={topItemsLoading} />
+
+              <MenuMarginsSection startDate={startDate} endDate={endDate} />
 
               <StaffSalesSection startDate={startDate} endDate={endDate} />
             </>

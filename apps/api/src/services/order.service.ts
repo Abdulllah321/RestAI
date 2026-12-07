@@ -183,6 +183,8 @@ export async function validarYPreciarLineas(
     quantity: number;
     total: number;
     notes?: string;
+    is_held?: boolean;
+    held_at?: Date | null;
     modifiers: Array<{ modifierId: string; name: string; price: number }>;
   }> = [];
 

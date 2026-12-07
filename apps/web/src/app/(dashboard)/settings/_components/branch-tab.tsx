@@ -99,6 +99,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
     currency: "USD",
     timezone: "America/New_York",
     inventoryEnabled: false,
+    auto86Enabled: false,
     waiterTableAssignmentEnabled: false,
     autoApproveSessions: false,
     menuMode: "dynamic" as "dynamic" | "static",
@@ -114,6 +115,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         currency: branchData.currency || "USD",
         timezone: branchData.timezone || "America/New_York",
         inventoryEnabled: branchData.settings?.inventory_enabled ?? false,
+        auto86Enabled: branchData.settings?.auto_86_enabled ?? false,
         waiterTableAssignmentEnabled: branchData.settings?.waiter_table_assignment_enabled ?? false,
         autoApproveSessions: branchData.settings?.auto_approve_sessions ?? false,
         menuMode: branchData.menu_mode === "static" ? "static" : "dynamic",
@@ -144,7 +146,10 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         inventoryEnabled: branchForm.inventoryEnabled,
         waiterTableAssignmentEnabled: branchForm.waiterTableAssignmentEnabled,
         menuMode: branchForm.menuMode,
-        settings: { auto_approve_sessions: branchForm.autoApproveSessions },
+        settings: {
+          auto_approve_sessions: branchForm.autoApproveSessions,
+          auto_86_enabled: branchForm.auto86Enabled,
+        },
       });
       useAuthStore.getState().setBranchMeta(branchForm.currency, branchForm.timezone);
       toast.success("Branch settings saved");
@@ -404,6 +409,16 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 disabled={!canWrite}
                 title="Inventory tracking"
                 description="Deducts ingredients per recipe when each order closes and enables the stock module."
+              />
+
+              <SettingSwitch
+                id="auto86Enabled"
+                checked={branchForm.auto86Enabled}
+                onChange={(v) => setBranchForm({ ...branchForm, auto86Enabled: v })}
+                disabled={!canWrite || !branchForm.inventoryEnabled}
+                oculto={!branchForm.inventoryEnabled}
+                title="Auto-86 depleted dishes"
+                description="Automatically marks menu items (and combos using them) unavailable when any recipe ingredient hits zero stock."
               />
 
               <SettingSwitch

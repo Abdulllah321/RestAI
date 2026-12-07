@@ -117,7 +117,7 @@ const ERROR_CARTA_ESTATICA = {
   success: false,
   error: {
     code: "STATIC_MENU",
-    message: "Este local tiene la carta en modo solo lectura. Para pedir, avisa a un mozo.",
+    message: "This location's menu is view-only. Please ask a server to place your order.",
   },
 } as const;
 
@@ -553,7 +553,7 @@ customer.get("/:branchSlug/tables/by-code/:code", async (c) => {
       success: false,
       error: {
         code: "NOT_FOUND",
-        message: "No encontramos esa mesa. Revisa el código.",
+        message: "We couldn't find that table. Please check the code.",
       },
     },
     404,
@@ -601,7 +601,7 @@ customer.get("/:branchSlug/tables/by-code/:code", async (c) => {
         success: false,
         error: {
           code: "AMBIGUOUS_BRANCH",
-          message: "Hay más de un local con ese identificador. Escanea el QR de la mesa.",
+          message: "More than one location matches this link. Please scan the table QR code.",
         },
       },
       409,
@@ -809,7 +809,7 @@ customer.post(
     // tanto pedir) en una sede dada de baja, aunque su carta ya devolviera 404:
     // el comensal quedaba sentado en un local cerrado.
     if (!branch.is_active) {
-      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Sucursal no encontrada" } }, 404);
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Branch not found" } }, 404);
     }
 
     // En modo carta estática no se abren visitas: el QR es solo para leer.
@@ -833,7 +833,7 @@ customer.post(
 
     if (occupancy === "pending") {
       return c.json(
-        { success: false, error: { code: "SESSION_PENDING", message: "Esta mesa esta en espera de aprobacion" } },
+        { success: false, error: { code: "SESSION_PENDING", message: "This table is waiting for host approval" } },
         409,
       );
     }
@@ -854,7 +854,7 @@ customer.post(
 
       if (phonePending) {
         return c.json(
-          { success: false, error: { code: "SESSION_PENDING", message: "Ya tienes una sesion pendiente en esta sucursal" } },
+          { success: false, error: { code: "SESSION_PENDING", message: "You already have a pending check-in at this branch" } },
           409,
         );
       }
@@ -1078,7 +1078,7 @@ customer.post(
 
       if (phonePending) {
         return c.json(
-          { success: false, error: { code: "SESSION_PENDING", message: "Ya tienes una sesion pendiente en esta sucursal" } },
+          { success: false, error: { code: "SESSION_PENDING", message: "You already have a pending check-in at this branch" } },
           409,
         );
       }
@@ -1903,14 +1903,14 @@ customer.post(
 
     if (!coupon) {
       return c.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Cupon no encontrado" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Coupon not found" } },
         404,
       );
     }
 
     if (coupon.status !== "active") {
       return c.json(
-        { success: false, error: { code: "INVALID", message: "El cupon no esta activo" } },
+        { success: false, error: { code: "INVALID", message: "This coupon is not active" } },
         400,
       );
     }
@@ -1918,19 +1918,19 @@ customer.post(
     const now = new Date();
     if (coupon.starts_at && now < coupon.starts_at) {
       return c.json(
-        { success: false, error: { code: "INVALID", message: "El cupon aun no esta vigente" } },
+        { success: false, error: { code: "INVALID", message: "This coupon is not valid yet" } },
         400,
       );
     }
     if (coupon.expires_at && now > coupon.expires_at) {
       return c.json(
-        { success: false, error: { code: "INVALID", message: "El cupon ha expirado" } },
+        { success: false, error: { code: "INVALID", message: "This coupon has expired" } },
         400,
       );
     }
     if (coupon.max_uses_total && coupon.current_uses >= coupon.max_uses_total) {
       return c.json(
-        { success: false, error: { code: "INVALID", message: "El cupon ha alcanzado el limite de usos" } },
+        { success: false, error: { code: "INVALID", message: "This coupon has reached its usage limit" } },
         400,
       );
     }

@@ -50,6 +50,76 @@ inventory.get("/alerts", requirePermission("inventory:read"), async (c) => {
 
 // --- Recipes ---
 
+// GET /recipes - List all recipes with computed COGS and margin per dish
+inventory.get("/recipes", requirePermission("inventory:read"), async (c) => {
+  const tenant = c.get("tenant") as any;
+
+  const rows = await db
+    .select({
+      menu_item_id: schema.menuItems.id,
+      menu_item_name: schema.menuItems.name,
+      price_cents: schema.menuItems.price,
+      is_available: schema.menuItems.is_available,
+      quantity_used: schema.recipeIngredients.quantity_used,
+      cost_per_unit: schema.inventoryItems.cost_per_unit,
+    })
+    .from(schema.recipeIngredients)
+    .innerJoin(
+      schema.menuItems,
+      eq(schema.recipeIngredients.menu_item_id, schema.menuItems.id),
+    )
+    .innerJoin(
+      schema.inventoryItems,
+      eq(schema.recipeIngredients.inventory_item_id, schema.inventoryItems.id),
+    )
+    .where(
+      and(
+        eq(schema.menuItems.branch_id, tenant.branchId),
+        eq(schema.menuItems.organization_id, tenant.organizationId),
+      ),
+    );
+
+  const grouped = new Map<
+    string,
+    {
+      menu_item_id: string;
+      menu_item_name: string;
+      price_cents: number;
+      is_available: boolean;
+      cost_cents: number;
+      ingredient_count: number;
+    }
+  >();
+
+  for (const r of rows) {
+    const lineCost = Math.round(parseFloat(r.quantity_used) * r.cost_per_unit);
+    const existing = grouped.get(r.menu_item_id);
+    if (existing) {
+      existing.cost_cents += lineCost;
+      existing.ingredient_count += 1;
+    } else {
+      grouped.set(r.menu_item_id, {
+        menu_item_id: r.menu_item_id,
+        menu_item_name: r.menu_item_name,
+        price_cents: r.price_cents,
+        is_available: r.is_available,
+        cost_cents: lineCost,
+        ingredient_count: 1,
+      });
+    }
+  }
+
+  const data = [...grouped.values()]
+    .map((g) => {
+      const margin_cents = g.price_cents - g.cost_cents;
+      const margin_pct = g.price_cents > 0 ? Math.round((margin_cents / g.price_cents) * 100) : 0;
+      return { ...g, margin_cents, margin_pct };
+    })
+    .sort((a, b) => a.menu_item_name.localeCompare(b.menu_item_name));
+
+  return c.json({ success: true, data });
+});
+
 // POST /recipes - Create/update recipe for a menu item
 inventory.post(
   "/recipes",
@@ -84,7 +154,7 @@ inventory.post(
 
     if (!menuItem) {
       return c.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Item de menú no encontrado" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Menu item not found" } },
         404,
       );
     }
@@ -105,7 +175,7 @@ inventory.post(
       return c.json(
         {
           success: false,
-          error: { code: "BAD_REQUEST", message: "Hay ingredientes que no pertenecen a la sucursal" },
+          error: { code: "BAD_REQUEST", message: "Some ingredients do not belong to this branch" },
         },
         400,
       );
@@ -155,7 +225,7 @@ inventory.get(
 
     if (!menuItem) {
       return c.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Item de menú no encontrado" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Menu item not found" } },
         404,
       );
     }
@@ -168,6 +238,7 @@ inventory.get(
         item_name: schema.inventoryItems.name,
         item_unit: schema.inventoryItems.unit,
         current_stock: schema.inventoryItems.current_stock,
+        cost_per_unit: schema.inventoryItems.cost_per_unit,
       })
       .from(schema.recipeIngredients)
       .innerJoin(

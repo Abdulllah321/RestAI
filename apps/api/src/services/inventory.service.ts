@@ -1,5 +1,45 @@
 import { eq, and, sql, inArray } from "drizzle-orm";
-import { db, schema } from "@restai/db";
+import { db, schema, type DbOrTx } from "@restai/db";
+import { realtime } from "../infrastructure/container.js";
+
+async function auto86DepletedItems(
+  tx: DbOrTx,
+  depletedInventoryIds: string[],
+  branchId: string,
+): Promise<Array<{ id: string; name: string }>> {
+  if (depletedInventoryIds.length === 0) return [];
+
+  const linkedRecipes = await tx
+    .select({ menuItemId: schema.recipeIngredients.menu_item_id })
+    .from(schema.recipeIngredients)
+    .where(inArray(schema.recipeIngredients.inventory_item_id, depletedInventoryIds));
+
+  const directIds = [...new Set(linkedRecipes.map((r) => r.menuItemId))];
+  if (directIds.length === 0) return [];
+
+  const comboParents = await tx
+    .select({ comboItemId: schema.menuComboItems.combo_item_id })
+    .from(schema.menuComboItems)
+    .where(inArray(schema.menuComboItems.component_item_id, directIds));
+
+  const allAffectedIds = [
+    ...new Set([...directIds, ...comboParents.map((c) => c.comboItemId)]),
+  ];
+
+  const updated = await tx
+    .update(schema.menuItems)
+    .set({ is_available: false })
+    .where(
+      and(
+        eq(schema.menuItems.branch_id, branchId),
+        inArray(schema.menuItems.id, allAffectedIds),
+        eq(schema.menuItems.is_available, true),
+      ),
+    )
+    .returning({ id: schema.menuItems.id, name: schema.menuItems.name });
+
+  return updated;
+}
 
 /**
  * Records an inventory movement and updates the item's stock accordingly.
@@ -16,7 +56,10 @@ export async function recordMovement(params: {
 }): Promise<typeof schema.inventoryMovements.$inferSelect> {
   const { itemId, type, quantity, reference, notes, createdBy } = params;
 
-  return await db.transaction(async (tx) => {
+  let depletedBranchId: string | null = null;
+  let auto86edItems: Array<{ id: string; name: string }> = [];
+
+  const movement = await db.transaction(async (tx) => {
     // Read inside transaction with row lock
     const [item] = await tx
       .select()
@@ -26,7 +69,7 @@ export async function recordMovement(params: {
       .for("update");
 
     if (!item) {
-      throw new InventoryItemNotFoundError(`Item no encontrado: ${itemId}`);
+      throw new InventoryItemNotFoundError(`Inventory item not found: ${itemId}`);
     }
 
     // The validator enforces quantity > 0, so the sign is determined purely by
@@ -36,14 +79,12 @@ export async function recordMovement(params: {
     // For stock-decreasing movements, re-check sufficiency against the locked
     // row before recording anything so concurrent deductions can't drive stock
     // negative (the FOR UPDATE lock serializes competing decrements).
-    if (isDecreasing) {
-      const available = parseFloat(item.current_stock);
-      if (available < quantity) {
-        throw new InsufficientStockError(item.name, quantity, available);
-      }
+    const available = parseFloat(item.current_stock);
+    if (isDecreasing && available < quantity) {
+      throw new InsufficientStockError(item.name, quantity, available);
     }
 
-    const [movement] = await tx
+    const [createdMovement] = await tx
       .insert(schema.inventoryMovements)
       .values({
         item_id: itemId,
@@ -60,14 +101,42 @@ export async function recordMovement(params: {
       await tx.update(schema.inventoryItems).set({
         current_stock: sql`${schema.inventoryItems.current_stock}::numeric - ${quantity}`,
       }).where(eq(schema.inventoryItems.id, itemId));
+
+      if (available - quantity <= 0.0001) {
+        const [branch] = await tx
+          .select({ settings: schema.branches.settings })
+          .from(schema.branches)
+          .where(eq(schema.branches.id, item.branch_id))
+          .limit(1);
+        if ((branch?.settings as any)?.auto_86_enabled) {
+          depletedBranchId = item.branch_id;
+          auto86edItems = await auto86DepletedItems(tx, [itemId], item.branch_id);
+        }
+      }
     } else {
       await tx.update(schema.inventoryItems).set({
         current_stock: sql`${schema.inventoryItems.current_stock}::numeric + ${quantity}`,
       }).where(eq(schema.inventoryItems.id, itemId));
     }
 
-    return movement;
+    return createdMovement;
   });
+
+  if (depletedBranchId && auto86edItems.length > 0) {
+    for (const mi of auto86edItems) {
+      try {
+        await realtime.publish(`branch:${depletedBranchId}`, {
+          type: "menu:availability",
+          payload: { menuItemId: mi.id, name: mi.name, isAvailable: false, reason: "auto_86" },
+          timestamp: Date.now(),
+        });
+      } catch {
+        // Non-blocking best effort
+      }
+    }
+  }
+
+  return movement;
 }
 
 /**
@@ -96,13 +165,14 @@ export async function deductForOrder(params: {
     return;
   }
 
+  const auto86Enabled = Boolean((branchSettings?.settings as any)?.auto_86_enabled);
   const orderItemsList = await db
     .select()
     .from(schema.orderItems)
     .where(eq(schema.orderItems.order_id, orderId));
 
   // Wrap all deductions + flag in a transaction
-  await db.transaction(async (tx) => {
+  const auto86Result = await db.transaction(async (tx) => {
     // Lock the order row and compare-and-set on inventory_deducted to make
     // this idempotent regardless of any caller-supplied flag. If another
     // concurrent completion already deducted (or is mid-flight holding the
@@ -120,7 +190,7 @@ export async function deductForOrder(params: {
 
     if (orderRow.inventory_deducted) {
       // Already deducted by a prior (or concurrent, now-committed) completion.
-      return;
+      return [] as Array<{ id: string; name: string }>;
     }
 
     // Collect all needed inventory item IDs first
@@ -174,7 +244,7 @@ export async function deductForOrder(params: {
         .update(schema.orders)
         .set({ inventory_deducted: true })
         .where(eq(schema.orders.id, orderId));
-      return;
+      return [] as Array<{ id: string; name: string }>;
     }
 
     // Lock all needed inventory items with FOR UPDATE to prevent concurrent modifications.
@@ -241,7 +311,33 @@ export async function deductForOrder(params: {
       .update(schema.orders)
       .set({ inventory_deducted: true })
       .where(eq(schema.orders.id, orderId));
+
+    if (!auto86Enabled) return [] as Array<{ id: string; name: string }>;
+
+    const depletedIds: string[] = [];
+    for (const [itemId, totalQty] of aggregated) {
+      const available = stockMap.get(itemId) ?? 0;
+      if (available - totalQty <= 0.0001) {
+        depletedIds.push(itemId);
+      }
+    }
+
+    return await auto86DepletedItems(tx, depletedIds, branchId);
   });
+
+  if (Array.isArray(auto86Result) && auto86Result.length > 0) {
+    for (const mi of auto86Result) {
+      try {
+        await realtime.publish(`branch:${branchId}`, {
+          type: "menu:availability",
+          payload: { menuItemId: mi.id, name: mi.name, isAvailable: false, reason: "auto_86" },
+          timestamp: Date.now(),
+        });
+      } catch {
+        // Non-blocking best effort
+      }
+    }
+  }
 }
 
 /**

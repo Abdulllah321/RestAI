@@ -21,7 +21,7 @@ import { reportQuerySchema } from "@restai/validators";
 import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch, getAccessibleBranchIds } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
-import { peruStartOfDay, peruCivilDayStart, peruCivilDayEnd } from "../lib/timezone.js";
+import { branchStartOfDay, branchCivilDayStart, branchCivilDayEnd } from "../lib/timezone.js";
 import { platosMasVendidos } from "../services/menu-ranking.service.js";
 
 const reports = new Hono<AppEnv>();
@@ -35,15 +35,27 @@ reports.use("*", tenantMiddleware);
 // enviar x-branch-id ahí condenaba al dueño de la cadena a entrar cinco veces y
 // sumar en Excel.
 
-/** Rango de fechas civiles peruanas, validado. */
-function resolveRange(startDate: string, endDate: string) {
+async function getBranchTimezone(branchId: string): Promise<string> {
+  const [branch] = await db
+    .select({ timezone: schema.branches.timezone })
+    .from(schema.branches)
+    .where(eq(schema.branches.id, branchId))
+    .limit(1);
+  return branch?.timezone || "America/New_York";
+}
+
+/** Validated civil date range for the branch timezone. */
+function resolveRange(startDate: string, endDate: string, timeZone: string = "America/Lima") {
   if (startDate > endDate) return null;
-  return { start: peruCivilDayStart(startDate), end: peruCivilDayEnd(endDate) };
+  return {
+    start: branchCivilDayStart(startDate, timeZone),
+    end: branchCivilDayEnd(endDate, timeZone),
+  };
 }
 
 const invalidRange = {
   success: false as const,
-  error: { code: "BAD_REQUEST", message: "Rango de fechas inválido" },
+  error: { code: "BAD_REQUEST", message: "Invalid date range" },
 };
 
 /** Ticket promedio en céntimos, redondeado. */
@@ -54,8 +66,8 @@ function averageTicket(revenue: number, orders: number): number {
 // GET /dashboard - Dashboard stats
 reports.get("/dashboard", requireBranch, requirePermission("reports:read"), async (c) => {
   const tenant = c.get("tenant") as any;
-
-  const today = peruStartOfDay();
+  const tz = await getBranchTimezone(tenant.branchId);
+  const today = branchStartOfDay(new Date(), tz);
 
   // Ingresos del día: SOLO órdenes completadas. Antes esta consulta no filtraba
   // por estado, así que las canceladas y las que aún estaban en cocina sumaban al
@@ -141,14 +153,13 @@ reports.get(
     const { startDate, endDate } = c.req.valid("query");
     const tenant = c.get("tenant") as any;
 
-    // Range bounds in Peru timezone (UTC-5). peruCivilDayEnd returns start of
-    // next day, so use an exclusive upper bound (lt) to include the whole end day.
-    const range = resolveRange(startDate, endDate);
+    const tz = await getBranchTimezone(tenant.branchId);
+    const range = resolveRange(startDate, endDate, tz);
     if (!range) return c.json(invalidRange, 400);
     const { start, end } = range;
 
-    // Bucket key: calendar day in Peru local time
-    const dayBucket = sql<string>`to_char(${schema.orders.created_at} AT TIME ZONE 'America/Lima', 'YYYY-MM-DD')`;
+    // Bucket key: calendar day in branch local time
+    const dayBucket = sql<string>`to_char(${schema.orders.created_at} AT TIME ZONE ${tz}, 'YYYY-MM-DD')`;
 
     const rangeFilter = and(
       eq(schema.orders.organization_id, tenant.organizationId),
@@ -235,7 +246,8 @@ reports.get(
     const { startDate, endDate } = c.req.valid("query");
     const tenant = c.get("tenant") as any;
 
-    const range = resolveRange(startDate, endDate);
+    const tz = await getBranchTimezone(tenant.branchId);
+    const range = resolveRange(startDate, endDate, tz);
     if (!range) return c.json(invalidRange, 400);
     const { start, end } = range;
 
@@ -283,7 +295,8 @@ reports.get(
     const { startDate, endDate } = c.req.valid("query");
     const tenant = c.get("tenant") as any;
 
-    const range = resolveRange(startDate, endDate);
+    const tz = await getBranchTimezone(tenant.branchId);
+    const range = resolveRange(startDate, endDate, tz);
     if (!range) return c.json(invalidRange, 400);
     const { start, end } = range;
 
@@ -462,7 +475,8 @@ reports.get(
     const { startDate, endDate } = c.req.valid("query");
     const tenant = c.get("tenant") as any;
 
-    const range = resolveRange(startDate, endDate);
+    const tz = await getBranchTimezone(tenant.branchId);
+    const range = resolveRange(startDate, endDate, tz);
     if (!range) return c.json(invalidRange, 400);
     const { start, end } = range;
 
@@ -594,6 +608,136 @@ reports.get(
         paymentMethods,
       },
     });
+  },
+);
+
+// GET /menu-margins - Dish food cost (COGS) & profit margin analytics for the current branch
+reports.get(
+  "/menu-margins",
+  requireBranch,
+  requirePermission("reports:read"),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const startDate = c.req.query("startDate");
+    const endDate = c.req.query("endDate");
+
+    const menuRows = await db
+      .select({
+        id: schema.menuItems.id,
+        name: schema.menuItems.name,
+        price: schema.menuItems.price,
+        is_combo: schema.menuItems.is_combo,
+        is_available: schema.menuItems.is_available,
+      })
+      .from(schema.menuItems)
+      .where(
+        and(
+          eq(schema.menuItems.organization_id, tenant.organizationId),
+          eq(schema.menuItems.branch_id, tenant.branchId),
+        ),
+      );
+
+    if (menuRows.length === 0) {
+      return c.json({ success: true, data: [] });
+    }
+
+    const menuIds = menuRows.map((m) => m.id);
+    const recipeRows = await db
+      .select({
+        menu_item_id: schema.recipeIngredients.menu_item_id,
+        quantity_used: schema.recipeIngredients.quantity_used,
+        cost_per_unit: schema.inventoryItems.cost_per_unit,
+      })
+      .from(schema.recipeIngredients)
+      .innerJoin(
+        schema.inventoryItems,
+        eq(schema.recipeIngredients.inventory_item_id, schema.inventoryItems.id),
+      )
+      .where(inArray(schema.recipeIngredients.menu_item_id, menuIds));
+
+    const comboRows = await db
+      .select({
+        combo_item_id: schema.menuComboItems.combo_item_id,
+        component_item_id: schema.menuComboItems.component_item_id,
+        quantity: schema.menuComboItems.quantity,
+      })
+      .from(schema.menuComboItems)
+      .where(inArray(schema.menuComboItems.combo_item_id, menuIds));
+
+    const directCostByItem = new Map<string, number>();
+    const hasRecipe = new Set<string>();
+    for (const r of recipeRows) {
+      hasRecipe.add(r.menu_item_id);
+      const cost = Math.round(parseFloat(r.quantity_used) * r.cost_per_unit);
+      directCostByItem.set(r.menu_item_id, (directCostByItem.get(r.menu_item_id) ?? 0) + cost);
+    }
+
+    const salesByItem = new Map<string, { qty: number; rev: number }>();
+    if (startDate && endDate) {
+      const tz = await getBranchTimezone(tenant.branchId);
+      const range = resolveRange(startDate, endDate, tz);
+      if (range) {
+        const salesRows = await db
+          .select({
+            menu_item_id: schema.orderItems.menu_item_id,
+            qty: sum(schema.orderItems.quantity),
+            rev: sum(schema.orderItems.total),
+          })
+          .from(schema.orderItems)
+          .innerJoin(schema.orders, eq(schema.orderItems.order_id, schema.orders.id))
+          .where(
+            and(
+              eq(schema.orders.organization_id, tenant.organizationId),
+              eq(schema.orders.branch_id, tenant.branchId),
+              eq(schema.orders.status, "completed"),
+              gte(schema.orders.created_at, range.start),
+              lt(schema.orders.created_at, range.end),
+            ),
+          )
+          .groupBy(schema.orderItems.menu_item_id);
+
+        for (const s of salesRows) {
+          salesByItem.set(s.menu_item_id, {
+            qty: Number(s.qty || 0),
+            rev: Number(s.rev || 0),
+          });
+        }
+      }
+    }
+
+    const data = menuRows
+      .map((m) => {
+        let costCents = directCostByItem.get(m.id) ?? 0;
+        let itemHasRecipe = hasRecipe.has(m.id);
+        if (m.is_combo) {
+          for (const comp of comboRows) {
+            if (comp.combo_item_id !== m.id) continue;
+            if (hasRecipe.has(comp.component_item_id)) {
+              itemHasRecipe = true;
+              costCents += (directCostByItem.get(comp.component_item_id) ?? 0) * comp.quantity;
+            }
+          }
+        }
+        const profitCents = m.price - costCents;
+        const marginPct = m.price > 0 && itemHasRecipe ? Math.round((profitCents / m.price) * 100) : null;
+        const sold = salesByItem.get(m.id) ?? { qty: 0, rev: 0 };
+        return {
+          menuItemId: m.id,
+          name: m.name,
+          priceCents: m.price,
+          costCents,
+          profitCents,
+          marginPct,
+          hasRecipe: itemHasRecipe,
+          isCombo: m.is_combo,
+          isAvailable: m.is_available,
+          unitsSold: sold.qty,
+          revenueCents: sold.rev,
+        };
+      })
+      .sort((a, b) => b.revenueCents - a.revenueCents || a.name.localeCompare(b.name));
+
+    return c.json({ success: true, data });
   },
 );
 

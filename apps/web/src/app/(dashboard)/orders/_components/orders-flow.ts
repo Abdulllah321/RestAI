@@ -269,7 +269,8 @@ export type ClaveFiltro =
   | "atrasadas"
   | "listas-sin-servir"
   | "servidas-sin-cobrar"
-  | "delivery";
+  | "delivery"
+  | "programadas";
 
 export interface DefinicionFiltro {
   clave: ClaveFiltro;
@@ -283,10 +284,11 @@ export const FILTROS: readonly DefinicionFiltro[] = [
   { clave: "listas-sin-servir", label: "Ready unserved", punto: "verde" },
   { clave: "servidas-sin-cobrar", label: "Served unpaid", punto: "violeta" },
   { clave: "delivery", label: "Delivery in transit", punto: "azul" },
+  { clave: "programadas", label: "Scheduled", punto: "ambar" },
 ];
 
 export function cumpleFiltro(
-  orden: OrdenParaUrgencia & { type?: string },
+  orden: OrdenParaUrgencia & { type?: string; scheduled_for?: string | null },
   clave: ClaveFiltro,
   ahora: number = Date.now(),
 ): boolean {
@@ -301,11 +303,13 @@ export function cumpleFiltro(
       return orden.status === "served" && orden.payment_status !== "paid";
     case "delivery":
       return orden.type === "delivery";
+    case "programadas":
+      return Boolean(orden.scheduled_for);
   }
 }
 
 export function contarFiltros(
-  ordenes: (OrdenParaUrgencia & { type?: string })[],
+  ordenes: (OrdenParaUrgencia & { type?: string; scheduled_for?: string | null })[],
   ahora: number = Date.now(),
 ): Record<ClaveFiltro, number> {
   const conteo = {
@@ -314,6 +318,7 @@ export function contarFiltros(
     "listas-sin-servir": 0,
     "servidas-sin-cobrar": 0,
     delivery: 0,
+    programadas: 0,
   } as Record<ClaveFiltro, number>;
 
   for (const o of ordenes) {

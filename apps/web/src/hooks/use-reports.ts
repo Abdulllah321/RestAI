@@ -73,6 +73,29 @@ export function useTopItems(startDate?: string, endDate?: string, limit?: number
   });
 }
 
+export interface MenuMarginReport {
+  menuItemId: string;
+  name: string;
+  priceCents: number;
+  costCents: number;
+  profitCents: number;
+  marginPct: number | null;
+  hasRecipe: boolean;
+  isCombo: boolean;
+  isAvailable: boolean;
+  unitsSold: number;
+  revenueCents: number;
+}
+
+export function useMenuMargins(startDate?: string, endDate?: string) {
+  return useQuery<MenuMarginReport[]>({
+    queryKey: ["reports", "menu-margins", startDate, endDate],
+    queryFn: () =>
+      apiFetch<MenuMarginReport[]>(`/api/reports/menu-margins${rangeQuery(startDate, endDate)}`),
+    enabled: !!startDate && !!endDate,
+  });
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Ventas por empleado (GET /api/reports/staff-sales)
 // ─────────────────────────────────────────────────────────────────────────────
