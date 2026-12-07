@@ -9,6 +9,7 @@ import {
   unique,
   uniqueIndex,
   index,
+  jsonb,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { tableStatusEnum, sessionStatusEnum } from "./enums";
@@ -158,6 +159,7 @@ export const tableSessions = pgTable("table_sessions", {
    */
   guest_count: integer("guest_count"),
   token: text("token").notNull(),
+  shared_cart: jsonb("shared_cart").$type<unknown[]>().default([]).notNull(),
   status: sessionStatusEnum("status").default("active").notNull(),
   started_at: timestamp("started_at", { withTimezone: true }).defaultNow().notNull(),
   ended_at: timestamp("ended_at", { withTimezone: true }),

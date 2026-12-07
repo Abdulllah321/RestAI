@@ -166,6 +166,7 @@ export default function PosPage() {
   const [deliveryDriverId, setDeliveryDriverId] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("");
   const [isPaid, setIsPaid] = useState(false);
+  const [holdCourse, setHoldCourse] = useState(false);
   const [mobileCartOpen, setMobileCartOpen] = useState(false);
 
   /*
@@ -291,7 +292,7 @@ export default function PosPage() {
       ),
     [branches, selectedBranchId],
   );
-  const taxRate: number = branch?.tax_rate ?? 1800;
+  const taxRate: number = branch?.tax_rate ?? 825;
 
   const allItems: PosMenuItem[] = menuItems ?? [];
   const subtotal = cart.reduce((sum, item) => {
@@ -459,6 +460,7 @@ export default function PosPage() {
             menuItemId: item.menuItemId,
             quantity: item.quantity,
             notes: item.notes || undefined,
+            isHeld: holdCourse || undefined,
             modifiers: item.modifiers.map((m) => ({ modifierId: m.modifierId })),
           })),
         });
@@ -485,6 +487,7 @@ export default function PosPage() {
         setPendienteCobro(Math.max(0, res.total - cuentaActiva.pagado));
         setCart([]);
         setOrderNotes("");
+        setHoldCourse(false);
         setMobileCartOpen(false);
         if (!silencioso) setSuccessDialog(true);
         toast.success(`Added to ${cuentaActiva.nombre}`);
@@ -615,7 +618,7 @@ export default function PosPage() {
     const mesaEfectiva = enMesa ? cuentaActiva!.tableId : tableId;
 
     if (tipoEfectivo === "delivery" && deliveryFeeInvalid) {
-      toast.error("Delivery fee must be a valid amount in S/ (e.g., 8.50)");
+      toast.error("Delivery fee must be a valid dollar amount (e.g., 4.99)");
       return null;
     }
     const effectiveCustomerName = customer?.name || customerName.trim() || "POS Guest";
@@ -629,6 +632,7 @@ export default function PosPage() {
           menuItemId: item.menuItemId,
           quantity: item.quantity,
           notes: item.notes || undefined,
+          isHeld: tipoEfectivo === "dine_in" && holdCourse ? true : undefined,
           modifiers: item.modifiers.map((m) => ({ modifierId: m.modifierId })),
         })),
         notes: orderNotes || undefined,
@@ -788,6 +792,8 @@ export default function PosPage() {
     onPaymentMethodChange: setPaymentMethod,
     isPaid,
     onIsPaidChange: setIsPaid,
+    holdCourse,
+    onHoldCourseChange: setHoldCourse,
   };
 
   return (

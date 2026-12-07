@@ -23,6 +23,7 @@ import {
   Truck,
   ChefHat,
   Wallet,
+  PauseCircle,
 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -38,12 +39,11 @@ import { SentLines } from "./sent-lines";
 import { accionPrincipal, type CuentaAbierta, type TipoCuenta } from "./pos-accounts";
 import type { PosCartItem, PosCustomer } from "../page";
 
-/** 1800 -> "18", 1850 -> "18,5". La tasa se pinta tal cual la tiene la sede. */
 function formatTaxRate(rate: number): string {
   const pct = rate / 100;
   return Number.isInteger(pct)
     ? String(pct)
-    : pct.toFixed(2).replace(/0+$/, "").replace(".", ",");
+    : pct.toFixed(2).replace(/0+$/, "");
 }
 
 // ---------------------------------------------------------------------------
@@ -83,7 +83,9 @@ export function CartSidebar({
   onPaymentMethodChange,
   isPaid,
   onIsPaidChange,
-  taxRate = 1800,
+  holdCourse = false,
+  onHoldCourseChange,
+  taxRate = 825,
   tableId,
   onTableChange,
   customer,
@@ -127,7 +129,9 @@ export function CartSidebar({
   onPaymentMethodChange: (v: string) => void;
   isPaid: boolean;
   onIsPaidChange: (v: boolean) => void;
-  /** Tasa de IGV de la sede en centésimas de punto (1800 = 18 %). */
+  holdCourse?: boolean;
+  onHoldCourseChange?: (v: boolean) => void;
+  /** Branch sales tax rate in basis points (825 = 8.25%). */
   taxRate?: number;
   /** Mesa del pedido "Aquí". null = venta de mostrador sin mesa. */
   tableId: string | null;
@@ -529,9 +533,9 @@ export function CartSidebar({
         )}
       </div>
 
-      {/* Notes */}
+      {/* Notes + Hold Course */}
       {cart.length > 0 && (
-        <div className="mb-3">
+        <div className="mb-3 space-y-2">
           <Input
             placeholder="Order notes…"
             value={orderNotes}
@@ -539,10 +543,29 @@ export function CartSidebar({
             className="h-11 text-sm"
             aria-label="Order notes"
           />
+          {orderType === "dine_in" && onHoldCourseChange && (
+            <button
+              type="button"
+              onClick={() => onHoldCourseChange(!holdCourse)}
+              aria-pressed={holdCourse}
+              className={cn(
+                "flex h-10 w-full items-center justify-between rounded-xl border px-3 text-xs font-semibold transition-colors",
+                holdCourse
+                  ? "border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-300"
+                  : "border-border text-muted-foreground hover:bg-muted/50",
+              )}
+            >
+              <span className="flex items-center gap-1.5">
+                <PauseCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                Hold course (fire to kitchen later)
+              </span>
+              <span>{holdCourse ? "ON" : "OFF"}</span>
+            </button>
+          )}
         </div>
       )}
 
-      {/* Totales */}
+      {/* Totals */}
       {cart.length > 0 && (
         <div className="mb-3 space-y-1 border-t pt-3">
           <div className="flex justify-between text-sm">
@@ -550,7 +573,7 @@ export function CartSidebar({
             <span>{formatCurrency(subtotal)}</span>
           </div>
           <div className="flex justify-between text-sm">
-            <span className="text-muted-foreground">IGV ({formatTaxRate(taxRate)}%)</span>
+            <span className="text-muted-foreground">Tax ({formatTaxRate(taxRate)}%)</span>
             <span>{formatCurrency(tax)}</span>
           </div>
           {deliveryFeeCents > 0 && (

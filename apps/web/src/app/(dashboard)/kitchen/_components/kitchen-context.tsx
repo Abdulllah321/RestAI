@@ -285,8 +285,10 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
         tipo === "order:updated" ||
         tipo === "order:item_status" ||
         tipo === "order:cancelled" ||
-        tipo === "order:item_cancelled"
+        tipo === "order:item_cancelled" ||
+        tipo === "order:items_fired"
       ) {
+        if (tipo === "order:items_fired") notifyNewOrder();
         refetch();
       }
 
@@ -364,7 +366,7 @@ export function KitchenProvider({ children }: { children: ReactNode }) {
     for (const order of allOrders) {
       const seen = new Set<string>();
       for (const item of order.items ?? []) {
-        const label = item.category_name;
+        const label = item.station_name || item.category_name;
         if (!label || seen.has(label)) continue;
         seen.add(label);
         const entry = counts.get(label) ?? { label, count: 0 };

@@ -358,6 +358,15 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                       <ExternalLink className="h-3.5 w-3.5" />
                       View my menu
                     </a>
+                    <a
+                      href={`/${branchData.slug}/pickup/${branchData.public_code}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-md border border-border px-3 text-xs font-medium hover:bg-muted"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      Pickup board
+                    </a>
                   </div>
                 )}
               </div>

@@ -25,6 +25,8 @@ import {
   Grid3X3,
   CircleAlert,
   Undo2,
+  Flame,
+  PauseCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn, formatCurrency } from "@/lib/utils";
@@ -37,6 +39,7 @@ import {
   useKitchenMenuAvailability,
   useToggleMenuAvailability,
   useUpdateKitchenItemStatus,
+  useFireOrderItems,
 } from "@/hooks/use-kitchen";
 import { KITCHEN_BACK_TRANSITIONS } from "@restai/config";
 import { useKitchenContext, type KitchenCardView } from "./kitchen-context";
@@ -375,13 +378,29 @@ function ItemRow({
         </span>
 
         <div className="min-w-0 flex-1">
-          <div
-            className={cn(
-              "text-[14px] font-semibold leading-[1.3] text-foreground",
-              (listo || anulado) && "text-muted-foreground line-through",
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span
+              className={cn(
+                "text-[14px] font-semibold leading-[1.3] text-foreground",
+                (listo || anulado) && "text-muted-foreground line-through",
+              )}
+            >
+              {item.name}
+            </span>
+            {item.station_name && !anulado && (
+              <span
+                className="inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                style={{ backgroundColor: item.station_color || "#6366f1" }}
+              >
+                {item.station_name}
+              </span>
             )}
-          >
-            {item.name}
+            {item.is_held && !anulado && (
+              <span className="inline-flex items-center gap-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                <PauseCircle className="h-3 w-3" aria-hidden="true" />
+                Held
+              </span>
+            )}
           </div>
 
           {modificadores && !anulado && (
@@ -627,6 +646,7 @@ export function KitchenOrderCard({
 
   const updateItemStatus = useUpdateKitchenItemStatus();
   const cancelItem = useCancelKitchenItem();
+  const fireOrderItems = useFireOrderItems();
   const { alternar: alternarCarta, enCambio: platosEnCambio } = useToggleMenuAvailability();
 
   // Bloqueo POR LÍNEA, no por tarjeta: un toque no puede congelar los botones de
@@ -776,6 +796,7 @@ export function KitchenOrderCard({
   }, [todosLosItems]);
 
   const itemsVivos = items.filter((i) => i.status !== "cancelled");
+  const heldCount = itemsVivos.filter((i) => i.is_held).length;
   const anuladosCount = items.length - itemsVivos.length;
 
   const hasOverflow = items.length > VISIBLE_ITEMS_LIMIT;
@@ -977,6 +998,23 @@ export function KitchenOrderCard({
             onClick={() => onAdvance(order.id, "ready")}
           >
             {isAdvancing ? "Saving…" : "Served"}
+          </Button>
+        )}
+
+        {heldCount > 0 && (
+          <Button
+            variant="outline"
+            className="h-11 shrink-0 rounded-md border-amber-500/60 bg-amber-500/10 px-3 text-[13px] font-bold text-amber-700 hover:bg-amber-500/20 dark:text-amber-300"
+            disabled={fireOrderItems.isPending}
+            onClick={() =>
+              fireOrderItems.mutate(order.id, {
+                onSuccess: () => toast.success(`Fired ${heldCount} held item(s) on #${orderNum}`),
+                onError: (err) => toast.error(err.message || "Could not fire held items"),
+              })
+            }
+          >
+            <Flame className="mr-1.5 h-4 w-4" aria-hidden="true" />
+            Fire ({heldCount})
           </Button>
         )}
 

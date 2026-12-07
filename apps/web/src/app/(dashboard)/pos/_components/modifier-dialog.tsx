@@ -234,55 +234,98 @@ export function ModifierDialog({
                     className="transition-all duration-200"
                   >
                     <div className="overflow-hidden">
-                      <div className="space-y-1">
-                        {/*
-                          Si todas las opciones del grupo están agotadas el plato
-                          no se puede añadir: hay que decirlo, o el cajero se queda
-                          mirando un botón deshabilitado sin saber por qué.
-                        */}
-                        {(group.modifiers || []).filter((m: any) => m.is_available !== false).length === 0 && (
-                          <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
-                            No options available right now.
-                            {group.is_required ? " This dish cannot be ordered until restocked." : ""}
-                          </p>
-                        )}
-                        {(group.modifiers || []).filter((m: any) => m.is_available !== false).map((mod: any) => {
-                          const isSelected = sel.includes(mod.id);
+                      {(() => {
+                        const availableMods = (group.modifiers || []).filter(
+                          (m: any) => m.is_available !== false,
+                        );
+                        if (availableMods.length === 0) {
                           return (
-                            <button
-                              key={mod.id}
-                              type="button"
-                              onClick={() => toggleModifier(group.id, mod.id, group.max_selections, isSingle)}
-                              aria-pressed={isSelected}
-                              className={`flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${
-                                isSelected
-                                  ? "border-primary bg-primary/5"
-                                  : "border-border hover:border-primary/40"
-                              }`}
-                            >
-                              <div className="flex items-center gap-2.5">
-                                <div
-                                  className={`flex h-4.5 w-4.5 items-center justify-center ${
-                                    isSingle ? "rounded-full" : "rounded"
-                                  } border-2 transition-colors ${
-                                    isSelected ? "border-primary bg-primary" : "border-muted-foreground/30"
+                            <p className="rounded-lg border border-dashed px-3 py-2 text-xs text-muted-foreground">
+                              No options available right now.
+                              {group.is_required ? " This dish cannot be ordered until restocked." : ""}
+                            </p>
+                          );
+                        }
+                        if (isSingle && availableMods.length <= 6) {
+                          return (
+                            <div className="flex flex-wrap gap-2">
+                              {availableMods.map((mod: any) => {
+                                const isSelected = sel.includes(mod.id);
+                                return (
+                                  <button
+                                    key={mod.id}
+                                    type="button"
+                                    onClick={() =>
+                                      toggleModifier(group.id, mod.id, group.max_selections, isSingle)
+                                    }
+                                    aria-pressed={isSelected}
+                                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl border px-3.5 py-2 text-sm transition-colors ${
+                                      isSelected
+                                        ? "border-primary bg-primary text-primary-foreground font-semibold"
+                                        : "border-border bg-background hover:border-primary/50"
+                                    }`}
+                                  >
+                                    <span>{mod.name}</span>
+                                    {mod.price > 0 && (
+                                      <span
+                                        className={`text-xs ${
+                                          isSelected ? "opacity-85" : "text-muted-foreground"
+                                        }`}
+                                      >
+                                        +{formatCurrency(mod.price)}
+                                      </span>
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          );
+                        }
+                        return (
+                          <div className="space-y-1">
+                            {availableMods.map((mod: any) => {
+                              const isSelected = sel.includes(mod.id);
+                              return (
+                                <button
+                                  key={mod.id}
+                                  type="button"
+                                  onClick={() =>
+                                    toggleModifier(group.id, mod.id, group.max_selections, isSingle)
+                                  }
+                                  aria-pressed={isSelected}
+                                  className={`flex min-h-11 w-full items-center justify-between rounded-lg border px-3 py-2.5 text-sm transition-colors ${
+                                    isSelected
+                                      ? "border-primary bg-primary/5"
+                                      : "border-border hover:border-primary/40"
                                   }`}
                                 >
-                                  {isSelected && (
-                                    <Check className="h-2.5 w-2.5 text-primary-foreground" />
+                                  <div className="flex items-center gap-2.5">
+                                    <div
+                                      className={`flex h-4.5 w-4.5 items-center justify-center ${
+                                        isSingle ? "rounded-full" : "rounded"
+                                      } border-2 transition-colors ${
+                                        isSelected
+                                          ? "border-primary bg-primary"
+                                          : "border-muted-foreground/30"
+                                      }`}
+                                    >
+                                      {isSelected && (
+                                        <Check className="h-2.5 w-2.5 text-primary-foreground" />
+                                      )}
+                                    </div>
+                                    <span className={isSelected ? "font-medium" : ""}>{mod.name}</span>
+                                  </div>
+                                  {mod.price > 0 && (
+                                    <span className="text-xs text-muted-foreground">
+                                      +{formatCurrency(mod.price)}
+                                    </span>
                                   )}
-                                </div>
-                                <span className={isSelected ? "font-medium" : ""}>{mod.name}</span>
-                              </div>
-                              {mod.price > 0 && (
-                                <span className="text-xs text-muted-foreground">
-                                  +{formatCurrency(mod.price)}
-                                </span>
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        );
+                      })()}
                     </div>
                   </div>
                 </div>

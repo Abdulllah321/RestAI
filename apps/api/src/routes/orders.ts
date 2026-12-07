@@ -631,6 +631,8 @@ orders.post(
         items: body.items,
         type: body.type,
         customerName: body.customerName,
+        customerPhone: body.customerPhone,
+        scheduledFor: body.scheduledFor,
         notes: body.notes,
         tableSessionId,
         customerId,
@@ -1182,6 +1184,8 @@ orders.post(
               quantity: l.quantity,
               total: l.total,
               notes: l.notes,
+              is_held: Boolean(l.is_held),
+              held_at: l.held_at ?? null,
             })),
           )
           .returning();
@@ -1676,6 +1680,73 @@ orders.post(
     });
 
     return c.json({ success: true, data: result });
+  },
+);
+
+// POST /:id/fire - Fire held course items to kitchen
+orders.post(
+  "/:id/fire",
+  requirePermission("orders:update_status"),
+  zValidator("param", idParamSchema),
+  async (c) => {
+    const { id } = c.req.valid("param");
+    const tenant = c.get("tenant") as any;
+
+    const [order] = await db
+      .select({ id: schema.orders.id, order_number: schema.orders.order_number })
+      .from(schema.orders)
+      .where(
+        and(
+          eq(schema.orders.id, id),
+          eq(schema.orders.branch_id, tenant.branchId),
+          eq(schema.orders.organization_id, tenant.organizationId),
+        ),
+      )
+      .limit(1);
+
+    if (!order) {
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Order not found" } }, 404);
+    }
+
+    const fired = await db
+      .update(schema.orderItems)
+      .set({ is_held: false })
+      .where(
+        and(
+          eq(schema.orderItems.order_id, order.id),
+          eq(schema.orderItems.is_held, true),
+          ne(schema.orderItems.status, "cancelled"),
+        ),
+      )
+      .returning({ id: schema.orderItems.id });
+
+    if (fired.length > 0) {
+      await db
+        .update(schema.orders)
+        .set({ status_changed_at: new Date(), updated_at: new Date() })
+        .where(eq(schema.orders.id, order.id));
+
+      await broadcast([
+        {
+          room: `branch:${tenant.branchId}`,
+          message: {
+            type: "order:items_fired",
+            payload: { orderId: order.id, orderNumber: order.order_number, count: fired.length },
+            timestamp: Date.now(),
+          },
+        },
+        {
+          room: `branch:${tenant.branchId}:kitchen`,
+          message: {
+            type: "order:items_fired",
+            payload: { orderId: order.id, orderNumber: order.order_number, count: fired.length },
+            timestamp: Date.now(),
+          },
+        },
+      ]);
+    }
+
+    return c.json({ success: true, data: { orderId: order.id, firedCount: fired.length } });
   },
 );
 

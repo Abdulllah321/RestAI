@@ -2,7 +2,7 @@ import { Hono } from "hono";
 import type { AppEnv } from "../types.js";
 import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
-import { eq, and, asc, inArray, isNull, sql } from "drizzle-orm";
+import { eq, and, asc, inArray, isNull, sql, getTableColumns } from "drizzle-orm";
 import { db, schema } from "@restai/db";
 import {
   createCategorySchema,
@@ -38,12 +38,14 @@ menu.use("*", requireBranch);
 menu.get("/categories", requirePermission("menu:read"), async (c) => {
   const tenant = c.get("tenant") as any;
 
-  // Sin este orden, la columna de categorías salía como quisiera Postgres:
-  // arrastrarlas para colocarlas guardaba bien y la pantalla seguía enseñándolas
-  // en otro orden en la siguiente recarga, así que el arrastre parecía roto.
   const categories = await db
-    .select()
+    .select({
+      ...getTableColumns(schema.menuCategories),
+      station_name: schema.kitchenStations.name,
+      station_color: schema.kitchenStations.color,
+    })
     .from(schema.menuCategories)
+    .leftJoin(schema.kitchenStations, eq(schema.menuCategories.station_id, schema.kitchenStations.id))
     .where(
       and(
         eq(schema.menuCategories.branch_id, tenant.branchId),
@@ -175,6 +177,7 @@ menu.post(
         name: body.name,
         description: body.description,
         image_url: body.imageUrl,
+        station_id: body.stationId ?? null,
         sort_order:
           body.sortOrder ??
           (await siguientePosicion(
@@ -209,6 +212,7 @@ menu.patch(
     if (body.name !== undefined) updateData.name = body.name;
     if (body.description !== undefined) updateData.description = body.description;
     if (body.imageUrl !== undefined) updateData.image_url = body.imageUrl;
+    if (body.stationId !== undefined) updateData.station_id = body.stationId;
     if (body.sortOrder !== undefined) updateData.sort_order = body.sortOrder;
     if (body.isActive !== undefined) updateData.is_active = body.isActive;
 
@@ -361,11 +365,41 @@ menu.get("/items", requirePermission("menu:read"), async (c) => {
 
   const gruposPorPlato = new Map(conteo.map((f) => [f.item_id, Number(f.count)]));
 
+  const comboRows = items.length
+    ? await db
+        .select({
+          combo_item_id: schema.menuComboItems.combo_item_id,
+          component_item_id: schema.menuComboItems.component_item_id,
+          quantity: schema.menuComboItems.quantity,
+          name: schema.menuItems.name,
+        })
+        .from(schema.menuComboItems)
+        .innerJoin(schema.menuItems, eq(schema.menuComboItems.component_item_id, schema.menuItems.id))
+        .where(
+          inArray(
+            schema.menuComboItems.combo_item_id,
+            items.map((i) => i.id),
+          ),
+        )
+    : [];
+
+  const comboByItem = new Map<string, Array<{ component_item_id: string; quantity: number; name: string }>>();
+  for (const row of comboRows) {
+    const arr = comboByItem.get(row.combo_item_id) ?? [];
+    arr.push({
+      component_item_id: row.component_item_id,
+      quantity: row.quantity,
+      name: row.name,
+    });
+    comboByItem.set(row.combo_item_id, arr);
+  }
+
   return c.json({
     success: true,
     data: items.map((item) => ({
       ...item,
       modifier_group_count: gruposPorPlato.get(item.id) ?? 0,
+      combo_items: comboByItem.get(item.id) ?? [],
     })),
   });
 });
@@ -642,39 +676,54 @@ menu.post(
       );
     }
 
-    const [item] = await db
-      .insert(schema.menuItems)
-      .values({
-        category_id: body.categoryId,
-        branch_id: tenant.branchId,
-        organization_id: tenant.organizationId,
-        name: body.name,
-        description: body.description,
-        price: body.price,
-        image_url: body.imageUrl,
-        is_available: body.isAvailable,
-        // Al final de SU categoría, no al principio de la carta.
-        sort_order:
-          body.sortOrder ??
-          (await siguientePosicion(
-            db,
-            schema.menuItems,
-            schema.menuItems.sort_order,
-            and(
-              eq(schema.menuItems.category_id, body.categoryId),
-              eq(schema.menuItems.branch_id, tenant.branchId),
-              isNull(schema.menuItems.deleted_at),
-            ),
-          )),
-        preparation_time_min: body.preparationTimeMin,
-        // La carta del comensal ya pinta estos tres, pero hasta ahora no había
-        // forma de cargarlos: solo los ponía el seed.
-        allergens: body.allergens ?? [],
-        dietary_tags: body.dietaryTags ?? [],
-        spice_level: body.spiceLevel ?? null,
-        is_featured: body.isFeatured ?? false,
-      })
-      .returning();
+    const item = await db.transaction(async (tx) => {
+      const [created] = await tx
+        .insert(schema.menuItems)
+        .values({
+          category_id: body.categoryId,
+          branch_id: tenant.branchId,
+          organization_id: tenant.organizationId,
+          station_id: body.stationId ?? null,
+          name: body.name,
+          description: body.description,
+          price: body.price,
+          image_url: body.imageUrl,
+          is_available: body.isAvailable,
+          is_combo: body.isCombo ?? false,
+          sort_order:
+            body.sortOrder ??
+            (await siguientePosicion(
+              tx as unknown as typeof db,
+              schema.menuItems,
+              schema.menuItems.sort_order,
+              and(
+                eq(schema.menuItems.category_id, body.categoryId),
+                eq(schema.menuItems.branch_id, tenant.branchId),
+                isNull(schema.menuItems.deleted_at),
+              ),
+            )),
+          preparation_time_min: body.preparationTimeMin,
+          allergens: body.allergens ?? [],
+          dietary_tags: body.dietaryTags ?? [],
+          spice_level: body.spiceLevel ?? null,
+          is_featured: body.isFeatured ?? false,
+        })
+        .returning();
+
+      if (body.isCombo && body.comboItems?.length) {
+        await tx
+          .insert(schema.menuComboItems)
+          .values(
+            body.comboItems.map((ci) => ({
+              combo_item_id: created.id,
+              component_item_id: ci.componentItemId,
+              quantity: ci.quantity,
+            })),
+          )
+          .onConflictDoNothing();
+      }
+      return created;
+    });
 
     return c.json({ success: true, data: item }, 201);
   },
@@ -693,11 +742,13 @@ menu.patch(
 
     const updateData: Record<string, any> = {};
     if (body.categoryId !== undefined) updateData.category_id = body.categoryId;
+    if (body.stationId !== undefined) updateData.station_id = body.stationId;
     if (body.name !== undefined) updateData.name = body.name;
     if (body.description !== undefined) updateData.description = body.description;
     if (body.price !== undefined) updateData.price = body.price;
     if (body.imageUrl !== undefined) updateData.image_url = body.imageUrl;
     if (body.isAvailable !== undefined) updateData.is_available = body.isAvailable;
+    if (body.isCombo !== undefined) updateData.is_combo = body.isCombo;
     if (body.sortOrder !== undefined) updateData.sort_order = body.sortOrder;
     if (body.preparationTimeMin !== undefined) updateData.preparation_time_min = body.preparationTimeMin;
     if (body.allergens !== undefined) updateData.allergens = body.allergens;
@@ -705,30 +756,69 @@ menu.patch(
     if (body.spiceLevel !== undefined) updateData.spice_level = body.spiceLevel;
     if (body.isFeatured !== undefined) updateData.is_featured = body.isFeatured;
 
-    // Un `null` explícito VACÍA el campo. Antes el esquema lo rechazaba y no
-    // había manera de quitarle la foto a un plato una vez puesta.
-    if (Object.keys(updateData).length === 0) {
+    if (Object.keys(updateData).length === 0 && body.comboItems === undefined) {
       return c.json(
-        { success: false, error: { code: "BAD_REQUEST", message: "Nada que actualizar" } },
+        { success: false, error: { code: "BAD_REQUEST", message: "Nothing to update" } },
         400,
       );
     }
 
-    const [updated] = await db
-      .update(schema.menuItems)
-      .set(updateData)
-      .where(
-        and(
-          eq(schema.menuItems.id, id),
-          eq(schema.menuItems.branch_id, tenant.branchId),
-          eq(schema.menuItems.organization_id, tenant.organizationId),
-        ),
-      )
-      .returning();
+    const updated = await db.transaction(async (tx) => {
+      let row: typeof schema.menuItems.$inferSelect | undefined;
+      if (Object.keys(updateData).length > 0) {
+        const [u] = await tx
+          .update(schema.menuItems)
+          .set(updateData)
+          .where(
+            and(
+              eq(schema.menuItems.id, id),
+              eq(schema.menuItems.branch_id, tenant.branchId),
+              eq(schema.menuItems.organization_id, tenant.organizationId),
+            ),
+          )
+          .returning();
+        row = u;
+      } else {
+        const [existing] = await tx
+          .select()
+          .from(schema.menuItems)
+          .where(
+            and(
+              eq(schema.menuItems.id, id),
+              eq(schema.menuItems.branch_id, tenant.branchId),
+              eq(schema.menuItems.organization_id, tenant.organizationId),
+            ),
+          )
+          .limit(1);
+        row = existing;
+      }
+
+      if (!row) return null;
+
+      if (body.comboItems !== undefined) {
+        await tx
+          .delete(schema.menuComboItems)
+          .where(eq(schema.menuComboItems.combo_item_id, row.id));
+        if (row.is_combo && body.comboItems.length > 0) {
+          await tx
+            .insert(schema.menuComboItems)
+            .values(
+              body.comboItems.map((ci) => ({
+                combo_item_id: row.id,
+                component_item_id: ci.componentItemId,
+                quantity: ci.quantity,
+              })),
+            )
+            .onConflictDoNothing();
+        }
+      }
+
+      return row;
+    });
 
     if (!updated) {
       return c.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Item no encontrado" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Menu item not found" } },
         404,
       );
     }

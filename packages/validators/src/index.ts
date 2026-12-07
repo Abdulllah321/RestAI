@@ -40,14 +40,7 @@ export const createCategorySchema = z.object({
   name: z.string().min(1).max(255),
   description: z.string().max(500).optional(),
   imageUrl: z.string().url().optional(),
-  /**
-   * Posición en la carta. SIN valor por defecto a propósito.
-   *
-   * Con `.default(0)` todo lo que se creaba nacía en la posición 0, es decir,
-   * el primero de la carta. Un plato recién dado de alta se colaba delante del
-   * plato estrella sin que nadie lo pidiera. Omitirlo significa ahora "al
-   * final", que es lo que espera quien añade algo.
-   */
+  stationId: z.string().uuid().nullable().optional(),
   sortOrder: z.number().int().min(0).optional(),
   isActive: z.boolean().default(true),
 });
@@ -94,43 +87,38 @@ export const DIETARY_TAGS = [
 
 export const createMenuItemSchema = z.object({
   categoryId: z.string().uuid(),
+  stationId: z.string().uuid().nullable().optional(),
   name: z.string().min(1).max(255),
   description: z.string().max(1000).optional(),
-  price: z.number().int().min(0, "El precio no puede ser negativo"),
+  price: z.number().int().min(0, "Price cannot be negative"),
   imageUrl: z.string().url().optional(),
   isAvailable: z.boolean().default(true),
-  /**
-   * Posición en la carta. SIN valor por defecto a propósito.
-   *
-   * Con `.default(0)` todo lo que se creaba nacía en la posición 0, es decir,
-   * el primero de la carta. Un plato recién dado de alta se colaba delante del
-   * plato estrella sin que nadie lo pidiera. Omitirlo significa ahora "al
-   * final", que es lo que espera quien añade algo.
-   */
+  isCombo: z.boolean().optional(),
+  comboItems: z
+    .array(
+      z.object({
+        componentItemId: z.string().uuid(),
+        quantity: z.number().int().min(1).max(20).default(1),
+      }),
+    )
+    .max(30)
+    .optional(),
   sortOrder: z.number().int().min(0).optional(),
   preparationTimeMin: z.number().int().min(1).max(120).optional(),
-  /**
-   * Alérgenos, dieta y picante.
-   *
-   * Las tres columnas existen desde la migración 0012 y la carta del comensal ya
-   * las pinta, pero NO había forma de escribirlas: no estaban en este esquema ni
-   * en la ruta, así que solo las poblaba el seed. El resultado era una carta que
-   * prometía avisar de alergias y nunca tenía el dato.
-   *
-   * El picante va de 0 a 3 porque así lo restringe el CHECK de la base.
-   */
   allergens: z.array(z.enum(ALLERGENS)).max(15).optional(),
   dietaryTags: z.array(z.enum(DIETARY_TAGS)).max(9).optional(),
   spiceLevel: z.number().int().min(0).max(3).nullable().optional(),
-  /**
-   * Anclado arriba de la carta del punto de venta.
-   *
-   * No toca la carta del comensal: es una ayuda para quien cobra, para que los
-   * seis platos que se cantan cada noche no se busquen igual que un postre que
-   * se pide dos veces por semana.
-   */
   isFeatured: z.boolean().optional(),
 });
+
+export const createKitchenStationSchema = z.object({
+  name: z.string().trim().min(1).max(100),
+  color: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/).default("#6366f1"),
+  sortOrder: z.number().int().min(0).optional(),
+  isActive: z.boolean().default(true),
+});
+
+export const updateKitchenStationSchema = createKitchenStationSchema.partial();
 
 /**
  * Edición de un producto.
@@ -271,24 +259,19 @@ export const updateTableStatusSchema = z.object({
 
 // Customer session (QR flow)
 export const startSessionSchema = z.object({
-  customerName: z.string().min(1, "Ingresa tu nombre").max(255),
+  customerName: z.string().min(1, "Enter your name").max(255),
   customerPhone: z.string().max(20).optional(),
-  /**
-   * Comensales sentados. Opcional: el comensal que escanea el QR no lo declara
-   * y el mozo tampoco debería quedarse bloqueado por él en hora punta. El tope
-   * es una defensa contra el tecleo, no una regla de negocio.
-   */
   guests: z.number().int().min(1).max(200).optional(),
 });
 
 // Customer email-code (OTP) login
 export const requestCustomerCodeSchema = z.object({
-  email: z.string().email("Email inválido"),
+  email: z.string().email("Invalid email address"),
 });
 
 export const verifyCustomerCodeSchema = z.object({
-  email: z.string().email("Email inválido"),
-  code: z.string().regex(/^\d{6}$/, "El código debe tener 6 dígitos"),
+  email: z.string().email("Invalid email address"),
+  code: z.string().regex(/^\d{6}$/, "Code must be 6 digits"),
   // Table the customer is logging in at — on success we create a pending table
   // session (waiter approval) bound to the recognized customer.
   tableCode: z.string().min(1).max(100),
@@ -299,6 +282,7 @@ export const createOrderItemSchema = z.object({
   menuItemId: z.string().uuid(),
   quantity: z.number().int().min(1).max(99),
   notes: z.string().max(500).optional(),
+  isHeld: z.boolean().optional(),
   modifiers: z.array(z.object({
     modifierId: z.string().uuid(),
   })).default([]),
@@ -307,8 +291,10 @@ export const createOrderItemSchema = z.object({
 export const createOrderSchema = z.object({
   type: z.enum(["dine_in", "takeout", "delivery"]).default("dine_in"),
   customerName: z.string().max(255).optional(),
+  customerPhone: z.string().max(25).optional(),
+  scheduledFor: z.string().datetime().nullable().optional(),
   notes: z.string().max(500).optional(),
-  items: z.array(createOrderItemSchema).min(1, "La orden debe tener al menos un item"),
+  items: z.array(createOrderItemSchema).min(1, "Order must include at least one item"),
   couponCode: z.string().max(50).optional(),
   redemptionId: z.string().uuid().optional(),
   // Delivery fields
@@ -320,16 +306,8 @@ export const createOrderSchema = z.object({
   isPaid: z.boolean().optional(),
 });
 
-/**
- * Añadir platos a una cuenta ya abierta.
- *
- * Es lo que hace posible el servicio de salón de verdad: la mesa pide, se manda
- * a cocina, y media hora después pide otra ronda SOBRE LA MISMA CUENTA. Sin
- * esto, ampliar un pedido obligaba a levantar una comanda nueva y la mesa
- * acababa con tres cuentas que había que cobrar por separado.
- */
 export const addOrderItemsSchema = z.object({
-  items: z.array(createOrderItemSchema).min(1, "Hay que añadir al menos un plato").max(60),
+  items: z.array(createOrderItemSchema).min(1, "Add at least one item").max(60),
 });
 
 export const updateOrderStatusSchema = z.object({

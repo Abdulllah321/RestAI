@@ -2,10 +2,16 @@ import { Hono } from "hono";
 import type { Context } from "hono";
 import type { AppEnv } from "../types.js";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, ne, asc, inArray, isNull, sum, getTableColumns } from "drizzle-orm";
+import { eq, and, ne, asc, inArray, isNull, sum, sql, getTableColumns } from "drizzle-orm";
 import { z } from "zod";
 import { db, schema } from "@restai/db";
-import { updateOrderItemStatusSchema, idParamSchema, kitchenQuerySchema } from "@restai/validators";
+import {
+  updateOrderItemStatusSchema,
+  idParamSchema,
+  kitchenQuerySchema,
+  createKitchenStationSchema,
+  updateKitchenStationSchema,
+} from "@restai/validators";
 import { ORDER_ITEM_STATUS_TRANSITIONS } from "@restai/config";
 import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch } from "../middleware/tenant.js";
@@ -106,12 +112,19 @@ kitchen.get("/orders", requirePermission("orders:read"), zValidator("query", kit
       ...getTableColumns(schema.orderItems),
       category_id: schema.menuItems.category_id,
       category_name: schema.menuCategories.name,
+      station_id: sql<string | null>`COALESCE(${schema.menuItems.station_id}, ${schema.menuCategories.station_id})`,
+      station_name: schema.kitchenStations.name,
+      station_color: schema.kitchenStations.color,
     })
     .from(schema.orderItems)
     .leftJoin(schema.menuItems, eq(schema.orderItems.menu_item_id, schema.menuItems.id))
     .leftJoin(
       schema.menuCategories,
       eq(schema.menuItems.category_id, schema.menuCategories.id),
+    )
+    .leftJoin(
+      schema.kitchenStations,
+      sql`${schema.kitchenStations.id} = COALESCE(${schema.menuItems.station_id}, ${schema.menuCategories.station_id})`,
     )
     .where(inArray(schema.orderItems.order_id, orderIds));
 
@@ -819,6 +832,194 @@ kitchen.post(
     }
 
     return c.json({ success: true, data: { ...result.item, changed: result.changed } });
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Kitchen Stations CRUD + Course Firing
+// ---------------------------------------------------------------------------
+
+function slugifyStation(name: string): string {
+  return (
+    name
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "") || "station"
+  );
+}
+
+kitchen.get("/stations", requirePermission("orders:read"), async (c) => {
+  const tenant = c.get("tenant");
+  const rows = await db
+    .select()
+    .from(schema.kitchenStations)
+    .where(
+      and(
+        eq(schema.kitchenStations.branch_id, tenant.branchId),
+        eq(schema.kitchenStations.organization_id, tenant.organizationId),
+      ),
+    )
+    .orderBy(asc(schema.kitchenStations.sort_order), asc(schema.kitchenStations.name));
+  return c.json({ success: true, data: rows });
+});
+
+kitchen.post(
+  "/stations",
+  requirePermission("menu:update"),
+  zValidator("json", createKitchenStationSchema),
+  async (c) => {
+    const tenant = c.get("tenant");
+    const body = c.req.valid("json");
+    const baseSlug = slugifyStation(body.name);
+    const slug = `${baseSlug}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const [created] = await db
+      .insert(schema.kitchenStations)
+      .values({
+        organization_id: tenant.organizationId,
+        branch_id: tenant.branchId,
+        name: body.name,
+        slug: body.sortOrder === undefined ? baseSlug : slug,
+        color: body.color,
+        sort_order: body.sortOrder ?? 0,
+        is_active: body.isActive,
+      })
+      .onConflictDoNothing()
+      .returning();
+
+    if (!created) {
+      const [fallback] = await db
+        .insert(schema.kitchenStations)
+        .values({
+          organization_id: tenant.organizationId,
+          branch_id: tenant.branchId,
+          name: body.name,
+          slug,
+          color: body.color,
+          sort_order: body.sortOrder ?? 0,
+          is_active: body.isActive,
+        })
+        .returning();
+      return c.json({ success: true, data: fallback }, 201);
+    }
+
+    return c.json({ success: true, data: created }, 201);
+  },
+);
+
+kitchen.patch(
+  "/stations/:id",
+  requirePermission("menu:update"),
+  zValidator("param", idParamSchema),
+  zValidator("json", updateKitchenStationSchema),
+  async (c) => {
+    const tenant = c.get("tenant");
+    const { id } = c.req.valid("param");
+    const body = c.req.valid("json");
+    const patch: Record<string, unknown> = {};
+    if (body.name !== undefined) patch.name = body.name;
+    if (body.color !== undefined) patch.color = body.color;
+    if (body.sortOrder !== undefined) patch.sort_order = body.sortOrder;
+    if (body.isActive !== undefined) patch.is_active = body.isActive;
+
+    const [updated] = await db
+      .update(schema.kitchenStations)
+      .set(patch)
+      .where(
+        and(
+          eq(schema.kitchenStations.id, id),
+          eq(schema.kitchenStations.branch_id, tenant.branchId),
+          eq(schema.kitchenStations.organization_id, tenant.organizationId),
+        ),
+      )
+      .returning();
+
+    if (!updated) {
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Station not found" } }, 404);
+    }
+    return c.json({ success: true, data: updated });
+  },
+);
+
+kitchen.delete(
+  "/stations/:id",
+  requirePermission("menu:update"),
+  zValidator("param", idParamSchema),
+  async (c) => {
+    const tenant = c.get("tenant");
+    const { id } = c.req.valid("param");
+    const [deleted] = await db
+      .delete(schema.kitchenStations)
+      .where(
+        and(
+          eq(schema.kitchenStations.id, id),
+          eq(schema.kitchenStations.branch_id, tenant.branchId),
+          eq(schema.kitchenStations.organization_id, tenant.organizationId),
+        ),
+      )
+      .returning();
+
+    if (!deleted) {
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Station not found" } }, 404);
+    }
+    return c.json({ success: true, data: deleted });
+  },
+);
+
+kitchen.post(
+  "/orders/:orderId/fire",
+  requirePermission("orders:update_status"),
+  zValidator("param", z.object({ orderId: z.string().uuid() })),
+  async (c) => {
+    const tenant = c.get("tenant");
+    const { orderId } = c.req.valid("param");
+
+    const [order] = await db
+      .select({ id: schema.orders.id, order_number: schema.orders.order_number })
+      .from(schema.orders)
+      .where(
+        and(
+          eq(schema.orders.id, orderId),
+          eq(schema.orders.branch_id, tenant.branchId),
+          eq(schema.orders.organization_id, tenant.organizationId),
+        ),
+      )
+      .limit(1);
+
+    if (!order) {
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Order not found" } }, 404);
+    }
+
+    const fired = await db
+      .update(schema.orderItems)
+      .set({ is_held: false })
+      .where(
+        and(
+          eq(schema.orderItems.order_id, order.id),
+          eq(schema.orderItems.is_held, true),
+          ne(schema.orderItems.status, "cancelled"),
+        ),
+      )
+      .returning({ id: schema.orderItems.id });
+
+    if (fired.length > 0) {
+      await db
+        .update(schema.orders)
+        .set({ status_changed_at: new Date(), updated_at: new Date() })
+        .where(eq(schema.orders.id, order.id));
+
+      const payload = {
+        type: "order:items_fired",
+        payload: { orderId: order.id, orderNumber: order.order_number, count: fired.length },
+        timestamp: Date.now(),
+      };
+      await realtime.publish(`branch:${tenant.branchId}`, payload);
+      await realtime.publish(`branch:${tenant.branchId}:kitchen`, payload);
+    }
+
+    return c.json({ success: true, data: { orderId: order.id, firedCount: fired.length } });
   },
 );
 

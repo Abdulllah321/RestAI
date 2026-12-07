@@ -24,6 +24,47 @@ export interface KitchenMenuCategory {
   sort_order?: number | null;
 }
 
+export interface KitchenStation {
+  id: string;
+  name: string;
+  slug: string;
+  color: string;
+  sort_order: number;
+  is_active: boolean;
+}
+
+export function useKitchenStations() {
+  return useQuery<KitchenStation[]>({
+    queryKey: ["kitchen", "stations"],
+    queryFn: () => apiFetch<KitchenStation[]>("/api/kitchen/stations"),
+    staleTime: 5 * 60 * 1000,
+  });
+}
+
+export function useCreateKitchenStation() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: { name: string; color?: string; sortOrder?: number }) =>
+      apiFetch<KitchenStation>("/api/kitchen/stations", {
+        method: "POST",
+        body: JSON.stringify(data),
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ["kitchen", "stations"] }),
+  });
+}
+
+export function useFireOrderItems() {
+  const qc = useQueryClient();
+  return useMutation<{ orderId: string; firedCount: number }, Error, string>({
+    mutationFn: (orderId: string) =>
+      apiFetch(`/api/kitchen/orders/${orderId}/fire`, { method: "POST" }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ["kitchen"] });
+      qc.invalidateQueries({ queryKey: ["orders"] });
+    },
+  });
+}
+
 export function useKitchenOrders() {
   return useQuery({
     queryKey: ["kitchen", "orders"],

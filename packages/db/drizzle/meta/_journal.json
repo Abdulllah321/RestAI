@@ -162,6 +162,13 @@
       "when": 1787456000000,
       "tag": "0022_voice_agent_per_org",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796600000000,
+      "tag": "0023_modern_rms_features",
+      "breakpoints": true
     }
   ]
 }

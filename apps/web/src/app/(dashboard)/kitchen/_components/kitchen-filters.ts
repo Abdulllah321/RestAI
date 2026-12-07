@@ -120,7 +120,9 @@ export function filterOrders(orders: any[], zone: string, station: string): any[
   return orders.filter((o: any) => {
     if (zone !== ALL_ZONES && zoneKeyOf(o) !== zone) return false;
     if (station === ALL_STATIONS) return true;
-    return (o.items ?? []).some((it: any) => it.category_name === station);
+    return (o.items ?? []).some(
+      (it: any) => (it.station_name || it.category_name) === station,
+    );
   });
 }
 

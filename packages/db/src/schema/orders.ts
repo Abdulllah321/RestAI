@@ -48,6 +48,8 @@ export const orders = pgTable("orders", {
   delivery_phone: varchar("delivery_phone", { length: 20 }),
   delivery_fee: integer("delivery_fee").default(0).notNull(),
   delivery_driver_id: uuid("delivery_driver_id").references(() => users.id, { onDelete: "set null" }),
+  scheduled_for: timestamp("scheduled_for", { withTimezone: true }),
+  customer_phone: varchar("customer_phone", { length: 25 }),
   /**
    * Miembro del staff que tomó el pedido (null si lo hizo el propio comensal
    * desde el QR). Sin esto no hay ventas por mozo, ni comisiones, ni forma de
@@ -79,6 +81,7 @@ export const orders = pgTable("orders", {
   index("idx_orders_customer").on(table.customer_id),
   index("idx_orders_created_at").on(table.created_at),
   index("idx_orders_created_by").on(table.created_by),
+  index("idx_orders_branch_scheduled").on(table.branch_id, table.scheduled_for),
 ]);
 
 export const orderItems = pgTable("order_items", {
@@ -95,6 +98,8 @@ export const orderItems = pgTable("order_items", {
   total: integer("total").notNull(), // in cents
   notes: text("notes"),
   status: orderItemStatusEnum("status").default("pending").notNull(),
+  is_held: boolean("is_held").default(false).notNull(),
+  held_at: timestamp("held_at", { withTimezone: true }),
   // Set when this line has been paid for (per-item / split-bill payment from the
   // tables "cobrar" dialog). null = still owed. Lets staff settle a shared table
   // item-by-item and see exactly which products remain unpaid.

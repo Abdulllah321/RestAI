@@ -463,6 +463,80 @@ customer.get("/carta/:publicCode", async (c) => {
   });
 });
 
+// GET /pickup-board/:publicCode - Public Takeaway & Pickup Token Board
+customer.get("/pickup-board/:publicCode", async (c) => {
+  const publicCode = normalizeShortCode(c.req.param("publicCode"));
+
+  const [branch] = await db
+    .select(publicBranchColumns)
+    .from(schema.branches)
+    .where(eq(schema.branches.public_code, publicCode))
+    .limit(1);
+
+  if (!branch || !branch.is_active) {
+    return c.json(
+      { success: false, error: { code: "NOT_FOUND", message: "Branch pickup board not found" } },
+      404,
+    );
+  }
+
+  const active = await db
+    .select({
+      id: schema.orders.id,
+      order_number: schema.orders.order_number,
+      type: schema.orders.type,
+      status: schema.orders.status,
+      customer_name: schema.orders.customer_name,
+      created_at: schema.orders.created_at,
+    })
+    .from(schema.orders)
+    .where(
+      and(
+        eq(schema.orders.organization_id, branch.organization_id),
+        eq(schema.orders.branch_id, branch.id),
+        inArray(schema.orders.type, ["takeout", "delivery"]),
+        inArray(schema.orders.status, ["pending", "confirmed", "preparing", "ready"]),
+      ),
+    )
+    .orderBy(asc(schema.orders.created_at))
+    .limit(50);
+
+  const maskName = (name: string | null) => {
+    if (!name) return null;
+    const first = name.trim().split(/\s+/)[0] ?? "";
+    return first.length > 1 ? `${first.slice(0, 12)}` : first;
+  };
+
+  const preparing = active
+    .filter((o) => o.status !== "ready")
+    .map((o) => ({
+      id: o.id,
+      orderNumber: o.order_number,
+      type: o.type,
+      label: maskName(o.customer_name),
+      createdAt: o.created_at,
+    }));
+
+  const ready = active
+    .filter((o) => o.status === "ready")
+    .map((o) => ({
+      id: o.id,
+      orderNumber: o.order_number,
+      type: o.type,
+      label: maskName(o.customer_name),
+      createdAt: o.created_at,
+    }));
+
+  return c.json({
+    success: true,
+    data: {
+      branch: { id: branch.id, name: branch.name, slug: branch.slug },
+      preparing,
+      ready,
+    },
+  });
+});
+
 // GET /:branchSlug/tables/by-code/:code - Resolver mesa por código corto (público)
 //
 // Plan B del QR: sin cámara, sin datos, con el sticker despegado o con un

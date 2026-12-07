@@ -21,6 +21,7 @@ import {
   useLinkModifierGroup,
   useUnlinkModifierGroup,
 } from "@/hooks/use-menu";
+import { useKitchenStations } from "@/hooks/use-kitchen";
 import { toast } from "sonner";
 import { ImageUploadButton } from "./image-upload-button";
 
@@ -66,6 +67,10 @@ export function ProductDialog({
   const [imageUrl, setImageUrl] = useState<string>(
     initial?.image_url ?? initial?.imageUrl ?? ""
   );
+  const [stationId, setStationId] = useState<string>(
+    initial?.station_id ?? initial?.stationId ?? ""
+  );
+  const { data: stations = [] } = useKitchenStations();
   const [linkKey, setLinkKey] = useState(0);
 
   const loading = createItem.isPending || updateItem.isPending;
@@ -94,6 +99,7 @@ export function ProductDialog({
       description: description.trim() || undefined,
       price: priceInCents,
       categoryId,
+      stationId: stationId || null,
       imageUrl: imageUrl || undefined,
       preparationTimeMin: prepTime ? parseInt(prepTime, 10) : undefined,
     };
@@ -148,7 +154,7 @@ export function ProductDialog({
                 id="prod-name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="e.g., Classic Ceviche"
+                placeholder="e.g., Chicken Dum Biryani"
                 required
               />
             </div>
@@ -177,9 +183,25 @@ export function ProductDialog({
               placeholder="Optional description"
             />
           </div>
+          <div className="space-y-2">
+            <Label htmlFor="prod-station">Kitchen station override (optional)</Label>
+            <Select value={stationId || "inherit"} onValueChange={(v) => setStationId(v === "inherit" ? "" : v)}>
+              <SelectTrigger id="prod-station">
+                <SelectValue placeholder="Inherit from category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="inherit">Inherit from category</SelectItem>
+                {stations.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="prod-price">Price (S/)</Label>
+              <Label htmlFor="prod-price">Price ($)</Label>
               <Input
                 id="prod-price"
                 type="number"

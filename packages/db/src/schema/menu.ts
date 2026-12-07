@@ -7,10 +7,30 @@ import {
   boolean,
   primaryKey,
   index,
+  unique,
   timestamp,
   jsonb,
 } from "drizzle-orm/pg-core";
 import { organizations, branches } from "./tenants";
+
+export const kitchenStations = pgTable("kitchen_stations", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  organization_id: uuid("organization_id")
+    .notNull()
+    .references(() => organizations.id, { onDelete: "cascade" }),
+  branch_id: uuid("branch_id")
+    .notNull()
+    .references(() => branches.id, { onDelete: "cascade" }),
+  name: varchar("name", { length: 100 }).notNull(),
+  slug: varchar("slug", { length: 100 }).notNull(),
+  color: varchar("color", { length: 32 }).default("#6366f1").notNull(),
+  sort_order: integer("sort_order").default(0).notNull(),
+  is_active: boolean("is_active").default(true).notNull(),
+  created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+}, (table) => [
+  unique("uq_kitchen_stations_branch_slug").on(table.branch_id, table.slug),
+  index("idx_kitchen_stations_branch").on(table.branch_id),
+]);
 
 export const menuCategories = pgTable("menu_categories", {
   id: uuid("id").primaryKey().defaultRandom(),
@@ -20,6 +40,7 @@ export const menuCategories = pgTable("menu_categories", {
   organization_id: uuid("organization_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
+  station_id: uuid("station_id").references(() => kitchenStations.id, { onDelete: "set null" }),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   image_url: text("image_url"),
@@ -38,11 +59,13 @@ export const menuItems = pgTable("menu_items", {
   organization_id: uuid("organization_id")
     .notNull()
     .references(() => organizations.id, { onDelete: "cascade" }),
+  station_id: uuid("station_id").references(() => kitchenStations.id, { onDelete: "set null" }),
   name: varchar("name", { length: 255 }).notNull(),
   description: text("description"),
   price: integer("price").notNull(), // stored in cents
   image_url: text("image_url"),
   is_available: boolean("is_available").default(true).notNull(),
+  is_combo: boolean("is_combo").default(false).notNull(),
   sort_order: integer("sort_order").default(0).notNull(),
   preparation_time_min: integer("preparation_time_min"),
   /**
@@ -135,5 +158,21 @@ export const menuItemModifierGroups = pgTable(
   },
   (table) => [
     primaryKey({ columns: [table.item_id, table.group_id] }),
+  ],
+);
+
+export const menuComboItems = pgTable(
+  "menu_combo_items",
+  {
+    combo_item_id: uuid("combo_item_id")
+      .notNull()
+      .references(() => menuItems.id, { onDelete: "cascade" }),
+    component_item_id: uuid("component_item_id")
+      .notNull()
+      .references(() => menuItems.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").default(1).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.combo_item_id, table.component_item_id] }),
   ],
 );

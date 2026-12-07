@@ -10,6 +10,7 @@ interface OrderItemInput {
   menuItemId: string;
   quantity: number;
   notes?: string;
+  isHeld?: boolean;
   modifiers?: Array<{ modifierId: string }>;
 }
 
@@ -19,6 +20,8 @@ interface CreateOrderParams {
   items: OrderItemInput[];
   type: string;
   customerName?: string | null;
+  customerPhone?: string | null;
+  scheduledFor?: string | null;
   notes?: string | null;
   tableSessionId?: string | null;
   customerId?: string | null;
@@ -55,11 +58,8 @@ export interface LineaPreciada {
   quantity: number;
   total: number;
   notes?: string;
-  /**
-   * Con nombre y precio ya resueltos: la instantánea que se guarda tiene que
-   * salir de la MISMA lectura que validó el modificador, no de una segunda
-   * consulta que podría ver otra cosa.
-   */
+  is_held?: boolean;
+  held_at?: Date | null;
   modifiers: Array<{ modifierId: string; name: string; price: number }>;
 }
 
@@ -254,6 +254,8 @@ export async function validarYPreciarLineas(
       quantity: item.quantity,
       total: itemTotal,
       notes: item.notes,
+      is_held: Boolean(item.isHeld),
+      held_at: item.isHeld ? new Date() : null,
       modifiers: (item.modifiers || []).map((m) => {
         const modificador = modifierMap.get(m.modifierId)!;
         return { modifierId: m.modifierId, name: modificador.name, price: modificador.price };
@@ -271,6 +273,8 @@ export async function createOrder(params: CreateOrderParams): Promise<CreateOrde
     items,
     type,
     customerName,
+    customerPhone,
+    scheduledFor,
     notes,
     tableSessionId,
     customerId,
@@ -293,7 +297,7 @@ export async function createOrder(params: CreateOrderParams): Promise<CreateOrde
     .where(eq(schema.branches.id, branchId))
     .limit(1);
 
-  const taxRate = branch?.tax_rate || 1800;
+  const taxRate = branch?.tax_rate ?? 825;
   const orderNumber = generateOrderNumber();
 
   // Create order + items + coupon/redemption claims in a single transaction so
@@ -364,6 +368,8 @@ export async function createOrder(params: CreateOrderParams): Promise<CreateOrde
         type: type as any,
         status: "pending",
         customer_name: customerName || null,
+        customer_phone: customerPhone || deliveryPhone || null,
+        scheduled_for: scheduledFor ? new Date(scheduledFor) : null,
         subtotal,
         tax,
         discount,

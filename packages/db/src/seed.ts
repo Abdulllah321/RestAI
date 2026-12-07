@@ -100,25 +100,52 @@ async function seed() {
     console.log(`✅ Staff: ${s.email} (${s.role}, password: ${s.password})`);
   }
 
-  // 5. Create menu categories
+  // 5. Create Desi kitchen stations
+  const stationDefs = [
+    { name: "BBQ & Charcoal", slug: "bbq-charcoal", color: "#ea580c", sort_order: 1 },
+    { name: "Tandoor", slug: "tandoor", color: "#d97706", sort_order: 2 },
+    { name: "Karahi & Deg", slug: "karahi-deg", color: "#dc2626", sort_order: 3 },
+    { name: "Drinks & Chai", slug: "drinks-chai", color: "#0284c7", sort_order: 4 },
+    { name: "Expo / Starters", slug: "expo-starters", color: "#16a34a", sort_order: 5 },
+  ];
+
+  const createdStations: Array<typeof schema.kitchenStations.$inferSelect> = [];
+  for (const st of stationDefs) {
+    const [station] = await db
+      .insert(schema.kitchenStations)
+      .values({
+        organization_id: org.id,
+        branch_id: branch.id,
+        ...st,
+      })
+      .returning();
+    createdStations.push(station);
+  }
+  console.log(`✅ ${createdStations.length} kitchen stations created`);
+
+  const stationBySlug = new Map(createdStations.map((s) => [s.slug, s.id]));
+
+  // 5b. Create menu categories linked to kitchen stations
   const categories = [
-    { name: "Appetizers & Street Food", description: "Crispy starters and chaat favorites", sort_order: 1 },
-    { name: "Biryani & Rice", description: "Slow-cooked aromatic basmati classics", sort_order: 2 },
-    { name: "Qorma & Karahi", description: "Rich traditional curries and wok-seared specials", sort_order: 3 },
-    { name: "Charcoal BBQ", description: "Smoky skewers and tikka fresh off the grill", sort_order: 4 },
-    { name: "Tandoor Breads", description: "Hand-stretched clay oven naan and roti", sort_order: 5 },
-    { name: "Drinks & Chai", description: "Refreshing lassi, coolers, and brewed chai", sort_order: 6 },
-    { name: "Desserts", description: "Traditional South Asian sweets", sort_order: 7 },
+    { name: "Appetizers & Street Food", description: "Crispy starters and chaat favorites", sort_order: 1, stationSlug: "expo-starters" },
+    { name: "Biryani & Rice", description: "Slow-cooked aromatic basmati classics", sort_order: 2, stationSlug: "karahi-deg" },
+    { name: "Qorma & Karahi", description: "Rich traditional curries and wok-seared specials", sort_order: 3, stationSlug: "karahi-deg" },
+    { name: "Charcoal BBQ", description: "Smoky skewers and tikka fresh off the grill", sort_order: 4, stationSlug: "bbq-charcoal" },
+    { name: "Tandoor Breads", description: "Hand-stretched clay oven naan and roti", sort_order: 5, stationSlug: "tandoor" },
+    { name: "Drinks & Chai", description: "Refreshing lassi, coolers, and brewed chai", sort_order: 6, stationSlug: "drinks-chai" },
+    { name: "Desserts", description: "Traditional South Asian sweets", sort_order: 7, stationSlug: "expo-starters" },
   ];
 
   const createdCategories = [];
   for (const cat of categories) {
+    const { stationSlug, ...rest } = cat;
     const [c] = await db
       .insert(schema.menuCategories)
       .values({
         branch_id: branch.id,
         organization_id: org.id,
-        ...cat,
+        station_id: stationBySlug.get(stationSlug) ?? null,
+        ...rest,
       })
       .returning();
     createdCategories.push(c);
@@ -145,7 +172,7 @@ async function seed() {
     { categoryIdx: 3, name: "Chicken Tikka (Quarter)", price: 1499, prep: 18, desc: "Bone-in smoky chargrilled chicken marinated in yogurt & spices" },
     { categoryIdx: 3, name: "Beef Seekh Kabab (2 Skewers)", price: 1599, prep: 15, desc: "Hand-minced seasoned beef skewers grilled over live charcoal" },
     { categoryIdx: 3, name: "Chicken Malai Boti", price: 1699, prep: 16, desc: "Creamy boneless chicken cubes marinated in cheese, cream & white pepper" },
-    { categoryIdx: 3, name: "Mixed Grill BBQ Platter", price: 3299, prep: 25, desc: "Chicken Tikka, Beef Seekh Kabab, Malai Boti & 2 Garlic Naans" },
+    { categoryIdx: 3, name: "Mixed Grill BBQ Platter", price: 3299, prep: 25, desc: "Chicken Tikka, Beef Seekh Kabab, Malai Boti & 2 Garlic Naans", isCombo: true },
     // Tandoor Breads
     { categoryIdx: 4, name: "Garlic Naan", price: 399, prep: 5, desc: "Tandoor-baked flatbread brushed with roasted garlic butter" },
     { categoryIdx: 4, name: "Butter Naan", price: 349, prep: 5, desc: "Soft clay-oven flatbread finished with melted butter" },
@@ -169,6 +196,7 @@ async function seed() {
       description: item.desc || null,
       price: item.price,
       preparation_time_min: item.prep,
+      is_combo: Boolean((item as any).isCombo),
     });
   }
 
@@ -290,6 +318,26 @@ async function seed() {
   }
 
   console.log(`✅ ${modGroupCount} modifier groups, ${modCount} modifiers, ${linkCount} links`);
+
+  // 6b2. Link Mixed Grill BBQ Platter combo components
+  const platterId = itemNameMap.get("Mixed Grill BBQ Platter");
+  if (platterId) {
+    const components = [
+      { name: "Chicken Tikka (Quarter)", qty: 1 },
+      { name: "Beef Seekh Kabab (2 Skewers)", qty: 1 },
+      { name: "Chicken Malai Boti", qty: 1 },
+      { name: "Garlic Naan", qty: 2 },
+    ];
+    for (const comp of components) {
+      const compId = itemNameMap.get(comp.name);
+      if (compId) {
+        await db
+          .insert(schema.menuComboItems)
+          .values({ combo_item_id: platterId, component_item_id: compId, quantity: comp.qty })
+          .onConflictDoNothing();
+      }
+    }
+  }
 
   // 6c. Create spaces
   const [mainDining] = await db

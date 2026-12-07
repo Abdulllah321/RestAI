@@ -15,6 +15,8 @@ import {
   useCreateCategory,
   useUpdateCategory,
 } from "@/hooks/use-menu";
+import { useKitchenStations } from "@/hooks/use-kitchen";
+import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
 import { toast } from "sonner";
 import { ImageUploadButton } from "./image-upload-button";
 
@@ -34,6 +36,8 @@ export function CategoryDialog({
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [imageUrl, setImageUrl] = useState<string>(initial?.image_url ?? "");
+  const [stationId, setStationId] = useState<string>(initial?.station_id ?? "");
+  const { data: stations = [] } = useKitchenStations();
 
   const loading = createCat.isPending || updateCat.isPending;
 
@@ -47,6 +51,7 @@ export function CategoryDialog({
           name: name.trim(),
           description: description.trim() || undefined,
           imageUrl: imageUrl || undefined,
+          stationId: stationId || null,
         });
         toast.success("Category updated");
       } else {
@@ -54,6 +59,7 @@ export function CategoryDialog({
           name: name.trim(),
           description: description.trim() || undefined,
           imageUrl: imageUrl || undefined,
+          stationId: stationId || null,
         });
         toast.success("Category created");
       }
@@ -90,6 +96,22 @@ export function CategoryDialog({
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Optional description"
             />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="cat-station">Kitchen station (optional)</Label>
+            <Select value={stationId || "none"} onValueChange={(v) => setStationId(v === "none" ? "" : v)}>
+              <SelectTrigger id="cat-station">
+                <SelectValue placeholder="No station assigned" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">No station assigned</SelectItem>
+                {stations.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Image</Label>
