@@ -80,8 +80,8 @@ export default function InventoryPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Inventario</h1>
-          <p className="text-muted-foreground">Comprobando la configuración de la sede...</p>
+          <h1 className="text-2xl font-bold text-foreground">Inventory</h1>
+          <p className="text-muted-foreground">Checking branch settings...</p>
         </div>
         <div className="h-48 animate-pulse rounded-xl bg-muted" />
       </div>
@@ -93,20 +93,20 @@ export default function InventoryPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Inventario</h1>
+          <h1 className="text-2xl font-bold text-foreground">Inventory</h1>
           <p className="text-muted-foreground">
-            Control de stock y recetas
+            Stock and recipe management
           </p>
         </div>
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-16">
             <Package className="h-12 w-12 text-muted-foreground mb-4" />
-            <p className="text-lg font-medium mb-2">Inventario desactivado</p>
+            <p className="text-lg font-medium mb-2">Inventory disabled</p>
             <p className="text-sm text-muted-foreground text-center max-w-md mb-4">
-              El control de inventario no está activado para esta sede.
+              Inventory tracking is not enabled for this branch.
               {puedeConfigurarSede
-                ? " Puedes activarlo desde la configuración de la sede."
-                : " Pídele al administrador o al gerente de la sede que lo active."}
+                ? " You can enable it in branch settings."
+                : " Ask an administrator or branch manager to enable it."}
             </p>
             {/* Navegación interna: `window.location.href` recargaba la aplicación
                 entera y tiraba la caché de consultas sin necesidad. */}
@@ -115,7 +115,7 @@ export default function InventoryPage() {
                 href="/settings"
                 className="inline-flex h-10 items-center justify-center rounded-md border border-input bg-background px-4 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                Ir a Configuración
+                Go to Settings
               </Link>
             )}
           </CardContent>
@@ -128,15 +128,15 @@ export default function InventoryPage() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Inventario</h1>
+          <h1 className="text-2xl font-bold text-foreground">Inventory</h1>
         </div>
         <div className="p-4 rounded-lg border border-destructive/50 bg-destructive/10 flex items-center justify-between">
           <p className="text-sm text-destructive">
-            Error al cargar inventario: {(error as Error).message}
+            Error loading inventory: {(error as Error).message}
           </p>
           <Button variant="outline" size="sm" onClick={() => refetch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -159,20 +159,20 @@ export default function InventoryPage() {
             <HelpCircle className="h-5 w-5 shrink-0 text-amber-600" />
             <div>
               <p className="text-sm font-medium">
-                No pudimos comprobar si el inventario está activo en esta sede
+                We couldn't verify whether inventory is enabled at this branch
               </p>
               <p className="text-xs text-muted-foreground">
                 {sinPermisoParaLaConfig
-                  ? "Tu rol no puede leer la configuración de la sede. Lo que ves abajo puede pertenecer a un módulo que el local tiene desactivado."
+                  ? "Your role cannot read branch settings. The data below may belong to a module that is disabled at this location."
                   : branchError
-                    ? `Se muestran los datos tal cual llegan. Detalle: ${(branchError as Error).message}`
-                    : "La configuración de la sede no llegó a cargarse. Se muestran los datos tal cual llegan."}
+                    ? `Showing data as received. Details: ${(branchError as Error).message}`
+                    : "Branch settings did not load. Showing data as received."}
               </p>
             </div>
           </div>
           <Button variant="outline" size="sm" onClick={() => refetchBranch()}>
             <RefreshCw className="h-4 w-4 mr-2" />
-            Reintentar
+            Retry
           </Button>
         </div>
       )}
@@ -183,7 +183,7 @@ export default function InventoryPage() {
           <div>
             <p className="text-sm font-medium text-destructive">
               {alerts.length}{" "}
-              {alerts.length === 1 ? "item" : "items"} bajo stock minimo
+              {alerts.length === 1 ? "item" : "items"} below minimum stock
             </p>
             <p className="text-xs text-destructive/80">
               {alerts.map((a: any) => a.name).join(", ")}
@@ -193,11 +193,11 @@ export default function InventoryPage() {
       )}
 
       <PageHeader
-        title="Inventario"
+        title="Inventory"
         description={
           isLoading
-            ? "Cargando..."
-            : `${items.length} items en total`
+            ? "Loading..."
+            : `${items.length} total items`
         }
       />
 
@@ -209,11 +209,11 @@ export default function InventoryPage() {
           </TabsTrigger>
           <TabsTrigger value="movements">
             <ArrowUpDown className="h-4 w-4 mr-1" />
-            Movimientos
+            Movements
           </TabsTrigger>
           <TabsTrigger value="recipes">
             <ChefHat className="h-4 w-4 mr-1" />
-            Recetas
+            Recipes
           </TabsTrigger>
         </TabsList>
 

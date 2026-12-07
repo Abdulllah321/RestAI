@@ -68,7 +68,7 @@ export function CreateItemDialog({
         categoryId: NO_CATEGORY,
       });
       onOpenChange(false);
-      toast.success("Item creado exitosamente");
+      toast.success("Item created successfully");
     } catch (err) {
       toast.error(`Error: ${(err as Error).message}`);
     }
@@ -78,30 +78,30 @@ export function CreateItemDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Nuevo Item de Inventario</DialogTitle>
+          <DialogTitle>New Inventory Item</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="itemName">Nombre *</Label>
+            <Label htmlFor="itemName">Name *</Label>
             <Input
               id="itemName"
-              placeholder="Ej: Arroz, Pollo, Aceite..."
+              placeholder="e.g., Rice, Chicken, Oil..."
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               required
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="itemCategory">Categoría</Label>
+            <Label htmlFor="itemCategory">Category</Label>
             <Select
               value={form.categoryId}
               onValueChange={(v) => setForm({ ...form, categoryId: v })}
             >
               <SelectTrigger id="itemCategory">
-                <SelectValue placeholder="Seleccionar categoria..." />
+                <SelectValue placeholder="Select category..." />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={NO_CATEGORY}>Sin categoria</SelectItem>
+                <SelectItem value={NO_CATEGORY}>No category</SelectItem>
                 {(categories ?? []).map((cat) => (
                   <SelectItem key={cat.id} value={cat.id}>
                     {cat.name}
@@ -112,26 +112,26 @@ export function CreateItemDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="itemUnit">Unidad</Label>
+              <Label htmlFor="itemUnit">Unit</Label>
               <Select
                 value={form.unit}
                 onValueChange={(v) => setForm({ ...form, unit: v })}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Seleccionar unidad..." />
+                  <SelectValue placeholder="Select unit..." />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="kg">Kilogramos (kg)</SelectItem>
-                  <SelectItem value="g">Gramos (g)</SelectItem>
-                  <SelectItem value="lt">Litros (lt)</SelectItem>
-                  <SelectItem value="ml">Mililitros (ml)</SelectItem>
-                  <SelectItem value="und">Unidades (und)</SelectItem>
-                  <SelectItem value="paq">Paquetes (paq)</SelectItem>
+                  <SelectItem value="kg">Kilograms (kg)</SelectItem>
+                  <SelectItem value="g">Grams (g)</SelectItem>
+                  <SelectItem value="lt">Liters (lt)</SelectItem>
+                  <SelectItem value="ml">Milliliters (ml)</SelectItem>
+                  <SelectItem value="und">Units (und)</SelectItem>
+                  <SelectItem value="paq">Packs (paq)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="itemCost">Costo por unidad (S/)</Label>
+              <Label htmlFor="itemCost">Unit cost (S/)</Label>
               <Input
                 id="itemCost"
                 type="number"
@@ -147,7 +147,7 @@ export function CreateItemDialog({
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="itemStock">Stock Inicial</Label>
+              <Label htmlFor="itemStock">Initial Stock</Label>
               <Input
                 id="itemStock"
                 type="number"
@@ -161,7 +161,7 @@ export function CreateItemDialog({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="itemMinStock">Stock Minimo</Label>
+              <Label htmlFor="itemMinStock">Minimum Stock</Label>
               <Input
                 id="itemMinStock"
                 type="number"
@@ -177,10 +177,10 @@ export function CreateItemDialog({
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancelar
+              Cancel
             </Button>
             <Button type="submit" disabled={createItem.isPending || !form.name}>
-              {createItem.isPending ? "Creando..." : "Crear Item"}
+              {createItem.isPending ? "Creating..." : "Create Item"}
             </Button>
           </DialogFooter>
         </form>

@@ -21,12 +21,12 @@ import type {
 } from "@/hooks/use-payments";
 
 export const METHOD_LABELS: Record<PaymentMethod, string> = {
-  cash: "Efectivo",
-  card: "Tarjeta",
+  cash: "Cash",
+  card: "Card",
   yape: "Yape",
   plin: "Plin",
-  transfer: "Transferencia",
-  other: "Otro",
+  transfer: "Transfer",
+  other: "Other",
 };
 
 /**
@@ -37,10 +37,10 @@ export const METHOD_LABELS: Record<PaymentMethod, string> = {
  * cifras distintas y nadie sabía cuál creer.
  */
 const BUCKETS: { value: PaymentBucket; label: string }[] = [
-  { value: "all", label: "Todos" },
-  { value: "collected", label: "Cobrados" },
-  { value: "voided", label: "Anulados" },
-  { value: "pending", label: "Pendientes" },
+  { value: "all", label: "All" },
+  { value: "collected", label: "Collected" },
+  { value: "voided", label: "Voided" },
+  { value: "pending", label: "Pending" },
 ];
 
 interface PaymentFiltersProps {
@@ -90,7 +90,7 @@ export function PaymentFilters({
       <div
         className="flex flex-wrap gap-2"
         role="group"
-        aria-label="Filtrar cobros por estado"
+        aria-label="Filter payments by status"
       >
         {BUCKETS.map((b) => {
           const hint = bucketHint(b.value);
@@ -123,7 +123,7 @@ export function PaymentFilters({
       {/* Rango de fechas: días civiles de Lima, no del dispositivo. */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <div className="space-y-2">
-          <Label htmlFor="payments-start">Desde</Label>
+          <Label htmlFor="payments-start">From</Label>
           <DatePicker
             id="payments-start"
             value={startDate}
@@ -132,7 +132,7 @@ export function PaymentFilters({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="payments-end">Hasta</Label>
+          <Label htmlFor="payments-end">To</Label>
           <DatePicker
             id="payments-end"
             value={endDate}
@@ -141,16 +141,16 @@ export function PaymentFilters({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="payments-method">Método</Label>
+          <Label htmlFor="payments-method">Method</Label>
           <Select
             value={method}
             onValueChange={(value) => onMethodChange(value as PaymentMethod | "all")}
           >
             <SelectTrigger id="payments-method" className="h-10">
-              <SelectValue placeholder="Todos los métodos" />
+              <SelectValue placeholder="All methods" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los métodos</SelectItem>
+              <SelectItem value="all">All methods</SelectItem>
               {(Object.keys(METHOD_LABELS) as PaymentMethod[]).map((m) => (
                 <SelectItem key={m} value={m}>
                   {METHOD_LABELS[m]}
@@ -162,11 +162,11 @@ export function PaymentFilters({
         {/* El campo va DENTRO del label: SearchInput no expone `id`, y así la
             asociación es implícita en vez de un htmlFor que no apunta a nada. */}
         <Label className="block space-y-2">
-          <span className="block">Buscar</span>
+          <span className="block">Search</span>
           <SearchInput
             value={search}
             onChange={onSearchChange}
-            placeholder="Orden, referencia o cajero..."
+            placeholder="Order, reference, or cashier..."
           />
         </Label>
       </div>
@@ -179,7 +179,7 @@ export function PaymentFilters({
           className="h-10"
           onClick={() => onRangeChange(limaTodayRange())}
         >
-          Hoy
+          Today
         </Button>
         <Button
           type="button"
@@ -188,7 +188,7 @@ export function PaymentFilters({
           className="h-10"
           onClick={() => onRangeChange(limaLastDaysRange(7))}
         >
-          Últimos 7 días
+          Last 7 days
         </Button>
         <Button
           type="button"
@@ -197,7 +197,7 @@ export function PaymentFilters({
           className="h-10"
           onClick={() => onRangeChange(limaCurrentMonthRange())}
         >
-          Este mes
+          This month
         </Button>
         <Button
           type="button"
@@ -208,7 +208,7 @@ export function PaymentFilters({
           disabled={exportDisabled}
         >
           <Download className="mr-2 h-4 w-4" />
-          Exportar CSV
+          Export CSV
         </Button>
       </div>
     </div>

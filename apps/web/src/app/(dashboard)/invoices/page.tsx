@@ -95,7 +95,7 @@ export default function InvoicesPage() {
   const handleExport = async () => {
     if (exporting) return;
     if ((pagination?.total ?? 0) === 0) {
-      toast.error("No hay comprobantes que exportar con los filtros actuales");
+      toast.error("No invoices to export with the current filters");
       return;
     }
 
@@ -121,7 +121,7 @@ export default function InvoicesPage() {
       }
     } catch (err: any) {
       setExporting(false);
-      toast.error(err?.message || "No se pudo preparar la exportación");
+      toast.error(err?.message || "Could not prepare export");
       return;
     }
 
@@ -138,37 +138,37 @@ export default function InvoicesPage() {
     setExporting(false);
 
     if (filas.length === 0) {
-      toast.error("No hay comprobantes que exportar con los filtros actuales");
+      toast.error("No invoices to export with the current filters");
       return;
     }
 
     downloadCsv(
-      `comprobantes_${range.start}_${range.end}`,
+      `invoices_${range.start}_${range.end}`,
       [
-        { header: "Fecha", value: (i: Invoice) => formatDate(i.created_at) },
-        { header: "Número", value: (i: Invoice) => i.numero_completo },
-        { header: "Tipo", value: (i: Invoice) => INVOICE_TYPE_LABELS[i.type] },
-        { header: "Cliente", value: (i: Invoice) => i.customer_name },
+        { header: "Date", value: (i: Invoice) => formatDate(i.created_at) },
+        { header: "Number", value: (i: Invoice) => i.numero_completo },
+        { header: "Type", value: (i: Invoice) => INVOICE_TYPE_LABELS[i.type] },
+        { header: "Customer", value: (i: Invoice) => i.customer_name },
         {
-          header: "Documento",
+          header: "Document",
           value: (i: Invoice) => `${i.customer_doc_type.toUpperCase()} ${i.customer_doc_number}`,
         },
-        { header: "Base imponible (S/)", value: (i: Invoice) => csvMoney(i.subtotal) },
+        { header: "Taxable base (S/)", value: (i: Invoice) => csvMoney(i.subtotal) },
         { header: "IGV (S/)", value: (i: Invoice) => csvMoney(i.igv) },
         { header: "Total (S/)", value: (i: Invoice) => csvMoney(i.total) },
-        { header: "Estado SUNAT", value: (i: Invoice) => i.sunat_status_label },
-        { header: "Código SUNAT", value: (i: Invoice) => i.sunat_code ?? "" },
-        { header: "Respuesta SUNAT", value: (i: Invoice) => i.sunat_description ?? "" },
+        { header: "SUNAT Status", value: (i: Invoice) => i.sunat_status_label },
+        { header: "SUNAT Code", value: (i: Invoice) => i.sunat_code ?? "" },
+        { header: "SUNAT Response", value: (i: Invoice) => i.sunat_description ?? "" },
       ],
       filas,
     );
 
     if (truncado) {
       toast.warning(
-        `Se exportaron ${filas.length} comprobantes, el máximo por descarga. Acorta el rango de fechas para obtener el resto.`,
+        `Exported ${filas.length} invoices, the maximum per download. Shorten the date range to get the rest.`,
       );
     } else {
-      toast.success(`${filas.length} comprobantes exportados`);
+      toast.success(`${filas.length} invoices exported`);
     }
   };
 
@@ -176,8 +176,8 @@ export default function InvoicesPage() {
     return (
       <div className="space-y-6">
         <PageHeader
-          title="Comprobantes electrónicos"
-          description="Boletas, facturas y notas emitidas en esta sede"
+          title="Electronic Invoices"
+          description="Receipts (Boletas), invoices (Facturas), and notes issued at this branch"
         />
         <div
           role="alert"
@@ -185,13 +185,13 @@ export default function InvoicesPage() {
         >
           <div>
             <p className="font-medium text-destructive">
-              No se pudieron cargar los comprobantes
+              Could not load invoices
             </p>
             <p className="text-sm text-muted-foreground">{(error as Error).message}</p>
           </div>
           <Button variant="outline" className="h-10" onClick={() => refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -201,11 +201,11 @@ export default function InvoicesPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Comprobantes electrónicos"
+        title="Electronic Invoices"
         description={
           isLoading
-            ? "Cargando..."
-            : `${pagination?.total ?? 0} comprobantes del ${formatCivilDate(range.start)} al ${formatCivilDate(range.end)}`
+            ? "Loading..."
+            : `${pagination?.total ?? 0} invoices from ${formatCivilDate(range.start)} to ${formatCivilDate(range.end)}`
         }
         actions={
           <Button
@@ -213,10 +213,10 @@ export default function InvoicesPage() {
             className="h-10"
             onClick={() => refetch()}
             disabled={isFetching}
-            aria-label="Actualizar el listado de comprobantes"
+            aria-label="Refresh invoices list"
           >
             <RefreshCw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
-            Actualizar
+            Refresh
           </Button>
         }
       />
@@ -228,8 +228,8 @@ export default function InvoicesPage() {
           role="alert"
           className="rounded-xl border border-destructive/50 bg-destructive/5 p-3 text-sm text-destructive"
         >
-          No se pudo comprobar cuántos comprobantes siguen sin resolver ante
-          SUNAT. Revisa la lista de abajo filtrando por estado.
+          Could not check how many documents remain unresolved with SUNAT.
+          Review the list below by filtering by status.
         </p>
       )}
 
@@ -243,12 +243,12 @@ export default function InvoicesPage() {
           <div className="flex-1">
             <p className="font-semibold text-amber-700 dark:text-amber-400">
               {sinResolver === 1
-                ? "1 comprobante sin resolver ante SUNAT"
-                : `${sinResolver} comprobantes sin resolver ante SUNAT`}
+                ? "1 document unresolved with SUNAT"
+                : `${sinResolver} documents unresolved with SUNAT`}
             </p>
             <p className="text-sm text-muted-foreground">
-              Mientras sigan así, esas ventas no están declaradas. Decláralas o
-              reintenta el envío desde cada fila.
+              While they remain in this state, these sales are not declared. Submit
+              them or retry sending from each row.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -303,8 +303,8 @@ export default function InvoicesPage() {
       {pagination && pagination.total > PAGE_SIZE && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">
-            Página {pagination.page} de {Math.max(1, pagination.totalPages)} ·{" "}
-            {pagination.total} comprobantes
+            Page {pagination.page} of {Math.max(1, pagination.totalPages)} ·{" "}
+            {pagination.total} documents
           </p>
           <div className="flex gap-2">
             <Button
@@ -314,7 +314,7 @@ export default function InvoicesPage() {
               onClick={() => setPage((p) => Math.max(1, p - 1))}
             >
               <ChevronLeft className="mr-1 h-4 w-4" />
-              Anterior
+              Previous
             </Button>
             <Button
               variant="outline"
@@ -322,7 +322,7 @@ export default function InvoicesPage() {
               disabled={page >= (pagination.totalPages ?? 1) || isFetching}
               onClick={() => setPage((p) => p + 1)}
             >
-              Siguiente
+              Next
               <ChevronRight className="ml-1 h-4 w-4" />
             </Button>
           </div>

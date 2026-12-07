@@ -27,10 +27,10 @@ import { VoidPaymentDialog } from "./_components/void-payment-dialog";
 
 /** Etiqueta contable de la fila, la misma que ve el usuario en la tabla. */
 function estadoLegible(payment: Payment): string {
-  if (payment.voided) return "Anulado";
-  if (payment.status === "pending") return "Pendiente";
-  if (payment.status === "failed") return "Fallido";
-  return "Cobrado";
+  if (payment.voided) return "Voided";
+  if (payment.status === "pending") return "Pending";
+  if (payment.status === "failed") return "Failed";
+  return "Collected";
 }
 
 export default function PaymentsPage() {
@@ -99,48 +99,48 @@ export default function PaymentsPage() {
 
   const handleExport = () => {
     if (filtered.length === 0) {
-      toast.error("No hay cobros que exportar con los filtros actuales");
+      toast.error("No payments to export with the current filters");
       return;
     }
     downloadCsv(
-      `cobros_${range.start}_${range.end}`,
+      `payments_${range.start}_${range.end}`,
       [
-        { header: "Fecha", value: (p: Payment) => formatDate(p.created_at) },
-        { header: "Orden", value: (p: Payment) => p.order_number ?? "" },
-        { header: "Método", value: (p: Payment) => METHOD_LABELS[p.method] ?? p.method },
-        { header: "Estado", value: (p: Payment) => estadoLegible(p) },
-        { header: "Monto (S/)", value: (p: Payment) => csvMoney(p.amount) },
-        { header: "Propina (S/)", value: (p: Payment) => csvMoney(p.tip) },
-        { header: "Cajero", value: (p: Payment) => p.cashier_name ?? "" },
-        { header: "Referencia", value: (p: Payment) => p.reference ?? "" },
-        { header: "Motivo de anulación", value: (p: Payment) => p.void_reason ?? "" },
+        { header: "Date", value: (p: Payment) => formatDate(p.created_at) },
+        { header: "Order", value: (p: Payment) => p.order_number ?? "" },
+        { header: "Method", value: (p: Payment) => METHOD_LABELS[p.method] ?? p.method },
+        { header: "Status", value: (p: Payment) => estadoLegible(p) },
+        { header: "Amount (S/)", value: (p: Payment) => csvMoney(p.amount) },
+        { header: "Tip (S/)", value: (p: Payment) => csvMoney(p.tip) },
+        { header: "Cashier", value: (p: Payment) => p.cashier_name ?? "" },
+        { header: "Reference", value: (p: Payment) => p.reference ?? "" },
+        { header: "Void reason", value: (p: Payment) => p.void_reason ?? "" },
       ],
       filtered,
     );
     if (listaRecortada) {
       toast.warning(
-        `Se exportaron ${filtered.length} cobros: son los ${LIMITE_API} más recientes del rango, no todos. Acorta las fechas para exportar el resto.`,
+        `Exported ${filtered.length} payments: these are the ${LIMITE_API} most recent in the range, not all. Shorten the date range to export the rest.`,
       );
     } else {
-      toast.success(`${filtered.length} cobros exportados`);
+      toast.success(`${filtered.length} payments exported`);
     }
   };
 
   if (error) {
     return (
       <div className="space-y-6">
-        <PageHeader title="Cobros" description="Cobros registrados en esta sede" />
+        <PageHeader title="Payments" description="Payments recorded at this branch" />
         <div
           role="alert"
           className="flex flex-col gap-3 rounded-xl border border-destructive/50 bg-destructive/5 p-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="font-medium text-destructive">No se pudieron cargar los cobros</p>
+            <p className="font-medium text-destructive">Could not load payments</p>
             <p className="text-sm text-muted-foreground">{(error as Error).message}</p>
           </div>
           <Button variant="outline" className="h-10" onClick={() => refetch()}>
             <RefreshCw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -150,11 +150,11 @@ export default function PaymentsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Cobros"
+        title="Payments"
         description={
           isLoading
-            ? "Cargando..."
-            : `${filtered.length} cobros del ${formatCivilDate(range.start)} al ${formatCivilDate(range.end)}`
+            ? "Loading..."
+            : `${filtered.length} payments from ${formatCivilDate(range.start)} to ${formatCivilDate(range.end)}`
         }
         actions={
           <>
@@ -163,15 +163,15 @@ export default function PaymentsPage() {
               className="h-10"
               onClick={() => refetch()}
               disabled={isFetching}
-              aria-label="Actualizar el listado de cobros"
+              aria-label="Refresh payments list"
             >
               <RefreshCw className={cn("mr-2 h-4 w-4", isFetching && "animate-spin")} />
-              Actualizar
+              Refresh
             </Button>
             {canCreate && (
               <Button className="h-10" onClick={() => setPaymentDialogOpen(true)}>
                 <Plus className="mr-2 h-4 w-4" />
-                Registrar cobro
+                Record payment
               </Button>
             )}
           </>
@@ -187,7 +187,7 @@ export default function PaymentsPage() {
         >
           <div>
             <p className="font-medium text-destructive">
-              No se pudo cargar el resumen del día
+              Could not load today's summary
             </p>
             <p className="text-sm text-muted-foreground">
               {(summaryError as Error).message}
@@ -195,7 +195,7 @@ export default function PaymentsPage() {
           </div>
           <Button variant="outline" className="h-10" onClick={() => refetchSummary()}>
             <RefreshCw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
         </div>
       ) : (
@@ -230,9 +230,9 @@ export default function PaymentsPage() {
 
       {listaRecortada && (
         <p className="text-sm text-muted-foreground">
-          Se muestran los {LIMITE_API} cobros más recientes del rango. Para ver
-          los anteriores, acorta las fechas. Las cifras de arriba sí cuentan
-          todo el rango.
+          Showing the {LIMITE_API} most recent payments in this range. To view
+          earlier ones, shorten the date range. Totals above still cover the
+          entire range.
         </p>
       )}
 

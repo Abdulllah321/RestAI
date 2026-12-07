@@ -37,25 +37,25 @@ export function InvoicesTable({
             <thead>
               <tr className="border-b bg-muted/50">
                 <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                  Número
+                  Number
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
-                  Tipo
+                  Type
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground md:table-cell">
-                  Cliente
+                  Customer
                 </th>
                 <th className="p-3 text-right text-sm font-medium text-muted-foreground">
                   Total
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
-                  Estado ante SUNAT
+                  SUNAT Status
                 </th>
                 <th className="hidden p-3 text-right text-sm font-medium text-muted-foreground lg:table-cell">
-                  Emitido
+                  Issued
                 </th>
                 <th className="p-3 text-right text-sm font-medium text-muted-foreground">
-                  Acciones
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -77,13 +77,13 @@ export function InvoicesTable({
                   <td colSpan={7} className="p-10 text-center">
                     <p className="text-sm font-medium">
                       {hasActiveFilters
-                        ? "Ningún comprobante coincide con estos filtros"
-                        : "Todavía no se ha emitido ningún comprobante"}
+                        ? "No invoices match these filters"
+                        : "No invoices issued yet"}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {hasActiveFilters
-                        ? "Prueba a ampliar el rango de fechas o a quitar el filtro de estado."
-                        : "Los comprobantes se emiten desde la pantalla de Cobros, con el botón «Comprobante» de cada venta."}
+                        ? "Try widening the date range or clearing the status filter."
+                        : "Invoices are issued from the Payments screen using the \"Invoice\" button on each sale."}
                     </p>
                   </td>
                 </tr>

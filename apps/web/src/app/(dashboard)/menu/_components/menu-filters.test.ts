@@ -261,30 +261,30 @@ describe("selección múltiple", () => {
   test("describirSeleccion enumera hasta tres y luego resume", () => {
     expect(describirSeleccion([])).toBe("");
     expect(describirSeleccion(["Ceviche", "Tiradito"])).toBe("Ceviche · Tiradito");
-    expect(describirSeleccion(["A", "B", "C", "D", "E"])).toBe("A · B · C y 2 más");
+    expect(describirSeleccion(["A", "B", "C", "D", "E"])).toBe("A · B · C and 2 more");
   });
 });
 
 describe("reglas de los grupos de modificadores", () => {
   const grupo = (sobre: any) => ({ id: "g", name: "G", modifiers: [], ...sobre });
 
-  test("obligatorio de una sola opción es «Elige 1»", () => {
-    expect(describirRegla(grupo({ is_required: true, min_selections: 1, max_selections: 1 }))).toBe("Elige 1");
+  test("obligatorio de una sola opción es «Choose 1»", () => {
+    expect(describirRegla(grupo({ is_required: true, min_selections: 1, max_selections: 1 }))).toBe("Choose 1");
   });
 
-  test("opcional con tope es «Hasta N»", () => {
-    expect(describirRegla(grupo({ is_required: false, min_selections: 0, max_selections: 3 }))).toBe("Hasta 3");
+  test("opcional con tope es «Up to N»", () => {
+    expect(describirRegla(grupo({ is_required: false, min_selections: 0, max_selections: 3 }))).toBe("Up to 3");
   });
 
   test("sin tope se dice, no se finge un número", () => {
     // `max_selections: 0` significa «sin tope» en el servidor. Pintar «Hasta 0»
     // sería justo lo contrario de lo que hace.
-    expect(describirRegla(grupo({ is_required: false, min_selections: 0, max_selections: 0 }))).toBe("Las que quiera");
-    expect(describirRegla(grupo({ is_required: true, min_selections: 2, max_selections: 0 }))).toBe("Al menos 2");
+    expect(describirRegla(grupo({ is_required: false, min_selections: 0, max_selections: 0 }))).toBe("Any");
+    expect(describirRegla(grupo({ is_required: true, min_selections: 2, max_selections: 0 }))).toBe("At least 2");
   });
 
   test("un rango se dice como rango", () => {
-    expect(describirRegla(grupo({ is_required: true, min_selections: 2, max_selections: 4 }))).toBe("Entre 2 y 4");
+    expect(describirRegla(grupo({ is_required: true, min_selections: 2, max_selections: 4 }))).toBe("Between 2 and 4");
   });
 
   test("min>0 sin la marca de obligatorio TAMBIÉN obliga", () => {
@@ -292,7 +292,7 @@ describe("reglas de los grupos de modificadores", () => {
     // está marcado obligatorio pero exige una opción igualmente.
     const g = grupo({ is_required: false, min_selections: 1, max_selections: 1 });
     expect(esObligatorio(g)).toBe(true);
-    expect(describirRegla(g)).toBe("Elige 1");
+    expect(describirRegla(g)).toBe("Choose 1");
   });
 });
 

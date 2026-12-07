@@ -54,10 +54,10 @@ import {
 import { motivoNoArrastrable } from "./_components/reorder";
 
 const FILTROS_GRUPO = [
-  { clave: "todos" as const, label: "Todos" },
-  { clave: "obligatorios" as const, label: "Obligatorios" },
-  { clave: "opcionales" as const, label: "Opcionales" },
-  { clave: "sin-usar" as const, label: "Sin usar" },
+  { clave: "todos" as const, label: "All" },
+  { clave: "obligatorios" as const, label: "Required" },
+  { clave: "opcionales" as const, label: "Optional" },
+  { clave: "sin-usar" as const, label: "Unused" },
 ];
 
 export default function MenuPage() {
@@ -114,16 +114,16 @@ export default function MenuPage() {
         onSuccess: () =>
           toast.success(
             anclar
-              ? `«${p.name}» anclado arriba de la caja`
-              : `«${p.name}» ya no está anclado`,
+              ? `"${p.name}" pinned at the top of POS`
+              : `"${p.name}" unpinned from POS`,
             {
               description: anclar
-                ? "Quien cobra lo verá en «Los de siempre», siempre en el mismo sitio."
+                ? "Cashiers will see it under \"Favorites\", always in the same spot."
                 : undefined,
             },
           ),
         onError: (err: any) =>
-          toast.error("No se pudo cambiar", { description: err?.message }),
+          toast.error("Could not update", { description: err?.message }),
       },
     );
   };
@@ -198,8 +198,8 @@ export default function MenuPage() {
 
   const subtitulo = [
     nombreSede,
-    `${productos.length} ${productos.length === 1 ? "producto" : "productos"}`,
-    `${categorias.length} ${categorias.length === 1 ? "categoría" : "categorías"}`,
+    `${productos.length} ${productos.length === 1 ? "item" : "items"}`,
+    `${categorias.length} ${categorias.length === 1 ? "category" : "categories"}`,
   ]
     .filter(Boolean)
     .join(" · ");
@@ -220,13 +220,13 @@ export default function MenuPage() {
     try {
       await ejecutar();
       toast.success(aviso, {
-        description: "Este es el orden que ve el comensal.",
+        description: "This is the order diners will see.",
       });
     } catch (err: any) {
       const conflicto = err?.status === 409;
-      toast.error(conflicto ? "La lista cambió mientras movías" : "No se pudo guardar el orden", {
+      toast.error(conflicto ? "The list changed while you were reordering" : "Could not save order", {
         description: conflicto
-          ? "Alguien añadió o quitó algo. Se ha recargado: vuelve a intentarlo."
+          ? "Someone added or removed an item. The list has been reloaded—please try again."
           : err?.message,
       });
       categoriasQ.refetch();
@@ -240,22 +240,22 @@ export default function MenuPage() {
       if (porBorrar.tipo === "categoria") {
         await borrarCategoria.mutateAsync(porBorrar.id);
         if (categoria === porBorrar.id) setCategoria("all");
-        toast.success("Categoría eliminada");
+        toast.success("Category deleted");
       } else if (porBorrar.tipo === "producto") {
         await borrarProducto.mutateAsync(porBorrar.id);
         if (productoActivoId === porBorrar.id) setProductoActivoId(null);
-        toast.success("Producto archivado", {
-          description: "Sale de la carta. Los pedidos antiguos lo conservan.",
+        toast.success("Product archived", {
+          description: "Removed from the menu. Past orders keep it intact.",
         });
       } else {
         await borrarGrupo.mutateAsync(porBorrar.id);
         if (grupoActivoId === porBorrar.id) setGrupoActivoId(null);
-        toast.success("Grupo eliminado");
+        toast.success("Group deleted");
       }
     } catch (err: any) {
       // Un 409 aquí no es un fallo: es el servidor diciendo que ese elemento
       // está en uso. Se enseña su mensaje, que ya explica por qué.
-      toast.error("No se pudo eliminar", { description: err?.message });
+      toast.error("Could not delete", { description: err?.message });
     }
     setPorBorrar(null);
   };
@@ -264,10 +264,10 @@ export default function MenuPage() {
   if (error) {
     return (
       <div className="space-y-4">
-        <h1 className="text-xl font-extrabold tracking-tight">Carta</h1>
+        <h1 className="text-xl font-extrabold tracking-tight">Menu</h1>
         <div className="flex items-center justify-between rounded-lg border border-destructive/50 bg-destructive/5 p-4">
           <p className="text-sm text-destructive">
-            No se pudo cargar la carta: {(error as Error).message}
+            Could not load menu: {(error as Error).message}
           </p>
           <Button
             variant="outline"
@@ -278,7 +278,7 @@ export default function MenuPage() {
             }}
           >
             <RefreshCw className="mr-2 h-4 w-4" />
-            Reintentar
+            Retry
           </Button>
         </div>
       </div>
@@ -336,7 +336,7 @@ export default function MenuPage() {
           onDuplicado={setProductoActivoId}
         />
       ) : (
-        <Vacio texto="Elige un producto para ver y editar su ficha." />
+        <Vacio texto="Select a product to view and edit its details." />
       )
     ) : grupoActivo ? (
       <ModifierGroupInspector
@@ -352,7 +352,7 @@ export default function MenuPage() {
         onDuplicado={setGrupoActivoId}
       />
     ) : (
-      <Vacio texto="Elige un grupo para editarlo y ver dónde se usa." />
+      <Vacio texto="Select a group to edit it and see where it's used." />
     );
 
   /** En pantalla estrecha la ficha es un panel; en ancha, la tercera columna. */
@@ -398,7 +398,7 @@ export default function MenuPage() {
           activo={filtroGrupo}
           conteo={conteoGrupos}
           onCambiar={setFiltroGrupo}
-          nota="Un cambio aquí llega a todos los platos vinculados"
+          nota="Changes here apply to all linked dishes"
         />
       )}
 
@@ -428,7 +428,7 @@ export default function MenuPage() {
                 setPorBorrar({ tipo: "categoria", id: cat.id, nombre: cat.name })
               }
               onReordenar={(ids) =>
-                guardarOrden(() => reordenarCategorias.mutateAsync(ids), "Categorías reordenadas")
+                guardarOrden(() => reordenarCategorias.mutateAsync(ids), "Categories reordered")
               }
             />
           </aside>
@@ -452,11 +452,11 @@ export default function MenuPage() {
               }
               onAbrir={setProductoActivoId}
               onAlternarDisponible={(p) => alternar(p.id, p.name, !p.isAvailable)}
-              motivoNoArrastrable={puedeEditar ? motivoSinArrastre : "Tu rol puede consultar la carta, pero no reordenarla."}
+              motivoNoArrastrable={puedeEditar ? motivoSinArrastre : "Your role can view the menu, but cannot reorder it."}
               onReordenar={(ids) =>
                 guardarOrden(
                   () => reordenarProductos.mutateAsync({ categoryId: categoria, ids }),
-                  "Platos reordenados",
+                  "Dishes reordered",
                 )
               }
             />
@@ -486,7 +486,7 @@ export default function MenuPage() {
           }}
         >
           <SheetContent side="right" className="w-full p-0 sm:max-w-md">
-            <SheetTitle className="sr-only">Ficha</SheetTitle>
+            <SheetTitle className="sr-only">Details</SheetTitle>
             <div className="h-full p-3">{inspector}</div>
           </SheetContent>
         </Sheet>
@@ -514,17 +514,17 @@ export default function MenuPage() {
           onOpenChange={(v) => !v && setPorBorrar(null)}
           title={
             porBorrar.tipo === "categoria"
-              ? "Eliminar categoría"
+              ? "Delete category"
               : porBorrar.tipo === "producto"
-                ? "Archivar producto"
-                : "Eliminar grupo"
+                ? "Archive product"
+                : "Delete group"
           }
           description={
             porBorrar.tipo === "producto"
-              ? `«${porBorrar.nombre}» sale de la carta. Los pedidos que ya lo incluían siguen enteros, y puedes devolverlo.`
+              ? `"${porBorrar.nombre}" will be removed from the menu. Existing orders that include it remain intact, and you can restore it.`
               : porBorrar.tipo === "categoria"
-                ? `Eliminar «${porBorrar.nombre}». Si tiene productos dentro, el servidor lo impedirá.`
-                : `Eliminar «${porBorrar.nombre}» y sus opciones. Los platos vinculados dejarán de ofrecerlo.`
+                ? `Delete "${porBorrar.nombre}". If it still contains products, the server will prevent deletion.`
+                : `Delete "${porBorrar.nombre}" and its options. Linked dishes will no longer offer it.`
           }
           onConfirm={confirmarBorrado}
           loading={

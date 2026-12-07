@@ -42,16 +42,16 @@ interface InvoiceDialogProps {
 
 /** Mismas reglas que valida la API, para no gastar un viaje en un error obvio. */
 function docNumberError(docType: DocType, value: string): string | null {
-  if (!value) return "Ingresa el número de documento";
-  if (docType === "dni" && !/^\d{8}$/.test(value)) return "El DNI son 8 dígitos";
+  if (!value) return "Enter document number";
+  if (docType === "dni" && !/^\d{8}$/.test(value)) return "DNI must be 8 digits";
   if (docType === "ruc") {
-    if (!/^\d{11}$/.test(value)) return "El RUC son 11 dígitos";
+    if (!/^\d{11}$/.test(value)) return "RUC must be 11 digits";
     if (!value.startsWith("10") && !value.startsWith("20")) {
-      return "El RUC debe empezar con 10 o 20";
+      return "RUC must start with 10 or 20";
     }
   }
   if (docType === "ce" && (value.length < 9 || value.length > 12)) {
-    return "El carné de extranjería tiene entre 9 y 12 caracteres";
+    return "Foreigner ID (CE) must be between 9 and 12 characters";
   }
   return null;
 }
@@ -101,7 +101,7 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
   };
 
   const docError = docNumberError(docType, docNumber);
-  const nameError = customerName.trim().length === 0 ? "Ingresa el nombre o la razón social" : null;
+  const nameError = customerName.trim().length === 0 ? "Enter customer name or business name" : null;
   const formIsValid = !docError && !nameError;
 
   const handleCreate = () => {
@@ -119,20 +119,20 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
       {
         onSuccess: (invoice) => {
           setIssued(invoice);
-          toast.success(`Comprobante ${invoice.numero_completo} emitido`);
+          toast.success(`Document ${invoice.numero_completo} issued`);
         },
         onError: (error: any) => {
           if (error?.code === "INVOICE_EXISTS") {
             toast.error(
-              "Esta venta ya tiene un comprobante emitido. Búscalo en Comprobantes: no hace falta emitir otro.",
+              "This sale already has an issued document. Find it in Invoices—no need to issue another.",
             );
             return;
           }
           if (error?.code === "ORDER_NOT_PAID") {
-            toast.error("La orden debe estar totalmente pagada antes de emitir el comprobante");
+            toast.error("The order must be paid in full before issuing a document");
             return;
           }
-          toast.error(error?.message || "No se pudo emitir el comprobante");
+          toast.error(error?.message || "Could not issue document");
         },
       },
     );
@@ -147,18 +147,18 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
         toast.success(
           actualizado
             ? `${actualizado.numero_completo}: ${actualizado.sunat_status_label}`
-            : "Comprobante declarado ante SUNAT",
+            : "Document submitted to SUNAT",
         );
       },
       onError: (error: any) => {
         if (error?.code === "INVOICE_PENDING_TICKET") {
           toast.warning(
-            "SUNAT ya lo está procesando. Consulta su estado desde la pantalla de Comprobantes.",
+            "SUNAT is already processing it. Check its status from the Invoices screen.",
           );
           return;
         }
         // Un 422 trae la descripción literal del rechazo de SUNAT.
-        toast.error(error?.message || "SUNAT no aceptó el comprobante");
+        toast.error(error?.message || "SUNAT did not accept the document");
       },
     });
   };
@@ -174,10 +174,10 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <CheckCircle2 className="h-5 w-5 text-green-600" />
-                Comprobante emitido
+                Document issued
               </DialogTitle>
               <DialogDescription>
-                Guarda este número: es el que identifica la venta ante SUNAT.
+                Save this number: it identifies the sale with SUNAT.
               </DialogDescription>
             </DialogHeader>
 
@@ -190,17 +190,17 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
                   {issued.numero_completo}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  Serie {issued.series} · Correlativo {issued.number}
+                  Series {issued.series} · Number {issued.number}
                 </p>
               </div>
 
               <div className="space-y-1 rounded-lg border p-3 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Cliente</span>
+                  <span className="text-muted-foreground">Customer</span>
                   <span className="text-right font-medium">{issued.customer_name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Documento</span>
+                  <span className="text-muted-foreground">Document</span>
                   <span className="uppercase">
                     {issued.customer_doc_type} {issued.customer_doc_number}
                   </span>
@@ -212,7 +212,7 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
                   </span>
                 </div>
                 <div className="flex items-center justify-between pt-1">
-                  <span className="text-muted-foreground">Estado ante SUNAT</span>
+                  <span className="text-muted-foreground">SUNAT Status</span>
                   <Badge
                     variant={
                       issued.sunat_status === "accepted" || issued.sunat_status === "observed"
@@ -229,8 +229,8 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
 
               {issued.sunat_status === "pending" && (
                 <p className="text-sm text-muted-foreground">
-                  El comprobante existe, pero todavía no se ha declarado. Puedes
-                  declararlo ahora o hacerlo después desde Comprobantes.
+                  The document exists, but has not been submitted yet. You can
+                  submit it now or later from Invoices.
                 </p>
               )}
             </div>
@@ -245,16 +245,16 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
                 }}
               >
                 <Receipt className="mr-2 h-4 w-4" />
-                Ver comprobantes
+                View invoices
               </Button>
               {issued.sunat_status === "pending" && (
                 <Button className="h-10" onClick={handleDeclarar} disabled={declarar.isPending}>
                   <Send className="mr-2 h-4 w-4" />
-                  {declarar.isPending ? "Declarando..." : "Declarar ante SUNAT"}
+                  {declarar.isPending ? "Submitting..." : "Submit to SUNAT"}
                 </Button>
               )}
               <Button variant="secondary" className="h-10" onClick={() => onOpenChange(false)}>
-                Cerrar
+                Close
               </Button>
             </DialogFooter>
           </>
@@ -262,34 +262,34 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
           /* ── Formulario ─────────────────────────────────────────────── */
           <>
             <DialogHeader>
-              <DialogTitle>Emitir comprobante</DialogTitle>
+              <DialogTitle>Issue tax document</DialogTitle>
               <DialogDescription>
-                Orden {payment.order_number ?? "—"} · {formatCurrency(payment.amount)} cobrados.
+                Order {payment.order_number ?? "—"} · {formatCurrency(payment.amount)} collected.
               </DialogDescription>
             </DialogHeader>
 
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="invoice-type">Tipo de comprobante</Label>
+                <Label htmlFor="invoice-type">Document type</Label>
                 <Select value={type} onValueChange={handleTypeChange}>
                   <SelectTrigger id="invoice-type" className="h-10">
-                    <SelectValue placeholder="Seleccionar tipo" />
+                    <SelectValue placeholder="Select type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="boleta">Boleta de venta</SelectItem>
-                    <SelectItem value="factura">Factura (exige RUC)</SelectItem>
+                    <SelectItem value="boleta">Sales Receipt (Boleta)</SelectItem>
+                    <SelectItem value="factura">Invoice (Factura — requires RUC)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="invoice-customer">
-                  {type === "factura" ? "Razón social" : "Nombre del cliente"}
+                  {type === "factura" ? "Business legal name" : "Customer name"}
                 </Label>
                 <Input
                   id="invoice-customer"
                   className="h-10"
-                  placeholder={type === "factura" ? "Empresa S.A.C." : "Nombre y apellidos"}
+                  placeholder={type === "factura" ? "Company S.A.C." : "Full name"}
                   value={customerName}
                   onBlur={() => setTouched(true)}
                   onChange={(e) => setCustomerName(e.target.value)}
@@ -304,7 +304,7 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
-                  <Label htmlFor="invoice-doc-type">Tipo de documento</Label>
+                  <Label htmlFor="invoice-doc-type">ID type</Label>
                   <Select
                     value={docType}
                     onValueChange={(value) => {
@@ -314,22 +314,22 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
                     disabled={type === "factura"}
                   >
                     <SelectTrigger id="invoice-doc-type" className="h-10">
-                      <SelectValue placeholder="Tipo de documento" />
+                      <SelectValue placeholder="ID type" />
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="dni">DNI</SelectItem>
                       <SelectItem value="ruc">RUC</SelectItem>
-                      <SelectItem value="ce">Carné de extranjería</SelectItem>
+                      <SelectItem value="ce">Foreigner ID (CE)</SelectItem>
                     </SelectContent>
                   </Select>
                   {type === "factura" && (
                     <p className="text-xs text-muted-foreground">
-                      La factura solo se emite con RUC.
+                      Invoices (Factura) can only be issued with an 11-digit RUC.
                     </p>
                   )}
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="invoice-doc-number">Número de documento</Label>
+                  <Label htmlFor="invoice-doc-number">ID number</Label>
                   <Input
                     id="invoice-doc-number"
                     className="h-10"
@@ -361,10 +361,10 @@ export function InvoiceDialog({ open, onOpenChange, payment }: InvoiceDialogProp
 
             <DialogFooter>
               <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)}>
-                Cancelar
+                Cancel
               </Button>
               <Button className="h-10" onClick={handleCreate} disabled={createInvoice.isPending}>
-                {createInvoice.isPending ? "Emitiendo..." : "Emitir comprobante"}
+                {createInvoice.isPending ? "Issuing..." : "Issue document"}
               </Button>
             </DialogFooter>
           </>

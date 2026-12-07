@@ -78,21 +78,21 @@ export function BulkInspector({
       const res = await bulk.mutateAsync({ ids, patch: { isAvailable: destino } });
       toast.success(
         destino
-          ? `${res.updated} ${res.updated === 1 ? "plato vuelve" : "platos vuelven"} a la carta`
-          : `${res.updated} ${res.updated === 1 ? "plato marcado" : "platos marcados"} como agotado`,
+          ? `${res.updated} ${res.updated === 1 ? "dish returned" : "dishes returned"} to the menu`
+          : `${res.updated} ${res.updated === 1 ? "dish marked" : "dishes marked"} as sold out`,
         {
           description: destino
-            ? "Los comensales ya pueden pedirlos."
-            : "Los comensales y el POS dejan de verlos.",
+            ? "Diners can order them again."
+            : "Diners and POS can no longer see them.",
           action: {
-            label: "Deshacer",
+            label: "Undo",
             onClick: () => restaurarDisponibilidad(previos),
           },
         },
       );
     } catch (err: any) {
-      toast.error("No se pudo aplicar el cambio", {
-        description: err?.message ?? "No se ha modificado ningún plato.",
+      toast.error("Could not apply change", {
+        description: err?.message ?? "No dishes were modified.",
       });
     }
   };
@@ -106,9 +106,9 @@ export function BulkInspector({
       for (const [estado, grupo] of porEstado) {
         await bulk.mutateAsync({ ids: grupo, patch: { isAvailable: estado } });
       }
-      toast.success("Deshecho");
+      toast.success("Undone");
     } catch (err: any) {
-      toast.error("No se pudo deshacer del todo", { description: err?.message });
+      toast.error("Could not undo completely", { description: err?.message });
     }
   };
 
@@ -124,9 +124,9 @@ export function BulkInspector({
         patch: { categoryId: categoriaDestino },
       });
       const destino = categorias.find((c) => c.id === categoriaDestino)?.name ?? "";
-      toast.success(`${res.updated} en «${destino}»`, {
+      toast.success(`${res.updated} moved to "${destino}"`, {
         action: {
-          label: "Deshacer",
+          label: "Undo",
           onClick: async () => {
             const porCategoria = new Map<string, string[]>();
             for (const [id, cat] of previos) {
@@ -135,13 +135,13 @@ export function BulkInspector({
             for (const [cat, grupo] of porCategoria) {
               await bulk.mutateAsync({ ids: grupo, patch: { categoryId: cat } });
             }
-            toast.success("Deshecho");
+            toast.success("Undone");
           },
         },
       });
       setAbierta(null);
     } catch (err: any) {
-      toast.error("No se pudo mover", { description: err?.message });
+      toast.error("Could not move items", { description: err?.message });
     }
   };
 
@@ -169,7 +169,7 @@ export function BulkInspector({
 
   const aplicarPrecio = async () => {
     if (valorEntero === null) {
-      toast.error("Escribe un número");
+      toast.error("Enter a number");
       return;
     }
     const previos = new Map(seleccionados.map((p) => [p.id, p.price]));
@@ -178,10 +178,10 @@ export function BulkInspector({
         ids,
         patch: { price: { mode: modoPrecio, value: valorEntero } },
       });
-      toast.success(`Precio actualizado en ${res.updated}`, {
-        description: "Queda traza de cada importe anterior en la auditoría.",
+      toast.success(`Price updated on ${res.updated}`, {
+        description: "Previous amounts remain recorded in the audit log.",
         action: {
-          label: "Deshacer",
+          label: "Undo",
           onClick: async () => {
             const porPrecio = new Map<number, string[]>();
             for (const [id, precio] of previos) {
@@ -193,14 +193,14 @@ export function BulkInspector({
                 patch: { price: { mode: "set", value: precio } },
               });
             }
-            toast.success("Precios restaurados");
+            toast.success("Prices restored");
           },
         },
       });
       setAbierta(null);
       setValorPrecio("");
     } catch (err: any) {
-      toast.error("No se pudo cambiar el precio", { description: err?.message });
+      toast.error("Could not update price", { description: err?.message });
     }
   };
 
@@ -212,41 +212,41 @@ export function BulkInspector({
     try {
       const res = await vincularLote.mutateAsync({ ids, groupId: grupoDestino });
       if (res.linked.length === 0) {
-        toast.info(`Todos ya tenían «${res.groupName}»`);
+        toast.info(`All selected items already have "${res.groupName}"`);
       } else {
         toast.success(
-          `«${res.groupName}» añadido a ${res.linked.length} ${
-            res.linked.length === 1 ? "plato" : "platos"
+          `"${res.groupName}" added to ${res.linked.length} ${
+            res.linked.length === 1 ? "dish" : "dishes"
           }`,
           {
             description:
               res.alreadyLinked > 0
-                ? `${res.alreadyLinked} ya lo tenían y no se han tocado.`
+                ? `${res.alreadyLinked} already had it and were left unchanged.`
                 : undefined,
           },
         );
       }
       setAbierta(null);
     } catch (err: any) {
-      toast.error("No se pudo vincular", { description: err?.message });
+      toast.error("Could not link group", { description: err?.message });
     }
   };
 
   // --- Eliminar --------------------------------------------------------------
 
   const [confirmacion, setConfirmacion] = useState("");
-  const PALABRA = "ELIMINAR";
+  const PALABRA = "DELETE";
 
   const eliminar = async () => {
     try {
       const res = await borrarLote.mutateAsync({ ids });
-      toast.success(`${res.changed} ${res.changed === 1 ? "producto archivado" : "productos archivados"}`, {
-        description: "Salen de la carta. Los pedidos antiguos los conservan.",
+      toast.success(`${res.changed} ${res.changed === 1 ? "product archived" : "products archived"}`, {
+        description: "Removed from the menu. Past orders keep them intact.",
         action: {
-          label: "Deshacer",
+          label: "Undo",
           onClick: async () => {
             await borrarLote.mutateAsync({ ids, restore: true });
-            toast.success("Devueltos a la carta");
+            toast.success("Returned to menu");
           },
         },
       });
@@ -254,7 +254,7 @@ export function BulkInspector({
       setConfirmacion("");
       onLimpiar();
     } catch (err: any) {
-      toast.error("No se pudo eliminar", { description: err?.message });
+      toast.error("Could not archive items", { description: err?.message });
     }
   };
 
@@ -271,45 +271,45 @@ export function BulkInspector({
     {
       clave: "agotar",
       icono: EyeOff,
-      label: agotados === seleccionados.length ? "Devolver a la carta" : "Marcar agotados",
+      label: agotados === seleccionados.length ? "Return to menu" : "Mark sold out",
       pista:
         agotados === seleccionados.length
-          ? "Vuelven a poder pedirse"
+          ? "Make available to order again"
           : disponibles === seleccionados.length
-            ? "Salen de la carta hasta que los repongas"
-            : `${disponibles} disponibles y ${agotados} agotados ahora mismo`,
+            ? "Hidden from the menu until you restock"
+            : `${disponibles} available and ${agotados} sold out right now`,
       tono: "text-amber-500",
       permitida: puedeEditar,
     },
     {
       clave: "categoria",
       icono: Layers,
-      label: "Mover de categoría",
-      pista: "Cambia dónde aparecen en la carta",
+      label: "Move to category",
+      pista: "Change where they appear on the menu",
       tono: "text-blue-500",
       permitida: puedeEditar,
     },
     {
       clave: "precio",
       icono: Zap,
-      label: "Ajustar precio",
-      pista: "Porcentaje, importe fijo o precio igual para todos",
+      label: "Adjust price",
+      pista: "Percentage, fixed amount, or same price for all",
       tono: "text-violet-500",
       permitida: puedeEditar,
     },
     {
       clave: "vincular",
       icono: Link2,
-      label: "Vincular un grupo",
-      pista: "Añade el mismo modificador a todos",
+      label: "Link a group",
+      pista: "Add the same modifier group to all",
       tono: "text-violet-500",
       permitida: puedeEditar && grupos.length > 0,
     },
     {
       clave: "eliminar",
       icono: Trash2,
-      label: "Eliminar",
-      pista: "Pide confirmación escrita",
+      label: "Archive",
+      pista: "Requires typed confirmation",
       tono: "text-destructive",
       permitida: puedeBorrar,
     },
@@ -321,10 +321,10 @@ export function BulkInspector({
     <div className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl bg-primary/5">
       <div className="shrink-0 px-4 pt-4">
         <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-primary">
-          Selección
+          Selection
         </p>
         <h3 className="mt-2 text-2xl font-extrabold leading-tight tracking-tight">
-          {seleccionados.length} {seleccionados.length === 1 ? "producto" : "productos"}
+          {seleccionados.length} {seleccionados.length === 1 ? "product" : "products"}
         </h3>
         <p className="mt-1.5 line-clamp-2 text-[12.5px] text-muted-foreground">
           {describirSeleccion(nombres)}
@@ -336,7 +336,7 @@ export function BulkInspector({
               onClick={onSeleccionarTodaLaCategoria}
               className="h-7 rounded-[9px] bg-muted px-2.5 text-[11.5px] font-semibold transition-colors hover:bg-muted/70"
             >
-              Seleccionar todo «{categoriaActual.name}»
+              Select all "{categoriaActual.name}"
             </button>
           )}
           <button
@@ -344,7 +344,7 @@ export function BulkInspector({
             onClick={onLimpiar}
             className="h-7 rounded-[9px] px-2.5 text-[11.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
           >
-            Limpiar
+            Clear
           </button>
         </div>
       </div>
@@ -387,7 +387,7 @@ export function BulkInspector({
 
             {visibles.length === 0 && (
               <p className="rounded-xl bg-muted/60 px-3 py-4 text-center text-[12px] text-muted-foreground">
-                Tu rol puede consultar la carta, pero no modificarla.
+                Your role can view the menu, but cannot edit it.
               </p>
             )}
           </div>
@@ -399,15 +399,15 @@ export function BulkInspector({
               className="mb-3 flex items-center gap-1 text-[11.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
-              Volver
+              Back
             </button>
 
             {abierta === "categoria" && (
               <div className="space-y-3">
-                <Label>Nueva categoría</Label>
+                <Label>New category</Label>
                 <Select value={categoriaDestino} onValueChange={setCategoriaDestino}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Elige categoría" />
+                    <SelectValue placeholder="Choose category" />
                   </SelectTrigger>
                   <SelectContent>
                     {categorias.map((c) => (
@@ -423,7 +423,7 @@ export function BulkInspector({
                   disabled={!categoriaDestino || trabajando}
                   onClick={mover}
                 >
-                  Mover {seleccionados.length}
+                  Move {seleccionados.length}
                 </Button>
               </div>
             )}
@@ -433,9 +433,9 @@ export function BulkInspector({
                 <div className="grid grid-cols-3 gap-1.5">
                   {(
                     [
-                      ["percent", "Porcentaje"],
-                      ["delta", "Sumar S/"],
-                      ["set", "Precio fijo"],
+                      ["percent", "Percentage"],
+                      ["delta", "Add S/"],
+                      ["set", "Fixed price"],
                     ] as const
                   ).map(([modo, texto]) => (
                     <button
@@ -455,10 +455,10 @@ export function BulkInspector({
                 <div className="space-y-1.5">
                   <Label htmlFor="bulk-precio">
                     {modoPrecio === "percent"
-                      ? "Porcentaje (usa negativo para bajar)"
+                      ? "Percentage (use negative to decrease)"
                       : modoPrecio === "delta"
-                        ? "Importe a sumar (negativo para restar)"
-                        : "Precio para todos"}
+                        ? "Amount to add (negative to subtract)"
+                        : "Price for all"}
                   </Label>
                   <Input
                     id="bulk-precio"
@@ -494,28 +494,28 @@ export function BulkInspector({
                   disabled={valorEntero === null || trabajando}
                   onClick={aplicarPrecio}
                 >
-                  Aplicar a {seleccionados.length}
+                  Apply to {seleccionados.length}
                 </Button>
               </div>
             )}
 
             {abierta === "vincular" && (
               <div className="space-y-3">
-                <Label>Grupo de modificadores</Label>
+                <Label>Modifier group</Label>
                 <Select value={grupoDestino} onValueChange={setGrupoDestino}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Elige un grupo" />
+                    <SelectValue placeholder="Choose a group" />
                   </SelectTrigger>
                   <SelectContent>
                     {grupos.map((g: any) => (
                       <SelectItem key={g.id} value={g.id}>
-                        {g.name} · {g.modifiers?.length ?? 0} opciones
+                        {g.name} · {g.modifiers?.length ?? 0} options
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
                 <p className="text-[11px] text-muted-foreground">
-                  Los que ya lo tengan se quedan igual: no se duplica.
+                  Items that already have it remain unchanged—no duplicates.
                 </p>
                 <Button
                   size="sm"
@@ -523,7 +523,7 @@ export function BulkInspector({
                   disabled={!grupoDestino || trabajando}
                   onClick={vincular}
                 >
-                  Vincular a {seleccionados.length}
+                  Link to {seleccionados.length}
                 </Button>
               </div>
             )}
@@ -531,14 +531,14 @@ export function BulkInspector({
             {abierta === "eliminar" && (
               <div className="space-y-3">
                 <p className="text-[12.5px] leading-snug text-muted-foreground">
-                  Vas a archivar <strong className="text-foreground">{seleccionados.length}</strong>{" "}
-                  {seleccionados.length === 1 ? "producto" : "productos"}. Salen de la
-                  carta, pero los pedidos que ya los incluían siguen enteros.
+                  You are about to archive <strong className="text-foreground">{seleccionados.length}</strong>{" "}
+                  {seleccionados.length === 1 ? "product" : "products"}. They will be removed
+                  from the menu, but existing orders keep them intact.
                 </p>
                 <div className="space-y-1.5">
                   <Label htmlFor="bulk-confirm">
-                    Escribe <span className="font-mono font-bold">{PALABRA}</span> para
-                    confirmar
+                    Type <span className="font-mono font-bold">{PALABRA}</span> to
+                    confirm
                   </Label>
                   <Input
                     id="bulk-confirm"
@@ -554,7 +554,7 @@ export function BulkInspector({
                   disabled={confirmacion !== PALABRA || trabajando}
                   onClick={eliminar}
                 >
-                  Archivar {seleccionados.length}
+                  Archive {seleccionados.length}
                 </Button>
               </div>
             )}

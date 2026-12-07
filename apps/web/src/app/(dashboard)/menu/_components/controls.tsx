@@ -111,7 +111,7 @@ export function CasillaCabecera({
       role="checkbox"
       aria-checked={estado === "todo" ? true : estado === "parcial" ? "mixed" : false}
       aria-label={
-        estado === "todo" ? "Quitar la selección de todo lo visible" : "Seleccionar todo lo visible"
+        estado === "todo" ? "Deselect all visible items" : "Select all visible items"
       }
       disabled={disabled}
       onClick={onChange}

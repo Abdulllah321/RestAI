@@ -64,16 +64,16 @@ export function InvoiceFilters({
     <div className="space-y-4 rounded-xl border p-4">
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <div className="space-y-2">
-          <Label htmlFor="invoices-type">Tipo</Label>
+          <Label htmlFor="invoices-type">Type</Label>
           <Select
             value={type}
             onValueChange={(value) => onTypeChange(value as InvoiceType | "all")}
           >
             <SelectTrigger id="invoices-type" className="h-10">
-              <SelectValue placeholder="Todos los tipos" />
+              <SelectValue placeholder="All types" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los tipos</SelectItem>
+              <SelectItem value="all">All types</SelectItem>
               {TYPES.map((t) => (
                 <SelectItem key={t} value={t}>
                   {INVOICE_TYPE_LABELS[t]}
@@ -84,16 +84,16 @@ export function InvoiceFilters({
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="invoices-status">Estado ante SUNAT</Label>
+          <Label htmlFor="invoices-status">SUNAT Status</Label>
           <Select
             value={sunatStatus}
             onValueChange={(value) => onStatusChange(value as SunatStatus | "all")}
           >
             <SelectTrigger id="invoices-status" className="h-10">
-              <SelectValue placeholder="Todos los estados" />
+              <SelectValue placeholder="All statuses" />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Todos los estados</SelectItem>
+              <SelectItem value="all">All statuses</SelectItem>
               {STATUSES.map((s) => (
                 <SelectItem key={s} value={s}>
                   {SUNAT_STATUS_LABELS[s]}
@@ -105,7 +105,7 @@ export function InvoiceFilters({
 
         {/* Fechas civiles peruanas: el día operativo del local, no el del navegador. */}
         <div className="space-y-2">
-          <Label htmlFor="invoices-start">Desde</Label>
+          <Label htmlFor="invoices-start">From</Label>
           <DatePicker
             id="invoices-start"
             value={startDate}
@@ -114,7 +114,7 @@ export function InvoiceFilters({
           />
         </div>
         <div className="space-y-2">
-          <Label htmlFor="invoices-end">Hasta</Label>
+          <Label htmlFor="invoices-end">To</Label>
           <DatePicker
             id="invoices-end"
             value={endDate}
@@ -125,15 +125,15 @@ export function InvoiceFilters({
 
         {/* El campo va dentro del label: SearchInput no expone `id`. */}
         <Label className="block space-y-2">
-          <span className="block">Buscar</span>
+          <span className="block">Search</span>
           <SearchInput
             value={search}
             onChange={onSearchChange}
-            placeholder="Número, cliente o documento..."
+            placeholder="Number, customer, or ID..."
           />
           <span className="block text-xs font-normal text-muted-foreground">
-            Filtra los comprobantes de la página actual. La exportación sí
-            abarca todo el rango de fechas.
+            Filters documents on the current page. Export includes the entire
+            date range.
           </span>
         </Label>
       </div>
@@ -146,7 +146,7 @@ export function InvoiceFilters({
           className="h-10"
           onClick={() => onRangeChange(limaTodayRange())}
         >
-          Hoy
+          Today
         </Button>
         <Button
           type="button"
@@ -155,7 +155,7 @@ export function InvoiceFilters({
           className="h-10"
           onClick={() => onRangeChange(limaLastDaysRange(7))}
         >
-          Últimos 7 días
+          Last 7 days
         </Button>
         <Button
           type="button"
@@ -164,7 +164,7 @@ export function InvoiceFilters({
           className="h-10"
           onClick={() => onRangeChange(limaCurrentMonthRange())}
         >
-          Este mes
+          This month
         </Button>
         <Button
           type="button"
@@ -175,7 +175,7 @@ export function InvoiceFilters({
           disabled={exportDisabled || exporting}
         >
           <Download className="mr-2 h-4 w-4" />
-          {exporting ? "Preparando..." : "Exportar CSV"}
+          {exporting ? "Preparing..." : "Export CSV"}
         </Button>
       </div>
     </div>

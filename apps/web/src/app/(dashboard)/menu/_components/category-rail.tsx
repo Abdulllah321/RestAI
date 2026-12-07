@@ -53,7 +53,7 @@ export function CategoryChips({
 
   return (
     <div className="flex gap-1.5 overflow-x-auto pb-1 lg:hidden">
-      {chip("all", "Todas", productos.length)}
+      {chip("all", "All", productos.length)}
       {categorias.map((c: any) => chip(c.id, c.name, conteo.get(c.id) ?? 0))}
     </div>
   );
@@ -115,7 +115,7 @@ export function CategoryRail({
   return (
     <div className="flex min-h-0 flex-col gap-0.5">
       <p className="mb-2 ml-2.5 text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-        Categorías
+        Categories
       </p>
 
       <button
@@ -123,7 +123,7 @@ export function CategoryRail({
         onClick={() => onSeleccionar("all")}
         className={fila(seleccionada === "all")}
       >
-        <span className="min-w-0 flex-1 truncate text-left">Todas</span>
+        <span className="min-w-0 flex-1 truncate text-left">All</span>
         <span className="text-[11.5px] font-bold tabular-nums text-muted-foreground">
           {productos.length}
         </span>
@@ -148,7 +148,7 @@ export function CategoryRail({
                 <button
                   type="button"
                   {...reorden.manija(cat.id)}
-                  aria-label={`Mover ${cat.name}`}
+                  aria-label={`Move ${cat.name}`}
                   className="flex h-[34px] w-4 shrink-0 cursor-grab items-center justify-center text-muted-foreground/40 hover:text-muted-foreground active:cursor-grabbing"
                 >
                   <GripVertical className="h-3.5 w-3.5" />
@@ -176,7 +176,7 @@ export function CategoryRail({
                   {puedeEditar && (
                     <button
                       type="button"
-                      aria-label={`Editar ${cat.name}`}
+                      aria-label={`Edit ${cat.name}`}
                       onClick={() => onEditar(cat)}
                       className="p-1 text-muted-foreground transition-colors hover:text-foreground"
                     >
@@ -186,7 +186,7 @@ export function CategoryRail({
                   {puedeBorrar && (
                     <button
                       type="button"
-                      aria-label={`Eliminar ${cat.name}`}
+                      aria-label={`Delete ${cat.name}`}
                       onClick={() => onBorrar(cat)}
                       className="p-1 text-muted-foreground transition-colors hover:text-destructive"
                     >
@@ -207,18 +207,18 @@ export function CategoryRail({
           className="mt-1 flex h-[34px] items-center gap-2 rounded-[10px] border border-dashed border-border px-2.5 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <Plus className="h-3 w-3" />
-          Nueva categoría
+          New category
         </button>
       )}
 
       {agotados > 0 && (
         <div className="mt-3 rounded-xl bg-amber-500/10 p-3">
           <p className="text-xs font-bold text-amber-600 dark:text-amber-400">
-            {agotados} {agotados === 1 ? "producto agotado" : "productos agotados"}
+            {agotados} {agotados === 1 ? "sold out item" : "sold out items"}
           </p>
           <p className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
-            Se ocultan de la carta pero siguen aquí. Vuelven cuando los repongas: no
-            hay nada que lo haga solo por la mañana.
+            Hidden from the diner menu, but still listed here. They return when
+            you restock them—they don't reset automatically overnight.
           </p>
         </div>
       )}

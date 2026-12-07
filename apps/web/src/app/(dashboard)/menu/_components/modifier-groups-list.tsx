@@ -26,10 +26,10 @@ export function ModifierGroupsList({
     return (
       <div className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-muted/25 py-16 text-center">
         <Settings2 className="h-7 w-7 text-muted-foreground/50" />
-        <p className="text-sm text-muted-foreground">Ningún grupo cumple lo que has pedido</p>
+        <p className="text-sm text-muted-foreground">No groups match your filters</p>
         <p className="max-w-xs text-xs text-muted-foreground/70">
-          Los modificadores son lo que el comensal elige sin cambiar de plato: el
-          término de la carne, la guarnición, los extras.
+          Modifiers are options diners pick without changing the dish: meat
+          doneness, sides, or extras.
         </p>
       </div>
     );
@@ -63,7 +63,7 @@ export function ModifierGroupsList({
                     : "bg-muted text-muted-foreground"
                 }`}
               >
-                {obligatorio ? "Obligatorio" : "Opcional"}
+                {obligatorio ? "Required" : "Optional"}
               </span>
               <span className="shrink-0 text-xs text-muted-foreground">
                 {describirRegla(g)}
@@ -75,8 +75,8 @@ export function ModifierGroupsList({
                 }`}
               >
                 {usos === 0
-                  ? "Sin usar"
-                  : `${usos} ${usos === 1 ? "producto" : "productos"}`}
+                  ? "Unused"
+                  : `${usos} ${usos === 1 ? "product" : "products"}`}
               </span>
               <ChevronRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
             </div>
@@ -84,7 +84,7 @@ export function ModifierGroupsList({
             <div className="mt-2.5 flex flex-wrap gap-1.5">
               {opciones.length === 0 ? (
                 <span className="text-[11.5px] text-amber-500">
-                  Sin opciones: el comensal no puede completarlo.
+                  No options: diners won't be able to complete this group.
                 </span>
               ) : (
                 opciones.map((o: any) => (

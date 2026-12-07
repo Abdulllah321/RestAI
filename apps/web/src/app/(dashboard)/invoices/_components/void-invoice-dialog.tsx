@@ -37,9 +37,9 @@ const MAX_MOTIVO = 250;
 type Via = "auto" | "baja" | "nota_credito";
 
 const VIA_LABELS: Record<string, string> = {
-  baja: "comunicación de baja",
-  nota_credito: "nota de crédito",
-  local: "anulación local (nunca llegó a SUNAT)",
+  baja: "void notice (Comunicación de baja)",
+  nota_credito: "Credit Note",
+  local: "local void (never sent to SUNAT)",
 };
 
 interface VoidInvoiceDialogProps {
@@ -92,22 +92,22 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
         onSuccess: (data) => {
           setConfirmOpen(false);
           setResult(data);
-          toast.success(`${invoice.numero_completo} anulado`);
+          toast.success(`${invoice.numero_completo} voided`);
         },
         onError: (error: any) => {
           setConfirmOpen(false);
           if (error?.code === "INVOICE_ALREADY_VOIDED") {
-            toast.error("Este comprobante ya estaba anulado");
+            toast.error("This document was already voided");
             return;
           }
           if (error?.code === "INVOICE_NOT_DECLARED") {
             toast.error(
-              "SUNAT no ha aceptado el comprobante: decláralo o reintenta el envío antes de anularlo",
+              "SUNAT has not accepted this document: submit it or retry sending before voiding",
             );
             return;
           }
           // Un 422 trae la descripción literal del rechazo de SUNAT.
-          toast.error(error?.message || "SUNAT no aceptó la anulación");
+          toast.error(error?.message || "SUNAT did not accept the void request");
         },
       },
     );
@@ -125,11 +125,11 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-green-600" />
-                  Comprobante anulado
+                  Document voided
                 </DialogTitle>
                 <DialogDescription>
-                  Se anuló {invoice.numero_completo} por{" "}
-                  {VIA_LABELS[result.via ?? ""] ?? "la vía que correspondía"}.
+                  Voided {invoice.numero_completo} via{" "}
+                  {VIA_LABELS[result.via ?? ""] ?? "the appropriate method"}.
                 </DialogDescription>
               </DialogHeader>
 
@@ -141,7 +141,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
                 {result.nota && (
                   <div className="rounded-lg border bg-muted/40 p-3">
                     <p className="text-xs uppercase tracking-wider text-muted-foreground">
-                      Nota de crédito emitida
+                      Credit Note issued
                     </p>
                     <p className="mt-1 text-xl font-bold tabular-nums">
                       {result.nota.numero_completo}
@@ -157,7 +157,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
 
                 {result.invoice && (
                   <div className="flex items-center justify-between rounded-lg border p-3">
-                    <span className="text-muted-foreground">Estado del comprobante</span>
+                    <span className="text-muted-foreground">Document status</span>
                     <SunatStatusBadge
                       status={result.invoice.sunat_status}
                       label={result.invoice.sunat_status_label}
@@ -168,7 +168,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
 
               <DialogFooter>
                 <Button className="h-10" onClick={() => onOpenChange(false)}>
-                  Entendido
+                  Got it
                 </Button>
               </DialogFooter>
             </>
@@ -176,7 +176,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
             /* ── Formulario ──────────────────────────────────────────── */
             <>
               <DialogHeader>
-                <DialogTitle>Anular comprobante</DialogTitle>
+                <DialogTitle>Void document</DialogTitle>
                 <DialogDescription>
                   {INVOICE_TYPE_LABELS[invoice.type]} {invoice.numero_completo} ·{" "}
                   {invoice.customer_name} · {formatCurrency(invoice.total)}
@@ -185,7 +185,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
 
               <div className="space-y-4">
                 <div className="space-y-2">
-                  <Label htmlFor="invoice-motivo">Motivo de la anulación</Label>
+                  <Label htmlFor="invoice-motivo">Void reason</Label>
                   <textarea
                     id="invoice-motivo"
                     rows={3}
@@ -195,35 +195,35 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
                     onChange={(e) => setMotivo(e.target.value)}
                     aria-invalid={touched && !motivoIsValid}
                     aria-describedby="invoice-motivo-help"
-                    placeholder="Ej. el cliente entregó un RUC equivocado"
+                    placeholder="e.g., customer provided an incorrect RUC"
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <p id="invoice-motivo-help" className="text-xs text-muted-foreground">
-                    Mínimo {MIN_MOTIVO} caracteres. Viaja a SUNAT dentro de la baja o
-                    de la nota de crédito. {trimmed.length}/{MAX_MOTIVO}
+                    Minimum {MIN_MOTIVO} characters. Sent to SUNAT inside the void
+                    notice or Credit Note. {trimmed.length}/{MAX_MOTIVO}
                   </p>
                   {touched && !motivoIsValid && (
                     <p role="alert" className="text-xs text-destructive">
-                      Escribe un motivo de al menos {MIN_MOTIVO} caracteres.
+                      Enter a reason of at least {MIN_MOTIVO} characters.
                     </p>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="invoice-via">Vía de anulación</Label>
+                  <Label htmlFor="invoice-via">Void method</Label>
                   <Select value={via} onValueChange={(value) => setVia(value as Via)}>
                     <SelectTrigger id="invoice-via" className="h-10">
-                      <SelectValue placeholder="Automática" />
+                      <SelectValue placeholder="Automatic" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="auto">Automática (recomendada)</SelectItem>
-                      <SelectItem value="baja">Comunicación de baja</SelectItem>
-                      <SelectItem value="nota_credito">Nota de crédito</SelectItem>
+                      <SelectItem value="auto">Automatic (recommended)</SelectItem>
+                      <SelectItem value="baja">Void Notice (Comunicación de baja)</SelectItem>
+                      <SelectItem value="nota_credito">Credit Note</SelectItem>
                     </SelectContent>
                   </Select>
                   <p className="text-xs text-muted-foreground">
-                    En automático se elige la vía que exige SUNAT según el tipo de
-                    comprobante, su estado y el plazo. Cámbialo solo si sabes por qué.
+                    Automatic chooses the method required by SUNAT based on document
+                    type, status, and deadline. Only change this if you know why.
                   </p>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
                   onClick={() => onOpenChange(false)}
                   disabled={voidInvoice.isPending}
                 >
-                  Cancelar
+                  Cancel
                 </Button>
                 <Button
                   variant="destructive"
@@ -243,7 +243,7 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
                   onClick={handleContinue}
                   disabled={voidInvoice.isPending}
                 >
-                  Anular comprobante
+                  Void document
                 </Button>
               </DialogFooter>
             </>
@@ -254,13 +254,13 @@ export function VoidInvoiceDialog({ open, onOpenChange, invoice }: VoidInvoiceDi
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title={`¿Anular ${invoice.numero_completo}?`}
+        title={`Void ${invoice.numero_completo}?`}
         description={
-          "La anulación se comunica a SUNAT y no se puede deshacer. " +
-          "Si el comprobante ya fue aceptado, se emitirá una nota de crédito o una comunicación de baja, " +
-          "que consume su propio correlativo."
+          "Voiding is reported to SUNAT and cannot be undone. " +
+          "If the document was already accepted, a Credit Note or Void Notice will be issued, " +
+          "which consumes its own sequential number."
         }
-        confirmLabel="Sí, anular"
+        confirmLabel="Yes, void"
         loading={voidInvoice.isPending}
         onConfirm={handleConfirm}
       />

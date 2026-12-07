@@ -104,12 +104,12 @@ export interface DefinicionFiltro {
  * ticket. Sin este filtro hay que ir mirándolos de uno en uno.
  */
 export const FILTROS: readonly DefinicionFiltro[] = [
-  { clave: "todos", label: "Todos" },
-  { clave: "disponibles", label: "Disponibles", punto: "verde" },
-  { clave: "agotados", label: "Agotados", punto: "ambar" },
-  { clave: "sin-foto", label: "Sin foto" },
-  { clave: "sin-prep", label: "Sin tiempo de prep" },
-  { clave: "sin-modificadores", label: "Sin modificadores" },
+  { clave: "todos", label: "All" },
+  { clave: "disponibles", label: "Available", punto: "verde" },
+  { clave: "agotados", label: "Sold out", punto: "ambar" },
+  { clave: "sin-foto", label: "No photo" },
+  { clave: "sin-prep", label: "No prep time" },
+  { clave: "sin-modificadores", label: "No modifiers" },
 ];
 
 export function cumpleFiltro(p: Producto, clave: ClaveFiltro): boolean {
@@ -192,11 +192,11 @@ export function filtrarProductos({
 export type ClaveOrden = "carta" | "nombre" | "precio-desc" | "precio-asc" | "prep-desc";
 
 export const ORDENES: readonly { clave: ClaveOrden; label: string }[] = [
-  { clave: "carta", label: "Posición en la carta" },
-  { clave: "nombre", label: "Nombre (A-Z)" },
-  { clave: "precio-desc", label: "Precio: mayor primero" },
-  { clave: "precio-asc", label: "Precio: menor primero" },
-  { clave: "prep-desc", label: "Tarda más en salir" },
+  { clave: "carta", label: "Menu order" },
+  { clave: "nombre", label: "Name (A-Z)" },
+  { clave: "precio-desc", label: "Price: high to low" },
+  { clave: "precio-asc", label: "Price: low to high" },
+  { clave: "prep-desc", label: "Longest prep time" },
 ];
 
 /**
@@ -282,12 +282,12 @@ export function alternarTodosVisibles(
   return [...set];
 }
 
-/** "Ceviche clásico · Ceviche mixto · Arroz con mariscos" — y "y 4 más". */
+/** "Classic Ceviche · Mixed Ceviche · Seafood Rice" — and "and 4 more". */
 export function describirSeleccion(nombres: string[], tope = 3): string {
   if (nombres.length === 0) return "";
   if (nombres.length <= tope) return nombres.join(" · ");
   const resto = nombres.length - tope;
-  return `${nombres.slice(0, tope).join(" · ")} y ${resto} más`;
+  return `${nombres.slice(0, tope).join(" · ")} and ${resto} more`;
 }
 
 // ---------------------------------------------------------------------------
@@ -306,12 +306,12 @@ export function describirRegla(grupo: ModifierGroup): string {
   const max = maximumAllowed(grupo);
 
   if (min === 0) {
-    if (max === null) return "Las que quiera";
-    return max === 1 ? "Como mucho 1" : `Hasta ${max}`;
+    if (max === null) return "Any";
+    return max === 1 ? "Up to 1" : `Up to ${max}`;
   }
-  if (max === null) return min === 1 ? "Al menos 1" : `Al menos ${min}`;
-  if (min === max) return `Elige ${min}`;
-  return `Entre ${min} y ${max}`;
+  if (max === null) return min === 1 ? "At least 1" : `At least ${min}`;
+  if (min === max) return `Choose ${min}`;
+  return `Between ${min} and ${max}`;
 }
 
 /** ¿El grupo obliga a elegir? Es lo que separa "Obligatorio" de "Opcional". */

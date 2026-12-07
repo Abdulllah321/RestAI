@@ -32,7 +32,7 @@ export function SortMenu({
           className="flex h-[30px] items-center gap-1.5 rounded-[9px] bg-muted px-2.5 text-[12.5px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <SlidersHorizontal className="h-3.5 w-3.5" />
-          {actual?.label ?? "Ordenar"}
+          {actual?.label ?? "Sort"}
         </button>
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-1.5">
@@ -54,7 +54,7 @@ export function SortMenu({
           </button>
         ))}
         <p className="mt-1 border-t border-border/60 px-2.5 pb-1 pt-2 text-[11px] leading-snug text-muted-foreground">
-          Cambia cómo lo ves aquí. Lo que ve el comensal sigue igual.
+          Changes how you view items here. Diners still see the menu order.
         </p>
       </PopoverContent>
     </Popover>

@@ -66,17 +66,17 @@ export function PaymentSummary({ summary, isLoading }: PaymentSummaryProps) {
   return (
     <div className="grid grid-cols-2 gap-4 md:grid-cols-4 xl:grid-cols-7">
       <Tile
-        label="Total cobrado hoy"
+        label="Collected today"
         value={formatCurrency(summary?.grandTotal ?? 0)}
-        hint={`${summary?.totalCount ?? 0} cobros`}
+        hint={`${summary?.totalCount ?? 0} payments`}
       />
       <Tile
-        label="Efectivo"
+        label="Cash"
         value={formatCurrency(methodTotal(summary, "cash"))}
         icon={<Banknote className="h-3 w-3" />}
       />
       <Tile
-        label="Tarjeta"
+        label="Card"
         value={formatCurrency(methodTotal(summary, "card"))}
         icon={<CreditCard className="h-3 w-3" />}
       />
@@ -87,18 +87,18 @@ export function PaymentSummary({ summary, isLoading }: PaymentSummaryProps) {
         )}
         icon={<Smartphone className="h-3 w-3" />}
       />
-      <Tile label="Propinas" value={formatCurrency(summary?.tipTotal ?? 0)} />
+      <Tile label="Tips" value={formatCurrency(summary?.tipTotal ?? 0)} />
       <Tile
-        label="Anulados"
+        label="Voided"
         value={formatCurrency(summary?.voided?.total ?? 0)}
-        hint={`${summary?.voided?.count ?? 0} cobros · no suman`}
+        hint={`${summary?.voided?.count ?? 0} payments · excluded`}
         icon={<Ban className="h-3 w-3" />}
         tone={(summary?.voided?.count ?? 0) > 0 ? "bad" : "neutral"}
       />
       <Tile
-        label="Pendientes"
+        label="Pending"
         value={formatCurrency(summary?.pending?.total ?? 0)}
-        hint={`${summary?.pending?.count ?? 0} sin cobrar aún`}
+        hint={`${summary?.pending?.count ?? 0} unpaid`}
         icon={<Clock className="h-3 w-3" />}
         tone={(summary?.pending?.count ?? 0) > 0 ? "warn" : "neutral"}
       />

@@ -103,12 +103,12 @@ export function DestacadosDialog({
         await bulk.mutateAsync({ ids: aAnclar, patch: { isFeatured: true } });
       }
       toast.success(
-        `${elegidos.size} ${elegidos.size === 1 ? "plato anclado" : "platos anclados"} en la caja`,
-        { description: "Quien cobra los verá arriba, siempre en el mismo sitio." },
+        `${elegidos.size} ${elegidos.size === 1 ? "dish pinned" : "dishes pinned"} on POS`,
+        { description: "Cashiers will see them at the top, always in the same spot." },
       );
       onCerrar();
     } catch (err: any) {
-      toast.error("No se pudo aplicar", { description: err?.message });
+      toast.error("Could not apply changes", { description: err?.message });
     }
   };
 
@@ -121,11 +121,11 @@ export function DestacadosDialog({
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <TrendingUp className="h-5 w-5" />
-            Lo que más se vende
+            Top-selling dishes
           </DialogTitle>
           <DialogDescription>
-            Últimos {DIAS} días en esta sede. Elige cuáles quieres anclar arriba de la caja
-            para que quien cobra no tenga que buscarlos.
+            Last {DIAS} days at this branch. Choose which ones to pin at the top of
+            the POS so cashiers don't have to search for them.
           </DialogDescription>
         </DialogHeader>
 
@@ -137,8 +137,8 @@ export function DestacadosDialog({
           </div>
         ) : filas.length === 0 ? (
           <p className="py-8 text-center text-sm text-muted-foreground">
-            Todavía no hay ventas en los últimos {DIAS} días. Cuando las haya, aquí saldrá
-            el ranking real.
+            No sales yet in the last {DIAS} days. Once orders come in, the live
+            ranking will appear here.
           </p>
         ) : (
           <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-1">
@@ -185,9 +185,9 @@ export function DestacadosDialog({
                         el dinero al lado invita a anclar el plato caro que se
                         vende cuatro veces por semana, que es justo lo contrario.
                       */}
-                      Se cantó {fila.totalQuantity}{" "}
-                      {fila.totalQuantity === 1 ? "vez" : "veces"}
-                      {!fila.isSellable && " · fuera de la carta"}
+                      Ordered {fila.totalQuantity}{" "}
+                      {fila.totalQuantity === 1 ? "time" : "times"}
+                      {!fila.isSellable && " · off menu"}
                     </span>
                   </span>
                 </button>
@@ -199,20 +199,20 @@ export function DestacadosDialog({
         <div className="flex items-center gap-2 border-t pt-3">
           <p className="min-w-0 flex-1 text-[11.5px] text-muted-foreground">
             {hayCambio
-              ? `${aAnclar.length > 0 ? `+${aAnclar.length} ` : ""}${aSoltar.length > 0 ? `−${aSoltar.length}` : ""} · quedarán ${elegidos.size} anclados`
-              : `${elegidos.size} anclados · sin cambios`}
+              ? `${aAnclar.length > 0 ? `+${aAnclar.length} ` : ""}${aSoltar.length > 0 ? `−${aSoltar.length}` : ""} · ${elegidos.size} pinned`
+              : `${elegidos.size} pinned · no changes`}
           </p>
           <Button variant="outline" className="h-10" onClick={onCerrar}>
-            Cerrar
+            Close
           </Button>
           <Button className="h-10" disabled={!hayCambio || bulk.isPending} onClick={aplicar}>
             {bulk.isPending ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Aplicando…
+                Applying…
               </>
             ) : (
-              "Aplicar"
+              "Apply"
             )}
           </Button>
         </div>

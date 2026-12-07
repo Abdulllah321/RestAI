@@ -42,7 +42,7 @@ function StatusBadge({ payment }: { payment: Payment }) {
     return (
       <Badge variant="destructive" className="gap-1">
         <Ban className="h-3 w-3" />
-        Anulado
+        Voided
       </Badge>
     );
   }
@@ -50,16 +50,16 @@ function StatusBadge({ payment }: { payment: Payment }) {
     return (
       <Badge variant="outline" className="gap-1 border-amber-500/60 text-amber-600">
         <Clock className="h-3 w-3" />
-        Pendiente
+        Pending
       </Badge>
     );
   }
   if (payment.status === "failed") {
-    return <Badge variant="outline">Fallido</Badge>;
+    return <Badge variant="outline">Failed</Badge>;
   }
   return (
     <Badge variant="secondary" className="text-green-700 dark:text-green-400">
-      Cobrado
+      Collected
     </Badge>
   );
 }
@@ -96,31 +96,31 @@ export function PaymentsTable({
             <thead>
               <tr className="border-b bg-muted/50">
                 <th className="p-3 text-left text-sm font-medium text-muted-foreground">
-                  Orden
+                  Order
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
-                  Método
+                  Method
                 </th>
                 <th className="p-3 text-right text-sm font-medium text-muted-foreground">
-                  Monto
+                  Amount
                 </th>
                 <th className="hidden p-3 text-right text-sm font-medium text-muted-foreground md:table-cell">
-                  Propina
+                  Tip
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground lg:table-cell">
-                  Cajero
+                  Cashier
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground xl:table-cell">
-                  Referencia
+                  Reference
                 </th>
                 <th className="hidden p-3 text-right text-sm font-medium text-muted-foreground lg:table-cell">
-                  Fecha
+                  Date
                 </th>
                 <th className="hidden p-3 text-left text-sm font-medium text-muted-foreground sm:table-cell">
-                  Estado
+                  Status
                 </th>
                 <th className="p-3 text-center text-sm font-medium text-muted-foreground">
-                  Acciones
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -144,13 +144,13 @@ export function PaymentsTable({
                   <td colSpan={9} className="p-10 text-center">
                     <p className="text-sm font-medium">
                       {hasActiveFilters
-                        ? "Ningún cobro coincide con estos filtros"
-                        : "Todavía no hay cobros registrados"}
+                        ? "No payments match these filters"
+                        : "No payments recorded yet"}
                     </p>
                     <p className="mt-1 text-sm text-muted-foreground">
                       {hasActiveFilters
-                        ? "Prueba a ampliar el rango de fechas o a quitar el filtro de método."
-                        : "Los cobros aparecerán aquí en cuanto se registre el primero del turno."}
+                        ? "Try widening the date range or clearing the method filter."
+                        : "Payments will appear here as soon as the first one is recorded in the shift."}
                     </p>
                   </td>
                 </tr>
@@ -181,7 +181,7 @@ export function PaymentsTable({
                         </div>
                         {voided && payment.void_reason && (
                           <p className="mt-1 max-w-[22rem] text-xs text-destructive">
-                            Motivo: {payment.void_reason}
+                            Reason: {payment.void_reason}
                           </p>
                         )}
                       </td>
@@ -225,12 +225,12 @@ export function PaymentsTable({
                               disabled={voided}
                               title={
                                 voided
-                                  ? "No se emite comprobante de un cobro anulado"
-                                  : "Emitir comprobante electrónico"
+                                  ? "Cannot issue a tax document for a voided payment"
+                                  : "Issue electronic tax document"
                               }
                             >
                               <FileText className="mr-1 h-4 w-4" />
-                              Comprobante
+                              Invoice
                             </Button>
                           )}
                           <Button
@@ -238,8 +238,8 @@ export function PaymentsTable({
                             size="sm"
                             className="h-10 w-10 p-0"
                             onClick={() => onReceipt(payment)}
-                            aria-label={`Imprimir recibo de la orden ${payment.order_number ?? ""}`}
-                            title="Imprimir recibo"
+                            aria-label={`Print receipt for order ${payment.order_number ?? ""}`}
+                            title="Print receipt"
                           >
                             <Printer className="h-4 w-4" />
                           </Button>
@@ -249,8 +249,8 @@ export function PaymentsTable({
                               size="sm"
                               className="h-10 w-10 p-0 text-destructive hover:bg-destructive/10 hover:text-destructive"
                               onClick={() => onVoid(payment)}
-                              aria-label={`Anular el cobro de la orden ${payment.order_number ?? ""}`}
-                              title="Anular cobro"
+                              aria-label={`Void payment for order ${payment.order_number ?? ""}`}
+                              title="Void payment"
                             >
                               <Ban className="h-4 w-4" />
                             </Button>

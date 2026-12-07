@@ -121,19 +121,19 @@ describe("motivoNoArrastrable", () => {
 
   test("ordenado por precio no se puede: no es el orden de la carta", () => {
     expect(motivoNoArrastrable({ ...puedo, ordenadoPorCarta: false })).toContain(
-      "Posición en la carta",
+      "Menu order",
     );
   });
 
   test("con «Todas» no se puede: la posición es dentro de su categoría", () => {
     expect(motivoNoArrastrable({ ...puedo, categoriaConcreta: false })).toContain(
-      "categoría",
+      "category",
     );
   });
 
   test("con la lista filtrada no se puede: recolocaría los que no ves", () => {
-    expect(motivoNoArrastrable({ ...puedo, hayFiltro: true })).toContain("filtro");
-    expect(motivoNoArrastrable({ ...puedo, hayBusqueda: true })).toContain("filtro");
+    expect(motivoNoArrastrable({ ...puedo, hayFiltro: true })).toContain("filter");
+    expect(motivoNoArrastrable({ ...puedo, hayBusqueda: true })).toContain("filter");
   });
 
   test("el orden manda sobre lo demás en el mensaje", () => {
@@ -144,7 +144,7 @@ describe("motivoNoArrastrable", () => {
       hayFiltro: true,
       hayBusqueda: true,
     });
-    expect(m).toContain("Posición en la carta");
+    expect(m).toContain("Menu order");
   });
 });
 

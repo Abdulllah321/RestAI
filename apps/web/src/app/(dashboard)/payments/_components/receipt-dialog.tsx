@@ -58,7 +58,7 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
       const orderData = orderDetail as any;
       const items = orderData?.items || [];
       printReceipt({
-        businessName: org?.name || "Restaurante",
+        businessName: org?.name || "Restaurant",
         ruc: org?.settings?.ruc || undefined,
         address: branch?.address || undefined,
         orderNumber: payment.order_number || orderData?.order_number || "",
@@ -83,11 +83,11 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
       // (el cliente está esperando), pero AVISANDO, que hasta ahora salía un
       // ticket vacío sin que nadie supiera por qué.
       toast.warning(
-        "No se pudo leer el detalle de la orden: el recibo se imprime solo con el importe cobrado.",
+        "Could not load order details: the receipt is printing with the paid amount only.",
       );
       const org = orgSettings as any;
       printReceipt({
-        businessName: org?.name || "Restaurante",
+        businessName: org?.name || "Restaurant",
         orderNumber: payment.order_number || "",
         createdAt: payment.created_at || new Date().toISOString(),
         items: [],
@@ -109,19 +109,19 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Imprimir recibo</DialogTitle>
+          <DialogTitle>Print receipt</DialogTitle>
         </DialogHeader>
         <div className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="receiptDocType">Tipo de documento</Label>
+            <Label htmlFor="receiptDocType">Document type</Label>
             <Select value={docType} onValueChange={handleDocTypeChange}>
               <SelectTrigger id="receiptDocType" className="h-10">
-                <SelectValue placeholder="Seleccionar tipo" />
+                <SelectValue placeholder="Select type" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="boleta_simple">Boleta simple</SelectItem>
-                <SelectItem value="boleta_electronica">Boleta electrónica</SelectItem>
-                <SelectItem value="factura">Factura</SelectItem>
+                <SelectItem value="boleta_simple">Simple Receipt (Boleta)</SelectItem>
+                <SelectItem value="boleta_electronica">Electronic Receipt (Boleta)</SelectItem>
+                <SelectItem value="factura">Invoice (Factura)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -137,7 +137,7 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
                 onChange={(e) => setDocNumber(e.target.value.replace(/\D/g, "").slice(0, 8))}
               />
               {docNumber.length > 0 && docNumber.length !== 8 && (
-                <p className="text-xs text-destructive">El DNI debe tener 8 dígitos</p>
+                <p className="text-xs text-destructive">DNI must be 8 digits</p>
               )}
             </div>
           )}
@@ -154,15 +154,15 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
                   onChange={(e) => setDocNumber(e.target.value.replace(/\D/g, "").slice(0, 11))}
                 />
                 {docNumber.length > 0 && docNumber.length !== 11 && (
-                  <p className="text-xs text-destructive">El RUC debe tener 11 dígitos</p>
+                  <p className="text-xs text-destructive">RUC must be 11 digits</p>
                 )}
               </div>
               <div className="space-y-2">
-                <Label htmlFor="receiptRazonSocial">Razón social</Label>
+                <Label htmlFor="receiptRazonSocial">Business legal name</Label>
                 <Input
                   id="receiptRazonSocial"
                   className="h-10"
-                  placeholder="Nombre de la empresa"
+                  placeholder="Company name"
                   value={docHolderName}
                   onChange={(e) => setDocHolderName(e.target.value)}
                 />
@@ -172,7 +172,7 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
         </div>
         <DialogFooter>
           <Button variant="outline" className="h-10" onClick={() => onOpenChange(false)}>
-            Cancelar
+            Cancel
           </Button>
           <Button
             className="h-10"
@@ -180,7 +180,7 @@ export function ReceiptDialog({ open, onOpenChange, payment }: ReceiptDialogProp
             disabled={printing || !isFormValid()}
           >
             <Printer className="h-4 w-4 mr-2" />
-            {printing ? "Imprimiendo..." : "Imprimir"}
+            {printing ? "Printing..." : "Print"}
           </Button>
         </DialogFooter>
       </DialogContent>

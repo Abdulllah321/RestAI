@@ -54,12 +54,12 @@ export function InvoiceDetailDialog({
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>
-            {invoice ? invoice.numero_completo : "Comprobante"}
+            {invoice ? invoice.numero_completo : "Document"}
           </DialogTitle>
           <DialogDescription>
             {invoice
-              ? `${INVOICE_TYPE_LABELS[invoice.type]} emitida el ${formatDate(invoice.created_at)}`
-              : "Cargando los datos del comprobante..."}
+              ? `${INVOICE_TYPE_LABELS[invoice.type]} issued on ${formatDate(invoice.created_at)}`
+              : "Loading document details..."}
           </DialogDescription>
         </DialogHeader>
 
@@ -72,11 +72,11 @@ export function InvoiceDetailDialog({
         ) : error ? (
           <div role="alert" className="space-y-3 rounded-lg border border-destructive/50 bg-destructive/5 p-4">
             <p className="text-sm text-destructive">
-              No se pudo cargar el comprobante: {(error as Error).message}
+              Could not load document: {(error as Error).message}
             </p>
             <Button variant="outline" className="h-10" onClick={() => refetch()}>
               <RefreshCw className="mr-2 h-4 w-4" />
-              Reintentar
+              Retry
             </Button>
           </div>
         ) : invoice ? (
@@ -102,17 +102,17 @@ export function InvoiceDetailDialog({
               )}
               {invoice.sunat_status === "observed" && invoice.sunat_description && (
                 <p className="mt-2 text-xs text-amber-600">
-                  Observación de SUNAT: {invoice.sunat_description}
+                  SUNAT observation: {invoice.sunat_description}
                 </p>
               )}
             </div>
 
             <div className="space-y-1 rounded-lg border p-3 text-sm">
-              <Row label="Serie" value={invoice.series} />
-              <Row label="Correlativo" value={invoice.number} />
-              <Row label="Cliente" value={invoice.customer_name} />
+              <Row label="Series" value={invoice.series} />
+              <Row label="Number" value={invoice.number} />
+              <Row label="Customer" value={invoice.customer_name} />
               <Row
-                label="Documento"
+                label="Document"
                 value={
                   <span className="uppercase">
                     {invoice.customer_doc_type} {invoice.customer_doc_number}
@@ -120,7 +120,7 @@ export function InvoiceDetailDialog({
                 }
               />
               <Row
-                label="Base imponible"
+                label="Taxable base"
                 value={<span className="tabular-nums">{formatCurrency(invoice.subtotal)}</span>}
               />
               <Row label="IGV" value={<span className="tabular-nums">{formatCurrency(invoice.igv)}</span>} />
@@ -133,18 +133,18 @@ export function InvoiceDetailDialog({
                 }
               />
               <Row
-                label="Enviado a SUNAT"
-                value={invoice.sent_at ? formatDate(invoice.sent_at) : "Todavía no"}
+                label="Sent to SUNAT"
+                value={invoice.sent_at ? formatDate(invoice.sent_at) : "Not yet"}
               />
               {invoice.sunat_hash && (
                 <Row
-                  label="Hash del XML"
+                  label="XML Hash"
                   value={<span className="break-all text-xs">{invoice.sunat_hash}</span>}
                 />
               )}
               {invoice.note_motive_description && (
                 <Row
-                  label="Motivo de la nota"
+                  label="Note reason"
                   value={
                     <span>
                       {invoice.note_motive_code ? `[${invoice.note_motive_code}] ` : ""}
@@ -156,7 +156,7 @@ export function InvoiceDetailDialog({
             </div>
 
             <div className="space-y-2">
-              <p className="text-sm font-medium">Acciones</p>
+              <p className="text-sm font-medium">Actions</p>
               <InvoiceActions
                 invoice={invoice}
                 canManage={canManage}
@@ -169,8 +169,8 @@ export function InvoiceDetailDialog({
               />
               {!invoice.has_xml && !invoice.has_cdr && (
                 <p className="text-xs text-muted-foreground">
-                  El XML aparece al declarar el comprobante; la constancia (CDR),
-                  cuando SUNAT responde.
+                  The XML appears once the document is submitted; the confirmation
+                  receipt (CDR) appears when SUNAT responds.
                 </p>
               )}
             </div>

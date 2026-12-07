@@ -103,16 +103,16 @@ export function ProductInspector({
   const idsVinculados = grupos.map((g) => g.id);
   const sinVincular = gruposDisponibles.filter((g: any) => !idsVinculados.includes(g.id));
   const nombreCategoria =
-    categorias.find((c) => c.id === producto.categoryId)?.name ?? "Sin categoría";
+    categorias.find((c) => c.id === producto.categoryId)?.name ?? "Uncategorized";
 
   const guardar = async () => {
     const centimos = Math.round(parseFloat(precioSoles) * 100);
     if (!nombre.trim()) {
-      toast.error("El producto necesita un nombre");
+      toast.error("Product needs a name");
       return;
     }
     if (!Number.isFinite(centimos) || centimos < 0) {
-      toast.error("Ese precio no es un importe válido");
+      toast.error("Invalid price amount");
       return;
     }
 
@@ -127,17 +127,17 @@ export function ProductInspector({
         categoryId,
         preparationTimeMin: prepMin === "" ? null : parseInt(prepMin, 10),
       });
-      toast.success("Producto guardado");
+      toast.success("Product saved");
       setEditando(false);
     } catch (err: any) {
-      toast.error("No se pudo guardar", { description: err?.message });
+      toast.error("Could not save", { description: err?.message });
     }
   };
 
   const duplicar = async () => {
     try {
       const creado = await crear.mutateAsync({
-        name: `${producto.name} (copia)`,
+        name: `${producto.name} (copy)`,
         description: producto.description || undefined,
         price: producto.price,
         categoryId: producto.categoryId,
@@ -151,30 +151,30 @@ export function ProductInspector({
       // y el precio del original no debe poder venderse por accidente antes de
       // que alguien lo revise.
       await actualizar.mutateAsync({ id: creado.id, isAvailable: false });
-      toast.success("Copia creada", {
-        description: "Nace agotada para que la revises antes de venderla.",
+      toast.success("Copy created", {
+        description: "Created as sold out so you can review it before selling.",
       });
       onDuplicado(creado.id);
     } catch (err: any) {
-      toast.error("No se pudo duplicar", { description: err?.message });
+      toast.error("Could not duplicate", { description: err?.message });
     }
   };
 
   const cambiarFoto = async (url: string) => {
     try {
       await actualizar.mutateAsync({ id: producto.id, imageUrl: url });
-      toast.success("Foto actualizada");
+      toast.success("Photo updated");
     } catch (err: any) {
-      toast.error("No se pudo guardar la foto", { description: err?.message });
+      toast.error("Could not save photo", { description: err?.message });
     }
   };
 
   const quitarFoto = async () => {
     try {
       await actualizar.mutateAsync({ id: producto.id, imageUrl: null });
-      toast.success("Foto quitada");
+      toast.success("Photo removed");
     } catch (err: any) {
-      toast.error("No se pudo quitar la foto", { description: err?.message });
+      toast.error("Could not remove photo", { description: err?.message });
     }
   };
 
@@ -222,7 +222,7 @@ export function ProductInspector({
                     onClick={quitarFoto}
                     className="text-[11.5px] font-semibold text-muted-foreground transition-colors hover:text-destructive"
                   >
-                    Quitar
+                    Remove
                   </button>
                 )}
               </div>
@@ -233,7 +233,7 @@ export function ProductInspector({
           {editando ? (
             <div className="mt-4 space-y-3">
               <div className="space-y-1.5">
-                <Label htmlFor="insp-nombre">Nombre</Label>
+                <Label htmlFor="insp-nombre">Name</Label>
                 <Input
                   id="insp-nombre"
                   value={nombre}
@@ -241,19 +241,19 @@ export function ProductInspector({
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="insp-desc">Descripción</Label>
+                <Label htmlFor="insp-desc">Description</Label>
                 <textarea
                   id="insp-desc"
                   rows={2}
                   value={descripcion}
                   onChange={(e) => setDescripcion(e.target.value)}
-                  placeholder="Lo que el comensal lee bajo el nombre"
+                  placeholder="What diners read below the dish name"
                   className="w-full resize-none rounded-md border border-input bg-transparent px-3 py-2 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label htmlFor="insp-precio">Precio (S/)</Label>
+                  <Label htmlFor="insp-precio">Price (S/)</Label>
                   <Input
                     id="insp-precio"
                     type="number"
@@ -264,22 +264,22 @@ export function ProductInspector({
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="insp-prep">Prep. (min)</Label>
+                  <Label htmlFor="insp-prep">Prep (min)</Label>
                   <Input
                     id="insp-prep"
                     type="number"
                     min="0"
                     value={prepMin}
                     onChange={(e) => setPrepMin(e.target.value)}
-                    placeholder="Sin definir"
+                    placeholder="Not set"
                   />
                 </div>
               </div>
               <div className="space-y-1.5">
-                <Label>Categoría</Label>
+                <Label>Category</Label>
                 <Select value={categoryId} onValueChange={setCategoryId}>
                   <SelectTrigger>
-                    <SelectValue placeholder="Selecciona categoría" />
+                    <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
                     {categorias.map((c) => (
@@ -293,7 +293,7 @@ export function ProductInspector({
               <div className="flex gap-2">
                 <Button size="sm" onClick={guardar} disabled={actualizar.isPending}>
                   <Check className="mr-1.5 h-3.5 w-3.5" />
-                  {actualizar.isPending ? "Guardando…" : "Guardar"}
+                  {actualizar.isPending ? "Saving…" : "Save"}
                 </Button>
                 <Button
                   size="sm"
@@ -301,7 +301,7 @@ export function ProductInspector({
                   onClick={() => setEditando(false)}
                   disabled={actualizar.isPending}
                 >
-                  Descartar
+                  Discard
                 </Button>
               </div>
             </div>
@@ -313,14 +313,14 @@ export function ProductInspector({
                     {producto.name}
                   </h3>
                   <p className="mt-1 text-[12.5px] leading-snug text-muted-foreground">
-                    {producto.description || "Sin descripción. El comensal solo verá el nombre."}
+                    {producto.description || "No description. Diners will only see the name."}
                   </p>
                 </div>
                 {puedeEditar && (
                   <button
                     type="button"
                     onClick={() => setEditando(true)}
-                    aria-label="Editar producto"
+                    aria-label="Edit product"
                     className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-muted text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Pencil className="h-3.5 w-3.5" />
@@ -329,7 +329,7 @@ export function ProductInspector({
                 <button
                   type="button"
                   onClick={onCerrar}
-                  aria-label="Cerrar ficha"
+                  aria-label="Close panel"
                   className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] bg-muted text-muted-foreground transition-colors hover:text-foreground xl:hidden"
                 >
                   <X className="h-3.5 w-3.5" />
@@ -337,13 +337,13 @@ export function ProductInspector({
               </div>
 
               <div className="mt-3.5 grid grid-cols-3 gap-2">
-                <Dato titulo="Precio" valor={formatCurrency(producto.price)} />
+                <Dato titulo="Price" valor={formatCurrency(producto.price)} />
                 <Dato
                   titulo="Prep"
                   valor={producto.prepMin === null ? "—" : `${producto.prepMin} min`}
                   alerta={producto.prepMin === null}
                 />
-                <Dato titulo="Categoría" valor={nombreCategoria} />
+                <Dato titulo="Category" valor={nombreCategoria} />
               </div>
             </>
           )}
@@ -359,8 +359,8 @@ export function ProductInspector({
               disabled={!puedeAlternar || alternandoDisponible}
               etiqueta={
                 producto.isAvailable
-                  ? `Marcar «${producto.name}» como agotado`
-                  : `Devolver «${producto.name}» a la carta`
+                  ? `Mark "${producto.name}" as sold out`
+                  : `Return "${producto.name}" to the menu`
               }
               onChange={onAlternarDisponible}
             />
@@ -371,10 +371,10 @@ export function ProductInspector({
                   : "text-amber-600 dark:text-amber-400"
               }`}
             >
-              {producto.isAvailable ? "En la carta" : "Agotado"}
+              {producto.isAvailable ? "On the menu" : "Sold out"}
             </span>
             <span className="text-[11px] text-muted-foreground">
-              {producto.isAvailable ? "Se puede pedir" : "No se puede pedir"}
+              {producto.isAvailable ? "Orderable" : "Not orderable"}
             </span>
           </div>
 
@@ -409,10 +409,10 @@ export function ProductInspector({
                     producto.isFeatured ? "text-amber-600 dark:text-amber-400" : ""
                   }`}
                 >
-                  {producto.isFeatured ? "Anclado en la caja" : "Anclar en la caja"}
+                  {producto.isFeatured ? "Pinned on POS" : "Pin on POS"}
                 </span>
                 <span className="block text-[11px] text-muted-foreground">
-                  Solo en el punto de venta · no cambia la carta del comensal
+                  POS only · does not change the diner menu
                 </span>
               </span>
             </button>
@@ -423,7 +423,7 @@ export function ProductInspector({
         <div className="px-4 pb-4">
           <div className="mb-2.5 flex items-center justify-between">
             <p className="text-[10.5px] font-bold uppercase tracking-[0.2em] text-muted-foreground">
-              Modificadores
+              Modifiers
             </p>
             {puedeEditar && sinVincular.length > 0 && (
               <button
@@ -432,7 +432,7 @@ export function ProductInspector({
                 className="flex h-[26px] items-center gap-1.5 rounded-lg bg-muted px-2.5 text-[11.5px] font-semibold text-foreground/80 transition-colors hover:text-foreground"
               >
                 <Link2 className="h-3 w-3" />
-                Vincular
+                Link
               </button>
             )}
           </div>
@@ -444,30 +444,29 @@ export function ProductInspector({
                 onValueChange={async (groupId) => {
                   try {
                     await vincular.mutateAsync({ itemId: producto.id, groupId });
-                    toast.success("Grupo vinculado", {
-                      description: "El cambio ya está guardado.",
+                    toast.success("Group linked", {
+                      description: "The change is saved immediately.",
                     });
                   } catch (err: any) {
-                    toast.error("No se pudo vincular", { description: err?.message });
+                    toast.error("Could not link group", { description: err?.message });
                   }
                   setClaveSelect((k) => k + 1);
                   setVinculando(false);
                 }}
               >
                 <SelectTrigger>
-                  <SelectValue placeholder="Elige un grupo…" />
+                  <SelectValue placeholder="Choose a group…" />
                 </SelectTrigger>
                 <SelectContent>
                   {sinVincular.map((g: any) => (
                     <SelectItem key={g.id} value={g.id}>
-                      {g.name} · {g.modifiers?.length ?? 0} opciones
+                      {g.name} · {g.modifiers?.length ?? 0} options
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
               <p className="mt-1.5 text-[11px] text-muted-foreground">
-                Vincular y desvincular se guardan al instante, no con el botón de
-                arriba.
+                Linking and unlinking save immediately, without pressing Save above.
               </p>
             </div>
           )}
@@ -476,7 +475,7 @@ export function ProductInspector({
             <div className="h-16 animate-pulse rounded-xl bg-muted" />
           ) : grupos.length === 0 ? (
             <p className="rounded-xl bg-muted/50 px-3 py-4 text-center text-[12px] text-muted-foreground">
-              Sin modificadores. Este plato se pide tal cual.
+              No modifiers. This dish is ordered as-is.
             </p>
           ) : (
             <div className="flex flex-col gap-[7px]">
@@ -492,7 +491,7 @@ export function ProductInspector({
                     {puedeEditar && (
                       <button
                         type="button"
-                        aria-label={`Desvincular ${g.name}`}
+                        aria-label={`Unlink ${g.name}`}
                         disabled={desvincular.isPending}
                         onClick={async () => {
                           try {
@@ -500,9 +499,9 @@ export function ProductInspector({
                               itemId: producto.id,
                               groupId: g.id,
                             });
-                            toast.success("Grupo desvinculado");
+                            toast.success("Group unlinked");
                           } catch (err: any) {
-                            toast.error("No se pudo desvincular", {
+                            toast.error("Could not unlink", {
                               description: err?.message,
                             });
                           }
@@ -515,7 +514,7 @@ export function ProductInspector({
                   </div>
                   <p className="mt-1.5 text-[11.5px] leading-snug text-muted-foreground">
                     {(g.modifiers ?? []).length === 0
-                      ? "Este grupo se quedó sin opciones: el comensal no podrá completarlo."
+                      ? "This group has no options: diners won't be able to complete it."
                       : (g.modifiers ?? [])
                           .map((m: any) =>
                             m.price > 0 ? `${m.name} +${formatCurrency(m.price)}` : m.name,
@@ -532,19 +531,19 @@ export function ProductInspector({
       {/* Pie */}
       <div className="flex shrink-0 items-center gap-2 border-t border-border/60 px-4 py-3">
         <span className="flex-1 text-[11.5px] text-muted-foreground">
-          {actualizar.isPending ? "Guardando…" : "Los cambios se guardan al pulsar Guardar"}
+          {actualizar.isPending ? "Saving…" : "Changes are saved when you click Save"}
         </span>
         {puedeCrear && (
           <Button size="sm" variant="ghost" onClick={duplicar} disabled={crear.isPending}>
             <Copy className="mr-1.5 h-3.5 w-3.5" />
-            Duplicar
+            Duplicate
           </Button>
         )}
         {puedeBorrar && (
           <button
             type="button"
             onClick={onPedirBorrado}
-            aria-label={`Eliminar ${producto.name}`}
+            aria-label={`Delete ${producto.name}`}
             className="flex h-8 w-8 items-center justify-center rounded-[9px] bg-destructive/10 text-destructive transition-colors hover:bg-destructive/20"
           >
             <Trash2 className="h-3.5 w-3.5" />

@@ -67,12 +67,12 @@ export function InvoiceActions({
   const reportError = (error: any, fallback: string) => {
     if (error?.code === "INVOICE_PENDING_TICKET") {
       toast.warning(
-        "SUNAT ya está procesando este comprobante. Usa «Consultar estado» en vez de volver a declararlo.",
+        "SUNAT is already processing this document. Use \"Check status\" instead of submitting it again.",
       );
       return;
     }
     if (error?.code === "INVOICE_ALREADY_ACCEPTED") {
-      toast.info("SUNAT ya había aceptado este comprobante.");
+      toast.info("SUNAT has already accepted this document.");
       return;
     }
     toast.error(error?.message || fallback);
@@ -84,10 +84,10 @@ export function InvoiceActions({
         toast.success(
           data.invoice
             ? `${data.invoice.numero_completo}: ${data.invoice.sunat_status_label}`
-            : "Comprobante declarado ante SUNAT",
+            : "Document submitted to SUNAT",
         );
       },
-      onError: (error) => reportError(error, "SUNAT no aceptó el comprobante"),
+      onError: (error) => reportError(error, "SUNAT did not accept the document"),
     });
   };
 
@@ -96,11 +96,11 @@ export function InvoiceActions({
       onSuccess: (data) => {
         toast.success(
           data.accion === "consulta_ticket"
-            ? `SUNAT resolvió el ticket: ${data.invoice?.sunat_status_label ?? "consultado"}`
-            : `${invoice.numero_completo}: ${data.invoice?.sunat_status_label ?? "reenviado"}`,
+            ? `SUNAT resolved the ticket: ${data.invoice?.sunat_status_label ?? "checked"}`
+            : `${invoice.numero_completo}: ${data.invoice?.sunat_status_label ?? "resent"}`,
         );
       },
-      onError: (error) => reportError(error, "No se pudo reenviar el comprobante"),
+      onError: (error) => reportError(error, "Could not resend document"),
     });
   };
 
@@ -110,10 +110,10 @@ export function InvoiceActions({
         toast.success(
           data.invoice
             ? `${data.invoice.numero_completo}: ${data.invoice.sunat_status_label}`
-            : "Estado consultado en SUNAT",
+            : "Status checked with SUNAT",
         );
       },
-      onError: (error) => reportError(error, "No se pudo consultar el estado en SUNAT"),
+      onError: (error) => reportError(error, "Could not check status with SUNAT"),
     });
   };
 
@@ -122,9 +122,9 @@ export function InvoiceActions({
     try {
       if (kind === "xml") await downloadInvoiceXml(invoice);
       else await downloadInvoiceCdr(invoice);
-      toast.success(kind === "xml" ? "XML descargado" : "CDR descargado");
+      toast.success(kind === "xml" ? "XML downloaded" : "CDR downloaded");
     } catch (error: any) {
-      toast.error(error?.message || "No se pudo descargar el archivo");
+      toast.error(error?.message || "Could not download file");
     } finally {
       setDownloading(null);
     }
@@ -152,11 +152,11 @@ export function InvoiceActions({
           size="sm"
           className={btn()}
           onClick={() => onDetail(invoice)}
-          aria-label={`Ver el detalle de ${invoice.numero_completo}`}
-          title="Ver detalle"
+          aria-label={`View details for ${invoice.numero_completo}`}
+          title="View details"
         >
           <Eye className={cn("h-4 w-4", !iconOnly && "mr-2")} />
-          {!iconOnly && "Ver detalle"}
+          {!iconOnly && "View details"}
         </Button>
       )}
 
@@ -166,15 +166,15 @@ export function InvoiceActions({
         className={btn()}
         disabled={!invoice.has_xml || downloading === "xml"}
         onClick={() => handleDownload("xml")}
-        aria-label={`Descargar el XML de ${invoice.numero_completo}`}
+        aria-label={`Download XML for ${invoice.numero_completo}`}
         title={
           invoice.has_xml
-            ? "Descargar XML firmado"
-            : "Todavía no hay XML: el comprobante no se ha firmado ni enviado"
+            ? "Download signed XML"
+            : "No XML yet: document has not been signed or submitted"
         }
       >
         <FileCode2 className={cn("h-4 w-4", !iconOnly && "mr-2")} />
-        {!iconOnly && "Descargar XML"}
+        {!iconOnly && "Download XML"}
       </Button>
 
       <Button
@@ -183,15 +183,15 @@ export function InvoiceActions({
         className={btn()}
         disabled={!invoice.has_cdr || downloading === "cdr"}
         onClick={() => handleDownload("cdr")}
-        aria-label={`Descargar el CDR de ${invoice.numero_completo}`}
+        aria-label={`Download CDR for ${invoice.numero_completo}`}
         title={
           invoice.has_cdr
-            ? "Descargar la constancia de recepción"
-            : "SUNAT todavía no ha devuelto la constancia de recepción"
+            ? "Download confirmation receipt (CDR)"
+            : "SUNAT has not returned the confirmation receipt (CDR) yet"
         }
       >
         <FileCheck2 className={cn("h-4 w-4", !iconOnly && "mr-2")} />
-        {!iconOnly && "Descargar CDR"}
+        {!iconOnly && "Download CDR"}
       </Button>
 
       {puedeDeclarar && (
@@ -201,10 +201,10 @@ export function InvoiceActions({
           className={cn("h-10 px-3")}
           disabled={busy}
           onClick={handleDeclarar}
-          aria-label={`Declarar ${invoice.numero_completo} ante SUNAT`}
+          aria-label={`Submit ${invoice.numero_completo} to SUNAT`}
         >
           <Send className="mr-2 h-4 w-4" />
-          {declarar.isPending ? "Declarando..." : "Declarar"}
+          {declarar.isPending ? "Submitting..." : "Submit"}
         </Button>
       )}
 
@@ -215,10 +215,10 @@ export function InvoiceActions({
           className="h-10 px-3"
           disabled={busy}
           onClick={handleResend}
-          aria-label={`Reintentar el envío de ${invoice.numero_completo}`}
+          aria-label={`Retry sending ${invoice.numero_completo}`}
         >
           <RefreshCw className={cn("mr-2 h-4 w-4", resend.isPending && "animate-spin")} />
-          {resend.isPending ? "Reintentando..." : "Reintentar"}
+          {resend.isPending ? "Retrying..." : "Retry"}
         </Button>
       )}
 
@@ -229,11 +229,11 @@ export function InvoiceActions({
           className={btn()}
           disabled={busy}
           onClick={handleEstado}
-          aria-label={`Consultar el estado de ${invoice.numero_completo} en SUNAT`}
-          title="Consultar estado en SUNAT"
+          aria-label={`Check SUNAT status for ${invoice.numero_completo}`}
+          title="Check SUNAT status"
         >
           <Search className={cn("h-4 w-4", !iconOnly && "mr-2")} />
-          {!iconOnly && (estado.isPending ? "Consultando..." : "Consultar estado")}
+          {!iconOnly && (estado.isPending ? "Checking..." : "Check status")}
         </Button>
       )}
 
@@ -243,11 +243,11 @@ export function InvoiceActions({
           size="sm"
           className={btn("text-destructive hover:bg-destructive/10 hover:text-destructive")}
           onClick={() => onVoid(invoice)}
-          aria-label={`Anular ${invoice.numero_completo}`}
-          title="Anular comprobante"
+          aria-label={`Void ${invoice.numero_completo}`}
+          title="Void document"
         >
           <Ban className={cn("h-4 w-4", !iconOnly && "mr-2")} />
-          {!iconOnly && "Anular"}
+          {!iconOnly && "Void"}
         </Button>
       )}
     </div>

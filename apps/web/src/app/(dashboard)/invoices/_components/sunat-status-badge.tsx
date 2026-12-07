@@ -69,7 +69,7 @@ export function SunatRejectionReason({
       <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
       <span>
         {code ? `[${code}] ` : ""}
-        {description ?? "SUNAT no devolvió un motivo"}
+        {description ?? "SUNAT did not return a reason"}
       </span>
     </p>
   );

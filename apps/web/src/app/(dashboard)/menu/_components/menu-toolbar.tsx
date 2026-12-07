@@ -49,7 +49,7 @@ export function MenuToolbar({
   return (
     <div className="flex flex-wrap items-center gap-2.5">
       <div className="flex flex-col pr-1.5">
-        <h1 className="text-xl font-extrabold leading-tight tracking-tight">Carta</h1>
+        <h1 className="text-xl font-extrabold leading-tight tracking-tight">Menu</h1>
         <p className="text-[11.5px] text-muted-foreground">{subtitulo}</p>
       </div>
 
@@ -65,7 +65,7 @@ export function MenuToolbar({
               : "font-semibold text-muted-foreground hover:text-foreground"
           }`}
         >
-          Productos
+          Products
           {!enProductos && (
             <span className="text-[11px] font-bold opacity-60">{totalProductos}</span>
           )}
@@ -79,7 +79,7 @@ export function MenuToolbar({
               : "font-semibold text-muted-foreground hover:text-foreground"
           }`}
         >
-          Modificadores
+          Modifiers
           {enProductos && (
             <span className="text-[11px] font-bold opacity-60">{totalGrupos}</span>
           )}
@@ -94,7 +94,7 @@ export function MenuToolbar({
           value={busqueda}
           onChange={(e) => onBusqueda(e.target.value)}
           placeholder={
-            enProductos ? "Buscar plato, ingrediente…" : "Buscar grupo u opción…"
+            enProductos ? "Search dish, ingredient…" : "Search group or option…"
           }
           className="h-9 w-full rounded-xl bg-muted pl-9 pr-3 text-[13px] outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
         />
@@ -113,7 +113,7 @@ export function MenuToolbar({
           className="flex h-9 items-center gap-1.5 rounded-xl bg-muted px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <ExternalLink className="h-[15px] w-[15px]" />
-          Ver carta
+          View menu
         </a>
       )}
 
@@ -128,14 +128,14 @@ export function MenuToolbar({
           className="flex h-9 items-center gap-1.5 rounded-xl bg-muted px-3 text-[13px] font-semibold text-muted-foreground transition-colors hover:text-foreground"
         >
           <TrendingUp className="h-[15px] w-[15px]" />
-          Más vendidos
+          Best sellers
         </button>
       )}
 
       {puedeCrear && (
         <Button size="sm" className="h-9 rounded-xl" onClick={onCrear}>
           <Plus className="mr-1.5 h-[15px] w-[15px]" />
-          {enProductos ? "Nuevo producto" : "Nuevo grupo"}
+          {enProductos ? "New product" : "New group"}
         </Button>
       )}
     </div>

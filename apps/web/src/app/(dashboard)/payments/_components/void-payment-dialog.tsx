@@ -27,10 +27,10 @@ import { METHOD_LABELS } from "./payment-filters";
 const MIN_REASON = 5;
 
 const INVOICE_TYPE_LABELS: Record<string, string> = {
-  boleta: "boleta",
-  factura: "factura",
-  nota_credito: "nota de crédito",
-  nota_debito: "nota de débito",
+  boleta: "Receipt (Boleta)",
+  factura: "Invoice (Factura)",
+  nota_credito: "Credit Note",
+  nota_debito: "Debit Note",
 };
 
 interface VoidPaymentDialogProps {
@@ -87,17 +87,17 @@ export function VoidPaymentDialog({
         onSuccess: (data) => {
           setConfirmOpen(false);
           setResult(data);
-          toast.success(`Cobro de ${formatCurrency(data.amount)} anulado`);
+          toast.success(`Payment of ${formatCurrency(data.amount)} voided`);
         },
         onError: (error: any) => {
           setConfirmOpen(false);
           const code = error?.code;
           if (code === "CONFLICT") {
-            toast.error("Este cobro ya había sido anulado por otra persona");
+            toast.error("This payment was already voided by someone else");
           } else if (code === "FORBIDDEN") {
-            toast.error("No tienes permiso para anular cobros");
+            toast.error("You do not have permission to void payments");
           } else {
-            toast.error(error?.message || "No se pudo anular el cobro");
+            toast.error(error?.message || "Could not void payment");
           }
         },
       },
@@ -123,25 +123,25 @@ export function VoidPaymentDialog({
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
                   <CheckCircle2 className="h-5 w-5 text-green-600" />
-                  Cobro anulado
+                  Payment voided
                 </DialogTitle>
                 <DialogDescription>
-                  Se anularon {formatCurrency(result.amount)} de la orden{" "}
-                  {result.order_number ?? "—"}. El registro no se borra: queda con
-                  tu nombre, la fecha y el motivo.
+                  Voided {formatCurrency(result.amount)} from order{" "}
+                  {result.order_number ?? "—"}. The record is not deleted: it remains
+                  logged with your name, the date, and the reason.
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-3 text-sm">
                 <div className="rounded-lg border bg-muted/40 p-3">
                   <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Saldo pendiente de la orden</span>
+                    <span className="text-muted-foreground">Order remaining balance</span>
                     <span className="font-semibold tabular-nums">
                       {formatCurrency(result.remaining)}
                     </span>
                   </div>
                   <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Productos liberados</span>
+                    <span className="text-muted-foreground">Items released</span>
                     <span className="font-semibold tabular-nums">
                       {result.items_released}
                     </span>
@@ -156,12 +156,12 @@ export function VoidPaymentDialog({
                     <FileWarning className="mt-0.5 h-5 w-5 shrink-0 text-red-600" />
                     <div className="space-y-2">
                       <p className="font-semibold text-red-600">
-                        Anular el cobro NO anula el comprobante
+                        Voiding the payment does NOT void the tax document
                       </p>
                       <p>
-                        Se anuló el cobro, pero la {invoiceLabel} sigue emitida ante
-                        SUNAT. Hay que emitir una nota de crédito: mientras no se
-                        haga, el local sigue declarando una venta que ya no existe.
+                        The payment was voided, but {invoiceLabel} is still active with
+                        SUNAT. You must issue a Credit Note—until you do, the branch is
+                        still declaring a sale that no longer exists.
                       </p>
                       <Button
                         size="sm"
@@ -172,7 +172,7 @@ export function VoidPaymentDialog({
                         }}
                       >
                         <Receipt className="mr-2 h-4 w-4" />
-                        Ir a comprobantes
+                        Go to invoices
                       </Button>
                     </div>
                   </div>
@@ -186,12 +186,12 @@ export function VoidPaymentDialog({
                     <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
                     <div>
                       <p className="font-semibold text-amber-600">
-                        La orden necesita revisión
+                        Order needs review
                       </p>
                       <p>
-                        Ya estaba cerrada y ahora vuelve a tener saldo. El stock
-                        descontado y los puntos otorgados al cliente NO se revierten
-                        solos: revísalos a mano.
+                        It was already closed and now has a balance due again. Deducted
+                        inventory and loyalty points awarded to the customer are NOT
+                        reverted automatically: review them manually.
                       </p>
                     </div>
                   </div>
@@ -200,7 +200,7 @@ export function VoidPaymentDialog({
 
               <DialogFooter>
                 <Button className="h-10" onClick={() => onOpenChange(false)}>
-                  Entendido
+                  Got it
                 </Button>
               </DialogFooter>
             </>
@@ -208,47 +208,47 @@ export function VoidPaymentDialog({
             /* ── Formulario: motivo obligatorio ────────────────────────── */
             <>
               <DialogHeader>
-                <DialogTitle>Anular cobro</DialogTitle>
+                <DialogTitle>Void payment</DialogTitle>
                 <DialogDescription>
-                  El cobro no se borra: se marca como anulado y deja de contar como
-                  dinero cobrado. La orden recuperará su saldo pendiente.
+                  The payment is not deleted: it is marked as voided and stops counting
+                  as collected cash. The order will regain its unpaid balance.
                 </DialogDescription>
               </DialogHeader>
 
               <div className="space-y-4">
                 <div className="rounded-lg border bg-muted/40 p-3 text-sm">
                   <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Orden</span>
+                    <span className="text-muted-foreground">Order</span>
                     <span className="font-medium">{payment.order_number ?? "—"}</span>
                   </div>
                   <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Método</span>
+                    <span className="text-muted-foreground">Method</span>
                     <span className="font-medium">
                       {METHOD_LABELS[payment.method] ?? payment.method}
                     </span>
                   </div>
                   <div className="flex justify-between py-0.5">
-                    <span className="text-muted-foreground">Importe</span>
+                    <span className="text-muted-foreground">Amount</span>
                     <span className="font-semibold tabular-nums">
                       {formatCurrency(payment.amount)}
                     </span>
                   </div>
                   {payment.tip > 0 && (
                     <div className="flex justify-between py-0.5">
-                      <span className="text-muted-foreground">Propina</span>
+                      <span className="text-muted-foreground">Tip</span>
                       <span className="tabular-nums">{formatCurrency(payment.tip)}</span>
                     </div>
                   )}
                   {payment.cashier_name && (
                     <div className="flex justify-between py-0.5">
-                      <span className="text-muted-foreground">Cobró</span>
+                      <span className="text-muted-foreground">Collected by</span>
                       <span>{payment.cashier_name}</span>
                     </div>
                   )}
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="void-reason">Motivo de la anulación</Label>
+                  <Label htmlFor="void-reason">Void reason</Label>
                   <textarea
                     id="void-reason"
                     rows={3}
@@ -258,16 +258,16 @@ export function VoidPaymentDialog({
                     maxLength={500}
                     aria-invalid={touched && !reasonIsValid}
                     aria-describedby="void-reason-help"
-                    placeholder="Ej. se cobró S/ 120 en lugar de S/ 12 por error de tecleo"
+                    placeholder="e.g., entered S/ 120 instead of S/ 12 by mistake"
                     className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
                   />
                   <p id="void-reason-help" className="text-xs text-muted-foreground">
-                    Mínimo {MIN_REASON} caracteres. Quedará en la auditoría junto a tu
-                    nombre. {trimmedReason.length}/500
+                    Minimum {MIN_REASON} characters. Logged in the audit trail with
+                    your name. {trimmedReason.length}/500
                   </p>
                   {touched && !reasonIsValid && (
                     <p role="alert" className="text-xs text-destructive">
-                      Escribe un motivo de al menos {MIN_REASON} caracteres.
+                      Enter a reason of at least {MIN_REASON} characters.
                     </p>
                   )}
                 </div>
@@ -280,7 +280,7 @@ export function VoidPaymentDialog({
                   onClick={() => onOpenChange(false)}
                   disabled={voidPayment.isPending}
                 >
-                  Cancelar
+                  Cancel
                 </Button>
                 <Button
                   variant="destructive"
@@ -288,7 +288,7 @@ export function VoidPaymentDialog({
                   onClick={handleContinue}
                   disabled={voidPayment.isPending}
                 >
-                  Anular cobro
+                  Void payment
                 </Button>
               </DialogFooter>
             </>
@@ -299,13 +299,13 @@ export function VoidPaymentDialog({
       <ConfirmDialog
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="¿Anular este cobro?"
+        title="Void this payment?"
         description={
-          `Se anularán ${formatCurrency(payment.amount)} de la orden ${payment.order_number ?? "—"}. ` +
-          "La operación queda registrada con tu nombre y no se puede deshacer. " +
-          "Si la venta ya tiene comprobante emitido, tendrás que emitir además una nota de crédito."
+          `${formatCurrency(payment.amount)} will be voided from order ${payment.order_number ?? "—"}. ` +
+          "This action is logged under your name and cannot be undone. " +
+          "If the sale already has an issued tax document, you will also need to issue a Credit Note."
         }
-        confirmLabel="Sí, anular cobro"
+        confirmLabel="Yes, void payment"
         loading={voidPayment.isPending}
         onConfirm={handleConfirm}
       />

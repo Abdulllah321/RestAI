@@ -90,16 +90,16 @@ export function motivoNoArrastrable({
   hayBusqueda: boolean;
 }): string | null {
   if (!ordenadoPorCarta) {
-    return "Estás viendo otro orden. Vuelve a «Posición en la carta» para poder moverlos.";
+    return "You are viewing a different sort order. Switch back to \"Menu order\" to reorder items.";
   }
   if (!categoriaConcreta) {
-    return "Elige una categoría: la posición de un plato es dentro de la suya, no entre todas.";
+    return "Select a category: a dish's position is within its own category, not across all.";
   }
   // Con un filtro o una búsqueda activos, la lista tiene huecos: entre la fila 1
   // y la 2 que ves puede haber tres platos escondidos. Mover ahí escribiría un
   // orden que nadie ha visto.
   if (hayFiltro || hayBusqueda) {
-    return "Quita el filtro y la búsqueda: con la lista incompleta, mover uno recolocaría los que no ves.";
+    return "Clear the filter and search: with an incomplete list, moving an item would reorder hidden dishes.";
   }
   return null;
 }

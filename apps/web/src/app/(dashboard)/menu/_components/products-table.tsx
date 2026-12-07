@@ -144,11 +144,11 @@ export function ProductsTable({
           <span />
         )}
         <span />
-        <span>Producto</span>
-        <span className="hidden @md:block">Categoría</span>
+        <span>Product</span>
+        <span className="hidden @md:block">Category</span>
         <span className="hidden text-right @2xl:block">Prep</span>
-        <span className="text-right">Precio</span>
-        <span className="text-right">Disp.</span>
+        <span className="text-right">Price</span>
+        <span className="text-right">Avail.</span>
       </div>
 
       {/* Se dice POR QUÉ no se puede mover, en vez de dejar la manija fuera sin
@@ -191,7 +191,7 @@ export function ProductsTable({
                 <span
                   {...reorden.manija(p.id)}
                   role="button"
-                  aria-label={`Mover ${p.name}`}
+                  aria-label={`Move ${p.name}`}
                   onClick={(e) => e.stopPropagation()}
                   className="flex cursor-grab justify-center text-muted-foreground/40 hover:text-muted-foreground active:cursor-grabbing"
                 >
@@ -202,7 +202,7 @@ export function ProductsTable({
                 <Casilla
                   marcada={marcado}
                   onChange={() => onSeleccionar(p.id)}
-                  etiqueta={`Seleccionar ${p.name}`}
+                  etiqueta={`Select ${p.name}`}
                 />
               ) : (
                 <span />
@@ -223,13 +223,13 @@ export function ProductsTable({
                   </span>
                   {p.modifierGroups > 0 && (
                     <span className="flex h-[17px] shrink-0 items-center rounded-md bg-violet-500/15 px-1.5 text-[10.5px] font-bold text-violet-500 dark:text-violet-300">
-                      {p.modifierGroups} {p.modifierGroups === 1 ? "grupo" : "grupos"}
+                      {p.modifierGroups} {p.modifierGroups === 1 ? "group" : "groups"}
                     </span>
                   )}
-                  {!p.imageUrl && <EtiquetaCarencia texto="Sin foto" />}
+                  {!p.imageUrl && <EtiquetaCarencia texto="No photo" />}
                 </span>
                 <span className="truncate text-[11.5px] text-muted-foreground">
-                  {p.description || "Sin descripción"}
+                  {p.description || "No description"}
                 </span>
               </span>
 
@@ -255,8 +255,8 @@ export function ProductsTable({
                   disabled={!puedeAlternar || cambiandoDisponibilidad.has(p.id)}
                   etiqueta={
                     p.isAvailable
-                      ? `Marcar «${p.name}» como agotado`
-                      : `Devolver «${p.name}» a la carta`
+                      ? `Mark "${p.name}" as sold out`
+                      : `Return "${p.name}" to the menu`
                   }
                   onChange={() => onAlternarDisponible(p)}
                 />
@@ -269,10 +269,10 @@ export function ProductsTable({
           <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
             <UtensilsCrossed className="h-7 w-7 text-muted-foreground/50" />
             <p className="text-sm text-muted-foreground">
-              Ningún producto cumple lo que has pedido
+              No products match your filters
             </p>
             <p className="text-xs text-muted-foreground/70">
-              Prueba a quitar el filtro o a buscar en otra categoría.
+              Try clearing the filter or searching in another category.
             </p>
           </div>
         )}
