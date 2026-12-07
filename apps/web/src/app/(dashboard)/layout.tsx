@@ -67,7 +67,7 @@ const navGroups: NavGroup[] = [
       { href: "/orders", label: "Orders", icon: ClipboardList },
       { href: "/tables", label: "Tables", icon: Grid3X3 },
       { href: "/kitchen", label: "Kitchen", icon: ChefHat },
-      { href: "/events", label: "Events & Thekas", icon: CalendarHeart },
+      { href: "/events", label: "Events & Catering", icon: CalendarHeart },
       { href: "/connections", label: "Connections", icon: Wifi },
       { href: "/menu", label: "Menu", icon: UtensilsCrossed },
     ],

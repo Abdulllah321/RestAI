@@ -11,11 +11,11 @@ export const EVENT_TYPES = [
 ] as const;
 
 export const SERVICE_STYLES = [
-  { value: "full_theka", label: "Full Event Theka (Staff + Live + Setup)" },
+  { value: "full_theka", label: "Full-Service Catering (Staff + Live + Setup)" },
   { value: "live_bbq_tandoor", label: "Live Charcoal BBQ & Tandoor Station" },
   { value: "buffet_setup", label: "Full Buffet Setup & Chafers" },
   { value: "in_house_banquet", label: "In-House Private Dining / Banquet" },
-  { value: "drop_off_trays", label: "Drop-off Trays / Degs Only" },
+  { value: "drop_off_trays", label: "Drop-off Trays / Catering Pans Only" },
 ] as const;
 
 export const EVENT_STATUS_META: Record<
@@ -48,15 +48,15 @@ export const EVENT_STATUS_META: Record<
   },
 };
 
-export const THEKA_PRESETS = [
+export const EVENT_PRESETS = [
   {
-    name: "Royal Mughlai Wedding Theka",
+    name: "Royal Mughlai Wedding Package",
     serviceStyle: "full_theka",
     pricePerGuestDollars: "42.00",
     setupFeeDollars: "500.00",
     serviceChargeDollars: "450.00",
     defaultItems: [
-      { name: "Chicken Dum Biryani (Full Deg)", categoryLabel: "Biryani & Rice", unitLabel: "deg", quantity: 3, unitPriceCents: 0 },
+      { name: "Chicken Dum Biryani (Full Catering Pan)", categoryLabel: "Biryani & Rice", unitLabel: "pan", quantity: 3, unitPriceCents: 0 },
       { name: "Mutton Qorma & Haleem Station", categoryLabel: "Main Curries", unitLabel: "chafing tray", quantity: 6, unitPriceCents: 0 },
       { name: "Live Beef Seekh Kabab & Chicken Tikka Grill", categoryLabel: "BBQ & Tandoor", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
       { name: "Live Tandoori Garlic Naan & Roti", categoryLabel: "Breads", unitLabel: "station", quantity: 1, unitPriceCents: 0 },
@@ -64,7 +64,7 @@ export const THEKA_PRESETS = [
     ],
   },
   {
-    name: "Live Charcoal BBQ & Tandoor Theka",
+    name: "Live Charcoal BBQ & Tandoor Package",
     serviceStyle: "live_bbq_tandoor",
     pricePerGuestDollars: "34.00",
     setupFeeDollars: "350.00",

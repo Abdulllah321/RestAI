@@ -517,7 +517,7 @@ async function seed() {
       host_name: "Tariq Ahmed",
       host_phone: "(732) 555-0194",
       host_email: "tariq.ahmed@example.com",
-      package_name: "Royal Mughlai Wedding Theka",
+      package_name: "Royal Mughlai Wedding Package",
       price_per_guest_cents: 4200,
       setup_fee_cents: 50000,
       service_charge_cents: 45000,
@@ -601,7 +601,7 @@ async function seed() {
     notes: "Lunch setup by 11:30 AM.",
   });
 
-  console.log("✅ 2 sample Desi events/thekas created");
+  console.log("✅ 2 sample Desi event contracts created");
 
   console.log("\n🎉 Seed completed!");
   console.log("\n📋 Login credentials:");

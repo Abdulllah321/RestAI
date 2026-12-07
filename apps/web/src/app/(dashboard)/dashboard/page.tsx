@@ -302,7 +302,7 @@ export default function DashboardPage() {
             className={cn(buttonVariants({ variant: "outline", size: "sm" }), "h-9")}
           >
             <CalendarHeart className="h-3.5 w-3.5 mr-1.5" aria-hidden="true" />
-            Events &amp; Thekas
+            Events &amp; Catering
           </Link>
           <Link
             href="/reports"

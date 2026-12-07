@@ -59,8 +59,8 @@ export default function EventsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Events & Banquet Thekas"
-        description="Manage weddings, Mehndi/Walima banquets, live Tandoor & BBQ contracts, deposits, and kitchen prep"
+        title="Events & Banquet Contracts"
+        description="Manage weddings, Mehndi/Walima banquets, live Tandoor & BBQ catering contracts, deposits, and kitchen prep"
         actions={
           <div className="flex items-center gap-2">
             <Button

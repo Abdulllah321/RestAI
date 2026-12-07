@@ -28,7 +28,7 @@ import {
   useUpdateEvent,
   type EventContract,
 } from "@/hooks/use-events";
-import { EVENT_TYPES, SERVICE_STYLES, THEKA_PRESETS } from "./event-constants";
+import { EVENT_TYPES, SERVICE_STYLES, EVENT_PRESETS } from "./event-constants";
 
 interface DraftItem {
   menuItemId: string | null;
@@ -164,7 +164,7 @@ export function EventDialog({
   const estTotal = taxableBase + estTax;
 
   const applyPreset = (presetName: string) => {
-    const preset = THEKA_PRESETS.find((p) => p.name === presetName);
+    const preset = EVENT_PRESETS.find((p) => p.name === presetName);
     if (!preset) return;
     setPackageName(preset.name);
     setServiceStyle(preset.serviceStyle);
@@ -247,7 +247,7 @@ export function EventDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isEdit ? "Edit Event Contract" : "New Event / Theka Contract"}</DialogTitle>
+          <DialogTitle>{isEdit ? "Edit Event Contract" : "New Event Contract"}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -255,10 +255,10 @@ export function EventDialog({
             <div className="space-y-1.5 rounded-lg border border-dashed border-border bg-muted/25 p-3">
               <p className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
                 <Sparkles className="h-3.5 w-3.5 text-primary" />
-                Quick-fill Desi Theka Package
+                Quick-fill Catering Package
               </p>
               <div className="flex flex-wrap gap-1.5">
-                {THEKA_PRESETS.map((p) => (
+                {EVENT_PRESETS.map((p) => (
                   <Button
                     key={p.name}
                     type="button"
@@ -297,7 +297,7 @@ export function EventDialog({
               </Select>
             </div>
             <div className="space-y-1.5">
-              <Label>Service Style / Theka Type</Label>
+              <Label>Service Style</Label>
               <Select value={serviceStyle} onValueChange={setServiceStyle}>
                 <SelectTrigger><SelectValue /></SelectTrigger>
                 <SelectContent>
@@ -609,7 +609,7 @@ export function EventDialog({
                 id="evt-pkg"
                 value={packageName}
                 onChange={(e) => setPackageName(e.target.value)}
-                placeholder="e.g., Royal Mughlai Wedding Theka"
+                placeholder="e.g., Royal Mughlai Wedding Package"
               />
             </div>
             <div className="space-y-1.5 sm:col-span-2">
