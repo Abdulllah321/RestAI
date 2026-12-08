@@ -28,11 +28,11 @@ const year = new Date().getFullYear();
     </a>
 
     <nav class="footer-nav" aria-label="Footer navigation">
-      <a href="#capabilities">Capabilities</a>
-      <a href="#workflow">Workflow</a>
-      <a href="#included">Workspace</a>
-      <a href="#faq">FAQ</a>
-      <a href={appLoginHref}>Sign in</a>
+      <a href="/#capabilities">Capabilities</a>
+      <a href="/#workflow">Workflow</a>
+      <a href="/#included">Workspace</a>
+      <a href="/#faq">FAQ</a>
+      <a id="footer-signin" href={appLoginHref}>Sign in</a>
       <a href={apiHealthHref} target="_blank" rel="noopener noreferrer">API status</a>
     </nav>
 
@@ -40,27 +40,38 @@ const year = new Date().getFullYear();
   </div>
 </footer>
 
+<script>
+  (function () {
+    var link = document.getElementById("footer-signin") as HTMLAnchorElement | null;
+    if (!link) return;
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      link.href = "http://localhost:4000/login";
+    }
+  })();
+</script>
+
 <style>
   .closing-section {
     background-color: var(--surface);
   }
 
   .closing-inner {
-    max-width: 44rem;
-    text-align: center;
     display: grid;
-    justify-items: center;
+    justify-items: start;
     gap: 1rem;
   }
 
   .closing-inner h2 {
     font-size: clamp(1.625rem, 3.2vw, 2.375rem);
+    max-width: 36rem;
   }
 
   .closing-inner p {
     color: var(--fg-muted);
     font-size: 1.03125rem;
+    max-width: var(--prose-max);
     margin-bottom: 0.5rem;
+    text-wrap: pretty;
   }
 
   .site-footer {
@@ -96,6 +107,10 @@ const year = new Date().getFullYear();
     .footer-nav a:hover {
       color: var(--fg);
     }
+  }
+
+  .footer-nav a {
+    transition: color var(--dur-quick) var(--ease-out);
   }
 
   .copyright {

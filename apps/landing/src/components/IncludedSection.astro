@@ -13,16 +13,16 @@ const { ctaHref, ctaLabel } = Astro.props;
       <div class="trust-block">
         <h2>Multi-branch control with strict permission boundaries</h2>
         <p>
-          Every query in the API enforces both organization and branch scoping, so groups with multiple locations can switch views cleanly while keeping branch menus, tables, staff assignments, cash sessions, and event contracts isolated.
+          Each branch keeps its menus, tables, staff assignments, cash drawers, and event contracts cleanly separated under your organization so multi-location teams can switch locations without overlap.
         </p>
         <ul class="spec-list">
           <li>
-            <strong>Organization &amp; branch isolation</strong>
-            <span>Each location keeps its own currency, timezone, sales tax rate, floor plan, and inventory stock.</span>
+            <strong>Per-branch localization</strong>
+            <span>Set distinct currencies, timezones, sales tax rates, floor plans, and stock levels per branch.</span>
           </li>
           <li>
             <strong>Five restaurant staff roles</strong>
-            <span>Permissions separate Organization Admin, Branch Manager, Cashier, Waiter, and Kitchen access on both API routes and screens.</span>
+            <span>Organization Admin, Branch Manager, Cashier, Waiter, and Kitchen permissions are enforced on every screen and action.</span>
           </li>
           <li>
             <strong>Searchable audit log</strong>
@@ -38,7 +38,7 @@ const { ctaHref, ctaLabel } = Astro.props;
         </p>
         <ul class="included-items">
           <li>Open-check POS &amp; visual table floor plan</li>
-          <li>Real-time WebSocket kitchen pass &amp; item 86ing</li>
+          <li>Real-time WebSocket kitchen pass &amp; stock pause</li>
           <li>Cash drawer shift tracking &amp; variance closeout</li>
           <li>Table QR menu with interactive or read-only mode + AI voice waiter</li>
           <li>Catering packages, vendors, venues &amp; event contracts</li>
@@ -74,6 +74,8 @@ const { ctaHref, ctaLabel } = Astro.props;
   .trust-block > p {
     color: var(--fg-muted);
     margin-bottom: 1.5rem;
+    max-width: var(--prose-max);
+    text-wrap: pretty;
   }
 
   .spec-list {
@@ -104,6 +106,7 @@ const { ctaHref, ctaLabel } = Astro.props;
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     padding: clamp(1.25rem, 3vw, 2rem);
     display: grid;
     gap: 1rem;

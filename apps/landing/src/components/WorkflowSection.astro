@@ -10,7 +10,7 @@ const stages = [
     step: "02",
     title: "Kitchen preps in real time and syncs stock",
     detail:
-      "Tickets hit the live pass immediately over WebSocket. Line cooks advance dishes, mark depleted items 86 across all ordering channels, and completed orders deduct linked recipe ingredients automatically when tracking is enabled.",
+      "Tickets reach the live pass over WebSocket. Line cooks advance dishes, pause sold-out items across all ordering channels, and completed orders deduct linked recipe ingredients when tracking is enabled.",
   },
   {
     step: "03",
@@ -104,7 +104,8 @@ const stages = [
   .flow-copy p {
     color: var(--fg-muted);
     font-size: 0.95rem;
-    max-width: 48rem;
+    max-width: var(--prose-max);
+    text-wrap: pretty;
   }
 
   .compliance-note {

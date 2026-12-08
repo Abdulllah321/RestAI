@@ -4,93 +4,90 @@
 <section id="capabilities" class="section">
   <div class="container">
     <header class="section-header">
-      <h2>Built for how every station actually works</h2>
+      <h2>Built for how each station works</h2>
       <p>
-        Front-of-house, kitchen, cash register, guest QR ordering, and catering all read from and write to the same branch database.
+        Front-of-house, kitchen, cash register, guest ordering, and catering share one live record across every branch.
       </p>
     </header>
 
     <div class="pillars-layout">
       <!-- Featured wide pillar: Open-check POS & floor plan (largest footprint) -->
-      <article class="pillar pillar-featured">
+      <article class="pillar-featured">
         <div class="pillar-body">
           <h3>Open-check POS, visual floor plan, and shift closeout</h3>
           <p>
-            Handle dine-in tables, counter pickup, and delivery orders in a single open-check queue.
-            Lay out dining areas visually, move or merge occupied tables, split checks by item, and reconcile
-            cash drawers at the end of every shift with expected-versus-counted variance calculated automatically.
+            Manage dine-in tables, counter pickup, and delivery orders in a single open-check queue.
+            Arrange dining areas visually, transfer or merge occupied tables, split checks by item,
+            and close out cash drawers at shift end with expected-versus-counted variance tracked automatically.
           </p>
           <ul class="pillar-list">
-            <li>Drag-and-position floor plan with area filters, auto-layout, and live table occupancy</li>
-            <li>Add rounds to active checks or process full and item-level split payments</li>
-            <li>Record paid-in/paid-out cash drawer movements and inspect shift variance logs</li>
+            <li>Drag-and-position floor plan with area filters and live table status</li>
+            <li>Add rounds to open checks or settle full and item-level split payments</li>
+            <li>Track cash drawer movements and inspect end-of-shift variance logs</li>
           </ul>
         </div>
 
-        <div class="pillar-visual" aria-hidden="true">
-          <div class="mini-panel">
-            <div class="mini-row mini-head">
-              <span>Cash drawer · Evening shift</span>
-              <span class="mono">Open</span>
-            </div>
-            <div class="mini-row">
-              <span>Opening float</span>
-              <span class="mono">$250.00</span>
-            </div>
-            <div class="mini-row">
-              <span>Cash collected</span>
-              <span class="mono">$684.50</span>
-            </div>
-            <div class="mini-row mini-total">
-              <span>Expected cash</span>
-              <span class="mono">$934.50</span>
-            </div>
+        <div class="shift-ledger" aria-hidden="true">
+          <div class="ledger-head">
+            <span>Evening shift drawer</span>
+            <span>Open</span>
           </div>
+          <dl class="ledger-rows">
+            <div class="ledger-row">
+              <dt>Opening float</dt>
+              <dd class="mono">$250.00</dd>
+            </div>
+            <div class="ledger-row">
+              <dt>Cash collected</dt>
+              <dd class="mono">$684.50</dd>
+            </div>
+            <div class="ledger-row ledger-total">
+              <dt>Expected cash</dt>
+              <dd class="mono">$934.50</dd>
+            </div>
+          </dl>
         </div>
       </article>
 
-      <!-- Middle asymmetric row (7fr : 5fr) -->
+      <!-- Middle asymmetric unboxed editorial columns (7fr : 5fr) -->
       <div class="pillars-middle">
-        <article class="pillar pillar-wide">
-          <h3>Real-time kitchen pass and automatic inventory</h3>
+        <article class="pillar-plain">
+          <h3>Real-time kitchen pass and automatic stock deduction</h3>
           <p>
-            Orders arrive on the kitchen pass over WebSocket with ticket wait times per item.
-            When an ingredient or dish runs out during rush hour, marking it unavailable (86) from
-            kitchen immediately stops ordering across POS terminals and customer QR menus.
+            Tickets land on the kitchen pass over WebSocket with wait timers per course and dish.
+            When an item runs low during service, cooks mark it unavailable right from the pass so
+            POS terminals and guest QR menus stop accepting it immediately.
           </p>
-          <ul class="pillar-list">
-            <li>Advance individual line items from preparing to ready and served</li>
-            <li>Optional recipe-linked inventory deduction when orders complete, with low-stock alerts</li>
-          </ul>
+          <p class="pillar-meta">
+            Completed orders deduct linked recipe ingredients automatically when tracking is enabled and raise low-stock alerts for managers.
+          </p>
         </article>
 
-        <article class="pillar pillar-compact">
-          <h3>QR menus and AI voice waiter</h3>
+        <article class="pillar-plain">
+          <h3>QR table menus and AI voice waiter</h3>
           <p>
-            Give each table a printable QR code. Run tables in interactive ordering mode with
-            waiter session approval and a live AI voice waiter, or lock a branch to read-only static menu mode.
+            Generate printable QR codes for every table. Enable live mobile and voice ordering once a waiter opens the session, or switch a branch to a view-only digital menu with ordering locked.
           </p>
-          <ul class="pillar-list">
-            <li>Customers browse categories, customize modifiers, call a waiter, or request the bill</li>
-            <li>Server-enforced static vs. dynamic QR mode per branch</li>
-          </ul>
+          <p class="pillar-meta">
+            Guests can customize modifiers, call their waiter, ask questions by voice, or request the check.
+          </p>
         </article>
       </div>
 
-      <!-- Bottom full-width operational band: Events & Retention -->
-      <article class="pillar pillar-band">
+      <!-- Bottom operational band: Events & Retention -->
+      <article class="pillar-band">
         <div class="band-col">
           <h3>Catering masters and event contracts</h3>
           <p>
-            Set up Catering Packages, Caterers &amp; Vendors, and Venues before booking banquets or weddings.
-            Track deposit milestones, assign crew checklists, and send contracted menus straight to Kitchen Prep.
+            Save reusable Catering Packages, Caterers &amp; Vendors, and Venues before booking banquets or weddings.
+            Track deposit milestones, assign crew checklists, and send contracted menus straight to kitchen prep.
           </p>
         </div>
         <div class="band-col">
           <h3>Loyalty, promotions, and audit logs</h3>
           <p>
-            Reward repeat guests with points programs, coupon codes, targeted campaigns, and referral tracking,
-            while logging staff voids, menu updates, and cash changes in a searchable branch audit trail.
+            Reward repeat guests with points, coupon codes, targeted campaigns, and referral tracking,
+            while keeping a timestamped log of voids, menu updates, and cash edits.
           </p>
         </div>
       </article>
@@ -101,25 +98,35 @@
 <style>
   .pillars-layout {
     display: grid;
-    gap: 1.25rem;
+    gap: clamp(1.75rem, 3.5vw, 2.5rem);
   }
 
-  .pillar {
+  .pillar-featured {
     background-color: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
-    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-card);
+    padding: clamp(1.375rem, 3vw, 2.35rem);
+    display: grid;
+    gap: 1.75rem;
+    align-items: center;
   }
 
-  .pillar h3 {
+  .pillar-featured h3,
+  .pillar-plain h3,
+  .band-col h3 {
     font-size: clamp(1.125rem, 1.75vw, 1.3125rem);
     margin-bottom: 0.625rem;
   }
 
-  .pillar p {
+  .pillar-featured p,
+  .pillar-plain p,
+  .band-col p {
     color: var(--fg-muted);
     font-size: 0.96875rem;
-    line-height: 1.6;
+    line-height: 1.62;
+    max-width: var(--prose-max);
+    text-wrap: pretty;
   }
 
   .pillar-list {
@@ -131,54 +138,52 @@
     color: var(--fg-muted);
   }
 
-  .pillar-featured {
+  /* Unboxed ledger lines inside featured block (no double-nested card) */
+  .shift-ledger {
+    padding-top: 1rem;
+    border-top: 1px solid var(--border);
     display: grid;
-    gap: 1.5rem;
-    align-items: center;
+    gap: 0.5rem;
   }
 
   @media (min-width: 840px) {
+    .pillar-featured {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      gap: 2.5rem;
+    }
+
+    .shift-ledger {
+      padding-top: 0;
+      padding-left: 2rem;
+      border-top: 0;
+      border-left: 1px solid var(--border);
+    }
+
     .pillars-middle {
       display: grid;
       grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-      gap: 1.25rem;
-    }
-
-    .pillar-featured {
-      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
-      padding: clamp(1.5rem, 3vw, 2.35rem);
+      gap: 2.5rem;
     }
   }
 
-  .pillars-middle {
+  .ledger-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg);
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .ledger-rows {
     display: grid;
-    gap: 1.25rem;
+    gap: 0.5rem;
+    font-size: 0.875rem;
   }
 
-  .pillar-band {
-    display: grid;
-    gap: 1.5rem;
-    background-color: var(--surface-muted);
-  }
-
-  @media (min-width: 768px) {
-    .pillar-band {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 2.25rem;
-    }
-  }
-
-  .mini-panel {
-    background-color: var(--surface-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    padding: 1rem;
-    display: grid;
-    gap: 0.625rem;
-    font-size: 0.84375rem;
-  }
-
-  .mini-row {
+  .ledger-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -186,18 +191,47 @@
     color: var(--fg-muted);
   }
 
-  .mini-head {
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border);
-    font-weight: 600;
-    color: var(--fg);
+  .ledger-row dt {
+    font-weight: 400;
   }
 
-  .mini-total {
+  .ledger-total {
+    margin-top: 0.25rem;
     padding-top: 0.5rem;
     border-top: 1px solid var(--border);
     font-weight: 700;
     color: var(--fg);
+  }
+
+  .pillars-middle {
+    display: grid;
+    gap: 2rem;
+  }
+
+  .pillar-plain {
+    padding-top: 1.25rem;
+    border-top: 2px solid var(--border-strong);
+  }
+
+  .pillar-meta {
+    margin-top: 0.875rem;
+    font-size: 0.9rem !important;
+  }
+
+  .pillar-band {
+    background-color: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.375rem, 3vw, 2rem);
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 768px) {
+    .pillar-band {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
   }
 
   .mono {
