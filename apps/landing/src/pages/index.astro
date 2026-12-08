@@ -83,9 +83,25 @@ const jsonLd = {
 
   <script>
     (function () {
-      // Accessible hero preview tabs (supports mouse click, ArrowLeft/ArrowRight, Home/End)
-      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-      var activateTab = function (targetTab: Element | undefined, focusIt: boolean) {
+      // Accessible hero preview tabs with sliding indicator (pointer glides, keyboard stays instant)
+      var tablist = document.querySelector(".tablist") as HTMLElement | null;
+      var indicator = document.querySelector(".tab-indicator") as HTMLElement | null;
+      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]')) as HTMLElement[];
+
+      var moveIndicator = function (tab: HTMLElement | undefined, animate: boolean) {
+        if (!indicator || !tab) return;
+        if (!animate) {
+          indicator.style.transition = "none";
+        }
+        indicator.style.transform = "translateX(" + tab.offsetLeft + "px)";
+        indicator.style.width = tab.offsetWidth + "px";
+        if (!animate) {
+          void indicator.offsetWidth;
+          indicator.style.transition = "";
+        }
+      };
+
+      var activateTab = function (targetTab: HTMLElement | undefined, focusIt: boolean) {
         if (!targetTab) return;
         tabs.forEach(function (tab) {
           var active = tab === targetTab;
@@ -95,30 +111,44 @@ const jsonLd = {
           var panel = panelId ? document.getElementById(panelId) : null;
           if (panel) panel.hidden = !active;
         });
-        if (focusIt && targetTab instanceof HTMLElement) targetTab.focus();
+        moveIndicator(targetTab, !focusIt);
+        if (focusIt) targetTab.focus();
       };
 
-      tabs.forEach(function (tab, index) {
-        tab.addEventListener("click", function () {
-          activateTab(tab, false);
+      var initialTab = tabs.find(function (t) {
+        return t.getAttribute("aria-selected") === "true";
+      }) || tabs[0];
+      moveIndicator(initialTab, false);
+
+      window.addEventListener("resize", function () {
+        var activeTab = tabs.find(function (t) {
+          return t.getAttribute("aria-selected") === "true";
         });
-        tab.addEventListener("keydown", function (e: Event) {
-          var ke = e as KeyboardEvent;
-          if (ke.key === "ArrowRight") {
-            ke.preventDefault();
-            activateTab(tabs[(index + 1) % tabs.length], true);
-          } else if (ke.key === "ArrowLeft") {
-            ke.preventDefault();
-            activateTab(tabs[(index - 1 + tabs.length) % tabs.length], true);
-          } else if (ke.key === "Home") {
-            ke.preventDefault();
-            activateTab(tabs[0], true);
-          } else if (ke.key === "End") {
-            ke.preventDefault();
-            activateTab(tabs[tabs.length - 1], true);
-          }
-        });
+        moveIndicator(activeTab, false);
       });
+
+      if (tablist) {
+        tabs.forEach(function (tab, index) {
+          tab.addEventListener("click", function () {
+            activateTab(tab, false);
+          });
+          tab.addEventListener("keydown", function (e: KeyboardEvent) {
+            if (e.key === "ArrowRight") {
+              e.preventDefault();
+              activateTab(tabs[(index + 1) % tabs.length], true);
+            } else if (e.key === "ArrowLeft") {
+              e.preventDefault();
+              activateTab(tabs[(index - 1 + tabs.length) % tabs.length], true);
+            } else if (e.key === "Home") {
+              e.preventDefault();
+              activateTab(tabs[0], true);
+            } else if (e.key === "End") {
+              e.preventDefault();
+              activateTab(tabs[tabs.length - 1], true);
+            }
+          });
+        });
+      }
     })();
   </script>
 </BaseLayout>

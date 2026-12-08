@@ -14,7 +14,7 @@ const { ctaHref, ctaLabel } = Astro.props;
         <h1>Every table check, kitchen ticket, and catering event in one live system.</h1>
         <p class="hero-lead">
           Manage dine-in floor plans, open checks, live kitchen prep, QR and voice ordering,
-          ingredient stock, and catering contracts from a single workspace across all your branches.
+          ingredient stock, and catering contracts from one shared workspace across all your branches.
         </p>
         <div class="hero-actions">
           <a class="btn btn-primary" href={ctaHref}>{ctaLabel}</a>
@@ -24,13 +24,12 @@ const { ctaHref, ctaLabel } = Astro.props;
 
       <div class="preview-shell" aria-label="Interactive RestAI interface preview">
         <div class="preview-topbar">
-          <div class="preview-dots" aria-hidden="true">
-            <span></span><span></span><span></span>
-          </div>
           <span class="preview-title">Spice &amp; Charcoal · Main Branch</span>
+          <span class="preview-live">Live shift</span>
         </div>
 
         <div class="tablist" role="tablist" aria-label="Product workspace views">
+          <span class="tab-indicator" aria-hidden="true"></span>
           <button
             type="button"
             role="tab"
@@ -70,37 +69,38 @@ const { ctaHref, ctaLabel } = Astro.props;
         <div id="panel-pos" role="tabpanel" aria-labelledby="tab-pos" class="tab-panel">
           <div class="panel-row-head">
             <span>Main dining floor</span>
-            <span class="mono">3 open checks</span>
+            <span><span class="mono">3</span> open checks</span>
           </div>
+
           <div class="table-chips">
             <div class="table-chip chip-occupied">
               <span class="chip-name">T4 · Booth</span>
-              <span class="chip-meta">Occupied · $84.50</span>
+              <span class="chip-meta">Occupied · <span class="mono">$84.50</span></span>
             </div>
             <div class="table-chip chip-reserved">
               <span class="chip-name">T6 · Round</span>
-              <span class="chip-meta">Reserved · 7:30 PM</span>
+              <span class="chip-meta">Reserved · <span class="mono">7:30</span> PM</span>
             </div>
-            <div class="table-chip chip-available">
+            <div class="table-chip">
               <span class="chip-name">Patio 2</span>
-              <span class="chip-meta">Available · 4 seats</span>
+              <span class="chip-meta">Available · <span class="mono">4</span> seats</span>
             </div>
           </div>
 
-          <div class="check-list">
-            <div class="check-item">
+          <div class="check-group">
+            <div class="check-row check-row--lead">
               <div>
                 <p class="check-title">Table 4 · Dine-in</p>
                 <p class="check-sub">2x Chicken Dum Biryani, 2x Garlic Naan</p>
               </div>
               <div class="check-right">
                 <span class="mono check-amount">$84.50</span>
-                <span class="status-pill pill-ok">Collect payment</span>
+                <span class="status-pill pill-ok">Ready to close</span>
               </div>
             </div>
-            <div class="check-item">
+            <div class="check-row">
               <div>
-                <p class="check-title">Order #108 · Counter takeout</p>
+                <p class="check-title">Order <span class="mono">#108</span> · Counter takeout</p>
                 <p class="check-sub">1x Beef Seekh Kabab, 1x Mango Lassi</p>
               </div>
               <div class="check-right">
@@ -115,29 +115,29 @@ const { ctaHref, ctaLabel } = Astro.props;
         <div id="panel-kitchen" role="tabpanel" aria-labelledby="tab-kitchen" class="tab-panel" hidden>
           <div class="panel-row-head">
             <span>Active kitchen tickets</span>
-            <span class="mono">Live WebSocket queue</span>
+            <span>Live pass queue</span>
           </div>
-          <div class="check-list">
-            <div class="check-item">
+          <div class="check-group">
+            <div class="check-row check-row--lead">
               <div>
-                <p class="check-title">#104 · Table 4 · <span class="mono">6m</span></p>
-                <p class="check-sub">2x Chicken Dum Biryani · No nuts (allergy note)</p>
+                <p class="check-title"><span class="mono">#104</span> · Table 4 · <span class="mono">6m</span></p>
+                <p class="check-sub">2x Chicken Dum Biryani · Nut-free prep note</p>
               </div>
               <span class="status-pill pill-warn">Preparing</span>
             </div>
-            <div class="check-item">
+            <div class="check-row">
               <div>
-                <p class="check-title">#105 · Patio 1 · <span class="mono">3m</span></p>
+                <p class="check-title"><span class="mono">#105</span> · Patio 1 · <span class="mono">3m</span></p>
                 <p class="check-sub">1x Butter Chicken, 3x Tandoori Roti</p>
               </div>
               <span class="status-pill pill-ok">Ready to serve</span>
             </div>
-            <div class="check-item">
+            <div class="check-row">
               <div>
-                <p class="check-title">Stock sync · Lamb Chops</p>
-                <p class="check-sub">Marked 86 from kitchen pass; hidden on QR &amp; POS</p>
+                <p class="check-title">Lamb Chops · Unavailable</p>
+                <p class="check-sub">Marked out of stock at pass; paused on QR &amp; POS</p>
               </div>
-              <span class="status-pill pill-danger">86 / Sold out</span>
+              <span class="status-pill pill-danger">Out of stock</span>
             </div>
           </div>
         </div>
@@ -145,23 +145,23 @@ const { ctaHref, ctaLabel } = Astro.props;
         <!-- Panel 3: Events & Catering -->
         <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" class="tab-panel" hidden>
           <div class="panel-row-head">
-            <span>Events &amp; catering · EVT-WAL-0101</span>
-            <span class="mono nowrap">250 guests</span>
+            <span>Catering contract · <span class="mono">EVT-101</span></span>
+            <span class="nowrap"><span class="mono">250</span> guests</span>
           </div>
-          <div class="check-list">
-            <div class="check-item">
+          <div class="check-group">
+            <div class="check-row check-row--lead">
               <div>
-                <p class="check-title">Ahmed &amp; Fatima Walima Reception</p>
+                <p class="check-title">Ahmed &amp; Fatima Walima Banquet</p>
                 <p class="check-sub">Royal Ballroom · Royal Mughlai Catering Package</p>
               </div>
-              <span class="mono check-amount">$12,394.63</span>
+              <span class="mono check-amount">$12,400</span>
             </div>
-            <div class="check-item">
+            <div class="check-row">
               <div>
                 <p class="check-title">Assigned catering crew &amp; deposits</p>
-                <p class="check-sub">3 crew teams assigned · $4,000.00 retainer collected</p>
+                <p class="check-sub">3 teams assigned · <span class="mono">$4,000</span> deposit collected</p>
               </div>
-              <span class="status-pill pill-ok">Push to kitchen prep</span>
+              <span class="status-pill pill-ok">Kitchen prep scheduled</span>
             </div>
           </div>
         </div>
@@ -201,6 +201,7 @@ const { ctaHref, ctaLabel } = Astro.props;
     color: var(--fg-muted);
     font-size: clamp(1.03125rem, 1.45vw, 1.15625rem);
     max-width: 36rem;
+    text-wrap: pretty;
     margin-bottom: 1.75rem;
   }
 
@@ -210,7 +211,7 @@ const { ctaHref, ctaLabel } = Astro.props;
     gap: 0.75rem;
   }
 
-  /* Interactive HTML/CSS Workspace Preview */
+  /* Framed Product Preview */
   .preview-shell {
     min-width: 0;
     background-color: var(--surface);
@@ -232,37 +233,47 @@ const { ctaHref, ctaLabel } = Astro.props;
     color: var(--fg-muted);
   }
 
-  .preview-dots {
-    display: inline-flex;
-    gap: 0.375rem;
-  }
-
-  .preview-dots span {
-    width: 0.5625rem;
-    height: 0.5625rem;
-    border-radius: 999px;
-    background-color: var(--border-strong);
-  }
-
   .preview-title {
-    font-weight: 500;
+    font-weight: 600;
+    color: var(--fg);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  .preview-live {
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
   .tablist {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     border-bottom: 1px solid var(--border);
     background-color: var(--surface);
   }
 
+  .tab-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background-color: var(--accent);
+    transform: translateX(0);
+    transition:
+      transform var(--dur-fast) var(--ease-smooth),
+      width var(--dur-fast) var(--ease-smooth);
+    pointer-events: none;
+  }
+
   .tab-btn {
     appearance: none;
     background: transparent;
     border: 0;
-    border-bottom: 2px solid transparent;
     color: var(--fg-muted);
     font-family: inherit;
     font-size: clamp(0.75rem, 2.2vw, 0.8125rem);
@@ -274,12 +285,15 @@ const { ctaHref, ctaLabel } = Astro.props;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    transition: color 120ms ease, border-color 120ms ease;
+    transition: color var(--dur-quick) var(--ease-out), transform var(--dur-quick) var(--ease-out);
+  }
+
+  .tab-btn:active {
+    transform: scale(0.97);
   }
 
   .tab-btn[aria-selected="true"] {
     color: var(--fg);
-    border-bottom-color: var(--accent);
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -292,10 +306,30 @@ const { ctaHref, ctaLabel } = Astro.props;
     padding: 1rem;
     display: grid;
     gap: 0.875rem;
+    animation: panel-reveal var(--dur-quick) var(--ease-smooth) both;
   }
 
   .tab-panel[hidden] {
     display: none;
+  }
+
+  @keyframes panel-reveal {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tab-indicator {
+      transition: none !important;
+    }
+    .tab-btn {
+      transition-property: color;
+      transform: none !important;
+    }
   }
 
   .panel-row-head {
@@ -304,7 +338,7 @@ const { ctaHref, ctaLabel } = Astro.props;
     justify-content: space-between;
     gap: 0.5rem;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--fg-muted);
   }
 
@@ -332,11 +366,20 @@ const { ctaHref, ctaLabel } = Astro.props;
 
   .table-chip {
     padding: 0.625rem 0.75rem;
-    border-radius: var(--radius-card);
+    border-radius: var(--radius-inner);
     border: 1px solid var(--border);
-    background-color: var(--surface-elevated);
+    background-color: transparent;
     display: grid;
     gap: 0.125rem;
+  }
+
+  .chip-occupied {
+    background-color: var(--surface-elevated);
+    border-color: var(--border-strong);
+  }
+
+  .chip-reserved {
+    border-style: dashed;
   }
 
   .chip-name {
@@ -349,25 +392,30 @@ const { ctaHref, ctaLabel } = Astro.props;
     color: var(--fg-muted);
   }
 
-  .chip-occupied {
-    border-color: var(--border-strong);
+  /* Quiet tiered list: primary row elevated, supporting rows flat on hairline */
+  .check-group {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-inner);
+    overflow: hidden;
   }
 
-  .check-list {
-    display: grid;
-    gap: 0.5rem;
-  }
-
-  .check-item {
+  .check-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 0.75rem;
-    padding: 0.75rem;
-    border-radius: var(--radius-card);
-    border: 1px solid var(--border);
+    padding: 0.75rem 0.875rem;
+    background-color: transparent;
+  }
+
+  .check-row + .check-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .check-row--lead {
     background-color: var(--surface-elevated);
+    box-shadow: var(--shadow-card);
   }
 
   .check-title {
@@ -423,5 +471,6 @@ const { ctaHref, ctaLabel } = Astro.props;
     border-top: 1px solid var(--border);
     font-size: 0.9375rem;
     color: var(--fg-muted);
+    text-wrap: pretty;
   }
 </style>
