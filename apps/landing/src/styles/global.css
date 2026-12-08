@@ -50,6 +50,7 @@ h3 {
   letter-spacing: -0.025em;
   line-height: 1.14;
   font-weight: 700;
+  text-wrap: balance;
 }
 
 a {
@@ -104,6 +105,8 @@ a {
 .section-header p {
   color: var(--fg-muted);
   font-size: clamp(1rem, 1.4vw, 1.0625rem);
+  max-width: var(--prose-max);
+  text-wrap: pretty;
 }
 
 .btn {
@@ -120,11 +123,15 @@ a {
   border: 1px solid transparent;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+  transition:
+    background-color var(--dur-quick) var(--ease-out),
+    border-color var(--dur-quick) var(--ease-out),
+    color var(--dur-quick) var(--ease-out),
+    transform var(--dur-quick) var(--ease-out);
 }
 
-.btn:active {
-  transform: scale(0.98);
+.btn:not(:disabled):active {
+  transform: scale(0.975);
 }
 
 .btn-primary {
@@ -151,17 +158,19 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn,
+  .btn {
+    transition-property: background-color, border-color, color;
+    transform: none !important;
+  }
   .hero-enter {
     animation: none !important;
-    transition: none !important;
   }
 }
 
 @keyframes hero-enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -170,7 +179,7 @@ a {
 }
 
 .hero-enter {
-  animation: hero-enter 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: hero-enter 380ms var(--ease-smooth) both;
 }
 
 .sr-only {
