@@ -1,0 +1,512 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import BrandMark from "../components/BrandMark.astro";
+
+const SITE = "https://restai.bezenti.com";
+const PAGE_URL = `${SITE}/register`;
+const APP_URL = "https://app.restai.bezenti.com";
+const OG_IMAGE = `${SITE}/og.png`;
+const API_URL = import.meta.env.PUBLIC_API_URL || "";
+
+const TITLE = "Create your restaurant workspace — RestAI";
+const DESCRIPTION =
+  "Register your restaurant, banquet hall, or catering organization to launch your primary branch with POS, live kitchen pass, floor plan, QR ordering, and events management.";
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  name: TITLE,
+  url: PAGE_URL,
+  description: DESCRIPTION,
+  inLanguage: "en",
+};
+---
+
+<BaseLayout
+  title={TITLE}
+  description={DESCRIPTION}
+  canonicalUrl={PAGE_URL}
+  ogImage={OG_IMAGE}
+  jsonLd={jsonLd}
+>
+  <Navbar showCta={false} />
+
+  <main id="main-content" class="register-main">
+    <div class="container register-grid">
+      <div class="register-info hero-enter">
+        <h1>Create your restaurant workspace</h1>
+        <p class="register-lead">
+          Set up your organization and first branch in one step. You will immediately get an Organization Admin account connected to POS, table floor plans, live kitchen tickets, and catering tools.
+        </p>
+
+        <ul class="setup-points">
+          <li>
+            <strong>Organization &amp; primary branch</strong>
+            <span>Creates your isolated tenant database scope and default Main Location automatically.</span>
+          </li>
+          <li>
+            <strong>Admin access from minute one</strong>
+            <span>Assign managers, cashiers, waiters, and kitchen staff after signing in.</span>
+          </li>
+          <li>
+            <strong>Direct link to your workspace</strong>
+            <span>Connects straight to the RestAI API (<code>POST /api/auth/register</code>) so your account is live right away.</span>
+          </li>
+        </ul>
+      </div>
+
+      <section class="form-card hero-enter" aria-labelledby="form-heading">
+        <div class="form-head">
+          <h2 id="form-heading">Workspace details</h2>
+          <p>All fields below are required to provision your branch.</p>
+        </div>
+
+        <form id="register-form" class="reg-form" novalidate data-api-url={API_URL} data-app-url={APP_URL}>
+          <div id="form-error" class="form-alert" role="alert" hidden></div>
+
+          <div class="field">
+            <label for="organizationName">Restaurant or hospitality group name</label>
+            <input
+              id="organizationName"
+              name="organizationName"
+              type="text"
+              autocomplete="organization"
+              placeholder="e.g., Spice & Charcoal Grill"
+              minlength="2"
+              maxlength="255"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="slug">Workspace URL identifier</label>
+            <input
+              id="slug"
+              name="slug"
+              type="text"
+              placeholder="e.g., spice-and-charcoal-grill"
+              pattern="[a-z0-9-]+"
+              minlength="2"
+              maxlength="100"
+              required
+              aria-describedby="slug-help"
+            />
+            <p id="slug-help" class="field-help">Lowercase letters, numbers, and hyphens only.</p>
+          </div>
+
+          <div class="field">
+            <label for="name">Your full name</label>
+            <input
+              id="name"
+              name="name"
+              type="text"
+              autocomplete="name"
+              placeholder="e.g., Tariq Ahmed"
+              minlength="2"
+              maxlength="255"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="email">Work email</label>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@restaurant.com"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="password">Password</label>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              autocomplete="new-password"
+              placeholder="Minimum 8 characters"
+              minlength="8"
+              required
+              aria-describedby="password-help"
+            />
+            <p id="password-help" class="field-help">At least 8 characters.</p>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn btn-primary submit-btn">
+            Create workspace
+          </button>
+
+          <p class="signin-note">
+            Already created your workspace?
+            <a id="login-link" href={`${APP_URL}/login`}>Sign in to RestAI</a>
+          </p>
+        </form>
+
+        <div id="register-success" class="success-box" hidden>
+          <div class="success-badge">Workspace ready</div>
+          <h3>Your organization is created</h3>
+          <p id="success-summary" class="success-copy"></p>
+          <div class="success-actions">
+            <a id="success-login-link" class="btn btn-primary" href={`${APP_URL}/login`}>
+              Sign in to workspace
+            </a>
+            <a class="btn btn-secondary" href="/">Back to landing page</a>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="reg-footer">
+    <div class="container reg-footer-inner">
+      <a class="footer-brand" href="/">
+        <BrandMark size={22} />
+        <span>RestAI</span>
+      </a>
+      <a class="back-link" href="/">Overview</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var form = document.getElementById("register-form") as HTMLFormElement | null;
+      if (!form) return;
+
+      var orgInput = document.getElementById("organizationName") as HTMLInputElement | null;
+      var slugInput = document.getElementById("slug") as HTMLInputElement | null;
+      var nameInput = document.getElementById("name") as HTMLInputElement | null;
+      var emailInput = document.getElementById("email") as HTMLInputElement | null;
+      var passInput = document.getElementById("password") as HTMLInputElement | null;
+      var submitBtn = document.getElementById("submit-btn") as HTMLButtonElement | null;
+      var errorBox = document.getElementById("form-error") as HTMLElement | null;
+      var successBox = document.getElementById("register-success") as HTMLElement | null;
+      var successSummary = document.getElementById("success-summary") as HTMLElement | null;
+      var loginLink = document.getElementById("login-link") as HTMLAnchorElement | null;
+      var successLoginLink = document.getElementById("success-login-link") as HTMLAnchorElement | null;
+
+      var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      var configuredApi = form.getAttribute("data-api-url") || "";
+      var apiBase = configuredApi || (isLocal ? "http://localhost:4001" : "https://api.restai.bezenti.com");
+      var appBase = isLocal ? "http://localhost:4000" : (form.getAttribute("data-app-url") || "https://app.restai.bezenti.com");
+
+      if (loginLink) loginLink.href = appBase + "/login";
+      if (successLoginLink) successLoginLink.href = appBase + "/login";
+
+      var slugEdited = false;
+      if (slugInput) {
+        slugInput.addEventListener("input", function () {
+          slugEdited = slugInput!.value.trim().length > 0;
+        });
+      }
+
+      if (orgInput && slugInput) {
+        orgInput.addEventListener("input", function () {
+          if (slugEdited) return;
+          slugInput!.value = orgInput!.value
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-|-$/g, "");
+        });
+      }
+
+      var showError = function (msg: string) {
+        if (!errorBox) return;
+        errorBox.textContent = msg;
+        errorBox.hidden = false;
+      };
+
+      var clearError = function () {
+        if (!errorBox) return;
+        errorBox.textContent = "";
+        errorBox.hidden = true;
+      };
+
+      form.addEventListener("submit", async function (e: Event) {
+        e.preventDefault();
+        clearError();
+
+        var organizationName = orgInput ? orgInput.value.trim() : "";
+        var slug = slugInput ? slugInput.value.trim().toLowerCase() : "";
+        var name = nameInput ? nameInput.value.trim() : "";
+        var email = emailInput ? emailInput.value.trim() : "";
+        var password = passInput ? passInput.value : "";
+
+        if (organizationName.length < 2) {
+          showError("Enter a restaurant or group name of at least 2 characters.");
+          orgInput?.focus();
+          return;
+        }
+        if (slug.length < 2 || !/^[a-z0-9-]+$/.test(slug)) {
+          showError("Workspace identifier must be at least 2 characters using lowercase letters, numbers, and hyphens.");
+          slugInput?.focus();
+          return;
+        }
+        if (name.length < 2) {
+          showError("Enter your full name (at least 2 characters).");
+          nameInput?.focus();
+          return;
+        }
+        if (!email || !email.includes("@")) {
+          showError("Enter a valid email address.");
+          emailInput?.focus();
+          return;
+        }
+        if (password.length < 8) {
+          showError("Password must be at least 8 characters.");
+          passInput?.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "Creating workspace...";
+        }
+
+        try {
+          var res = await fetch(apiBase.replace(/\/$/, "") + "/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ organizationName, slug, name, email, password }),
+          });
+          var body = await res.json().catch(function () { return {}; });
+
+          if (!res.ok || !body.success) {
+            var errMsg =
+              (body.error && body.error.message) ||
+              (res.status === 409
+                ? "An account with this email or workspace slug already exists."
+                : "Could not create workspace. Please check your details and try again.");
+            showError(errMsg);
+            return;
+          }
+
+          form.hidden = true;
+          if (successSummary) {
+            successSummary.textContent =
+              organizationName + " (" + slug + ") is ready under " + email + ". Sign in to open your branch dashboard.";
+          }
+          if (successBox) successBox.hidden = false;
+        } catch (_err) {
+          showError("Unable to reach the registration API (" + apiBase + "). Check your connection and try again.");
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Create workspace";
+          }
+        }
+      });
+    })();
+  </script>
+</BaseLayout>
+
+<style>
+  .register-main {
+    padding-block: clamp(2.5rem, 6vw, 4.75rem);
+    min-height: calc(100dvh - 8.5rem);
+  }
+
+  .register-grid {
+    display: grid;
+    gap: clamp(2rem, 5vw, 3.5rem);
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .register-grid {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+  }
+
+  .register-info h1 {
+    font-size: clamp(1.875rem, 3.8vw, 2.75rem);
+    margin-bottom: 1rem;
+  }
+
+  .register-lead {
+    color: var(--fg-muted);
+    font-size: 1.03125rem;
+    margin-bottom: 2rem;
+    max-width: 34rem;
+  }
+
+  .setup-points {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 1.125rem;
+  }
+
+  .setup-points li {
+    display: grid;
+    gap: 0.25rem;
+    padding-left: 1rem;
+    border-left: 2px solid var(--border-strong);
+  }
+
+  .setup-points strong {
+    font-size: 0.96875rem;
+  }
+
+  .setup-points span {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+  }
+
+  .setup-points code {
+    font-family: var(--font-mono);
+    font-size: 0.84em;
+  }
+
+  .form-card {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 3vw, 2rem);
+    box-shadow: var(--shadow-preview);
+  }
+
+  .form-head {
+    margin-bottom: 1.25rem;
+  }
+
+  .form-head h2 {
+    font-size: 1.3125rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .form-head p {
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+  }
+
+  .reg-form {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .reg-form[hidden],
+  .success-box[hidden],
+  .form-alert[hidden] {
+    display: none;
+  }
+
+  .form-alert {
+    padding: 0.75rem 0.875rem;
+    border-radius: var(--radius-btn);
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .field {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  .field label {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .field input {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.625rem 0.75rem;
+    font-family: inherit;
+    font-size: 0.9375rem;
+    color: var(--fg);
+    background-color: var(--bg);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-btn);
+  }
+
+  .field-help {
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+
+  .submit-btn {
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+
+  .submit-btn:disabled {
+    opacity: 0.65;
+    cursor: wait;
+  }
+
+  .signin-note {
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+    text-align: center;
+  }
+
+  .signin-note a {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .success-box {
+    display: grid;
+    gap: 0.875rem;
+    padding-block: 0.5rem;
+  }
+
+  .success-badge {
+    display: inline-flex;
+    width: fit-content;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    padding: 0.25rem 0.625rem;
+    border-radius: var(--radius-chip);
+    background-color: var(--status-ok-bg);
+    color: var(--status-ok-fg);
+  }
+
+  .success-box h3 {
+    font-size: 1.375rem;
+  }
+
+  .success-copy {
+    font-size: 0.95rem;
+    color: var(--fg-muted);
+  }
+
+  .success-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    padding-top: 0.5rem;
+  }
+
+  .reg-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 1.5rem;
+  }
+
+  .reg-footer-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+  }
+
+  .back-link {
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+</style>

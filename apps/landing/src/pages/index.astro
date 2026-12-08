@@ -10,7 +10,7 @@ import FooterSection from "../components/FooterSection.astro";
 
 const SITE = "https://restai.bezenti.com";
 const APP_URL = "https://app.restai.bezenti.com";
-const CTA_HREF = `${APP_URL}/register`;
+const CTA_HREF = "/register";
 const CTA_LABEL = "Get started";
 const API_HEALTH = "https://api.restai.bezenti.com/health";
 const OG_IMAGE = `${SITE}/og.png`;
@@ -83,31 +83,9 @@ const jsonLd = {
 
   <script>
     (function () {
-      // Theme toggle (persists under `restai_theme` matching apps/web)
-      var toggle = document.getElementById("theme-toggle");
-      var root = document.documentElement;
-      if (toggle) {
-        var syncAria = function () {
-          var isDark = root.classList.contains("dark");
-          toggle.setAttribute("aria-pressed", isDark ? "true" : "false");
-        };
-        syncAria();
-        toggle.addEventListener("click", function () {
-          var nextDark = !root.classList.contains("dark");
-          var next = nextDark ? "dark" : "light";
-          root.classList.toggle("dark", nextDark);
-          root.setAttribute("data-theme", next);
-          root.style.colorScheme = next;
-          try {
-            localStorage.setItem("restai_theme", next);
-          } catch (e) {}
-          syncAria();
-        });
-      }
-
-      // Accessible hero preview tabs (supports mouse, click, ArrowLeft/ArrowRight, Home/End)
+      // Accessible hero preview tabs (supports mouse click, ArrowLeft/ArrowRight, Home/End)
       var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
-      var activateTab = function (targetTab, focusIt) {
+      var activateTab = function (targetTab: Element | undefined, focusIt: boolean) {
         if (!targetTab) return;
         tabs.forEach(function (tab) {
           var active = tab === targetTab;
@@ -117,25 +95,26 @@ const jsonLd = {
           var panel = panelId ? document.getElementById(panelId) : null;
           if (panel) panel.hidden = !active;
         });
-        if (focusIt) targetTab.focus();
+        if (focusIt && targetTab instanceof HTMLElement) targetTab.focus();
       };
 
       tabs.forEach(function (tab, index) {
         tab.addEventListener("click", function () {
           activateTab(tab, false);
         });
-        tab.addEventListener("keydown", function (e) {
-          if (e.key === "ArrowRight") {
-            e.preventDefault();
+        tab.addEventListener("keydown", function (e: Event) {
+          var ke = e as KeyboardEvent;
+          if (ke.key === "ArrowRight") {
+            ke.preventDefault();
             activateTab(tabs[(index + 1) % tabs.length], true);
-          } else if (e.key === "ArrowLeft") {
-            e.preventDefault();
+          } else if (ke.key === "ArrowLeft") {
+            ke.preventDefault();
             activateTab(tabs[(index - 1 + tabs.length) % tabs.length], true);
-          } else if (e.key === "Home") {
-            e.preventDefault();
+          } else if (ke.key === "Home") {
+            ke.preventDefault();
             activateTab(tabs[0], true);
-          } else if (e.key === "End") {
-            e.preventDefault();
+          } else if (ke.key === "End") {
+            ke.preventDefault();
             activateTab(tabs[tabs.length - 1], true);
           }
         });

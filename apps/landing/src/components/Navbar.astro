@@ -2,11 +2,12 @@
 import BrandMark from "./BrandMark.astro";
 
 interface Props {
-  ctaHref: string;
-  ctaLabel: string;
+  ctaHref?: string;
+  ctaLabel?: string;
+  showCta?: boolean;
 }
 
-const { ctaHref, ctaLabel } = Astro.props;
+const { ctaHref = "/register", ctaLabel = "Get started", showCta = true } = Astro.props;
 ---
 
 <header class="site-header">
@@ -17,10 +18,10 @@ const { ctaHref, ctaLabel } = Astro.props;
     </a>
 
     <nav class="header-nav" aria-label="Primary navigation">
-      <a href="#capabilities">Capabilities</a>
-      <a href="#workflow">Workflow</a>
-      <a href="#included">Workspace</a>
-      <a href="#faq">FAQ</a>
+      <a href="/#capabilities">Capabilities</a>
+      <a href="/#workflow">Workflow</a>
+      <a href="/#included">Workspace</a>
+      <a href="/#faq">FAQ</a>
     </nav>
 
     <div class="header-actions">
@@ -41,10 +42,38 @@ const { ctaHref, ctaLabel } = Astro.props;
         </svg>
       </button>
 
-      <a class="btn btn-primary header-cta" href={ctaHref}>{ctaLabel}</a>
+      {showCta ? (
+        <a class="btn btn-primary header-cta" href={ctaHref}>{ctaLabel}</a>
+      ) : (
+        <a class="btn btn-secondary header-cta" href="/">Back to home</a>
+      )}
     </div>
   </div>
 </header>
+
+<script>
+  (function () {
+    var toggle = document.getElementById("theme-toggle");
+    var root = document.documentElement;
+    if (!toggle) return;
+    var syncAria = function () {
+      var isDark = root.classList.contains("dark");
+      toggle.setAttribute("aria-pressed", isDark ? "true" : "false");
+    };
+    syncAria();
+    toggle.addEventListener("click", function () {
+      var nextDark = !root.classList.contains("dark");
+      var next = nextDark ? "dark" : "light";
+      root.classList.toggle("dark", nextDark);
+      root.setAttribute("data-theme", next);
+      root.style.colorScheme = next;
+      try {
+        localStorage.setItem("restai_theme", next);
+      } catch (e) {}
+      syncAria();
+    });
+  })();
+</script>
 
 <style>
   .site-header {

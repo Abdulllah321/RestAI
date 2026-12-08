@@ -42,8 +42,8 @@ import { cateringRoute } from "./routes/catering.js";
 import { audit as auditRoute } from "./routes/audit.js";
 
 const CORS_ORIGINS = process.env.CORS_ORIGINS
-  ? process.env.CORS_ORIGINS.split(",")
-  : ["http://localhost:4000"];
+  ? process.env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)
+  : ["http://localhost:4000", "http://localhost:4321", "https://restai.bezenti.com"];
 
 const app = new Hono<AppEnv>();
 
