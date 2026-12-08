@@ -1,0 +1,427 @@
+---
+interface Props {
+  ctaHref: string;
+  ctaLabel: string;
+}
+
+const { ctaHref, ctaLabel } = Astro.props;
+---
+
+<section class="hero">
+  <div class="container">
+    <div class="hero-grid hero-enter">
+      <div class="hero-copy">
+        <h1>Every table check, kitchen ticket, and catering event in one live system.</h1>
+        <p class="hero-lead">
+          Manage dine-in floor plans, open checks, live kitchen prep, QR and voice ordering,
+          ingredient stock, and catering contracts from a single workspace across all your branches.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href={ctaHref}>{ctaLabel}</a>
+          <a class="btn btn-secondary" href="#workflow">See how a shift runs</a>
+        </div>
+      </div>
+
+      <div class="preview-shell" aria-label="Interactive RestAI interface preview">
+        <div class="preview-topbar">
+          <div class="preview-dots" aria-hidden="true">
+            <span></span><span></span><span></span>
+          </div>
+          <span class="preview-title">Spice &amp; Charcoal · Main Branch</span>
+        </div>
+
+        <div class="tablist" role="tablist" aria-label="Product workspace views">
+          <button
+            type="button"
+            role="tab"
+            id="tab-pos"
+            aria-selected="true"
+            aria-controls="panel-pos"
+            tabindex="0"
+            class="tab-btn"
+          >
+            POS &amp; floor
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-kitchen"
+            aria-selected="false"
+            aria-controls="panel-kitchen"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Kitchen pass
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tab-events"
+            aria-selected="false"
+            aria-controls="panel-events"
+            tabindex="-1"
+            class="tab-btn"
+          >
+            Events
+          </button>
+        </div>
+
+        <!-- Panel 1: POS & Floor -->
+        <div id="panel-pos" role="tabpanel" aria-labelledby="tab-pos" class="tab-panel">
+          <div class="panel-row-head">
+            <span>Main dining floor</span>
+            <span class="mono">3 open checks</span>
+          </div>
+          <div class="table-chips">
+            <div class="table-chip chip-occupied">
+              <span class="chip-name">T4 · Booth</span>
+              <span class="chip-meta">Occupied · $84.50</span>
+            </div>
+            <div class="table-chip chip-reserved">
+              <span class="chip-name">T6 · Round</span>
+              <span class="chip-meta">Reserved · 7:30 PM</span>
+            </div>
+            <div class="table-chip chip-available">
+              <span class="chip-name">Patio 2</span>
+              <span class="chip-meta">Available · 4 seats</span>
+            </div>
+          </div>
+
+          <div class="check-list">
+            <div class="check-item">
+              <div>
+                <p class="check-title">Table 4 · Dine-in</p>
+                <p class="check-sub">2x Chicken Dum Biryani, 2x Garlic Naan</p>
+              </div>
+              <div class="check-right">
+                <span class="mono check-amount">$84.50</span>
+                <span class="status-pill pill-ok">Collect payment</span>
+              </div>
+            </div>
+            <div class="check-item">
+              <div>
+                <p class="check-title">Order #108 · Counter takeout</p>
+                <p class="check-sub">1x Beef Seekh Kabab, 1x Mango Lassi</p>
+              </div>
+              <div class="check-right">
+                <span class="mono check-amount">$31.00</span>
+                <span class="status-pill pill-warn">Send to kitchen</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 2: Kitchen Pass -->
+        <div id="panel-kitchen" role="tabpanel" aria-labelledby="tab-kitchen" class="tab-panel" hidden>
+          <div class="panel-row-head">
+            <span>Active kitchen tickets</span>
+            <span class="mono">Live WebSocket queue</span>
+          </div>
+          <div class="check-list">
+            <div class="check-item">
+              <div>
+                <p class="check-title">#104 · Table 4 · <span class="mono">6m</span></p>
+                <p class="check-sub">2x Chicken Dum Biryani · No nuts (allergy note)</p>
+              </div>
+              <span class="status-pill pill-warn">Preparing</span>
+            </div>
+            <div class="check-item">
+              <div>
+                <p class="check-title">#105 · Patio 1 · <span class="mono">3m</span></p>
+                <p class="check-sub">1x Butter Chicken, 3x Tandoori Roti</p>
+              </div>
+              <span class="status-pill pill-ok">Ready to serve</span>
+            </div>
+            <div class="check-item">
+              <div>
+                <p class="check-title">Stock sync · Lamb Chops</p>
+                <p class="check-sub">Marked 86 from kitchen pass; hidden on QR &amp; POS</p>
+              </div>
+              <span class="status-pill pill-danger">86 / Sold out</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Panel 3: Events & Catering -->
+        <div id="panel-events" role="tabpanel" aria-labelledby="tab-events" class="tab-panel" hidden>
+          <div class="panel-row-head">
+            <span>Events &amp; catering · EVT-WAL-0101</span>
+            <span class="mono nowrap">250 guests</span>
+          </div>
+          <div class="check-list">
+            <div class="check-item">
+              <div>
+                <p class="check-title">Ahmed &amp; Fatima Walima Reception</p>
+                <p class="check-sub">Royal Ballroom · Royal Mughlai Catering Package</p>
+              </div>
+              <span class="mono check-amount">$12,394.63</span>
+            </div>
+            <div class="check-item">
+              <div>
+                <p class="check-title">Assigned catering crew &amp; deposits</p>
+                <p class="check-sub">3 crew teams assigned · $4,000.00 retainer collected</p>
+              </div>
+              <span class="status-pill pill-ok">Push to kitchen prep</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="fact-line">
+      Three order channels (dine-in, takeout, delivery) · Five staff roles (admin, branch manager, cashier, waiter, kitchen) · Real-time WebSocket updates between tables, POS, and kitchen.
+    </p>
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 6vw, 4.75rem) clamp(2.25rem, 4vw, 3.25rem);
+  }
+
+  .hero-grid {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3rem);
+    align-items: center;
+  }
+
+  @media (min-width: 960px) {
+    .hero-grid {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+    }
+  }
+
+  .hero-copy h1 {
+    font-size: clamp(2rem, 4.3vw, 3.25rem);
+    line-height: 1.08;
+    margin-bottom: 1.125rem;
+  }
+
+  .hero-lead {
+    color: var(--fg-muted);
+    font-size: clamp(1.03125rem, 1.45vw, 1.15625rem);
+    max-width: 36rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Interactive HTML/CSS Workspace Preview */
+  .preview-shell {
+    min-width: 0;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-preview);
+    box-shadow: var(--shadow-preview);
+    overflow: hidden;
+  }
+
+  .preview-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface-muted);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+
+  .preview-dots {
+    display: inline-flex;
+    gap: 0.375rem;
+  }
+
+  .preview-dots span {
+    width: 0.5625rem;
+    height: 0.5625rem;
+    border-radius: 999px;
+    background-color: var(--border-strong);
+  }
+
+  .preview-title {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .tablist {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--border);
+    background-color: var(--surface);
+  }
+
+  .tab-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    color: var(--fg-muted);
+    font-family: inherit;
+    font-size: clamp(0.75rem, 2.2vw, 0.8125rem);
+    font-weight: 600;
+    padding: 0.75rem 0.25rem;
+    min-height: 2.75rem;
+    cursor: pointer;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: color 120ms ease, border-color 120ms ease;
+  }
+
+  .tab-btn[aria-selected="true"] {
+    color: var(--fg);
+    border-bottom-color: var(--accent);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .tab-btn:hover {
+      color: var(--fg);
+    }
+  }
+
+  .tab-panel {
+    padding: 1rem;
+    display: grid;
+    gap: 0.875rem;
+  }
+
+  .tab-panel[hidden] {
+    display: none;
+  }
+
+  .panel-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--fg-muted);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nowrap {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .table-chips {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  @media (min-width: 440px) {
+    .table-chips {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .table-chip {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+    display: grid;
+    gap: 0.125rem;
+  }
+
+  .chip-name {
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .chip-meta {
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+  }
+
+  .chip-occupied {
+    border-color: var(--border-strong);
+  }
+
+  .check-list {
+    display: grid;
+    gap: 0.5rem;
+  }
+
+  .check-item {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background-color: var(--surface-elevated);
+  }
+
+  .check-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .check-sub {
+    font-size: 0.78125rem;
+    color: var(--fg-muted);
+    margin-top: 0.125rem;
+  }
+
+  .check-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .check-amount {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5625rem;
+    border-radius: var(--radius-chip);
+    white-space: nowrap;
+  }
+
+  .pill-ok {
+    background-color: var(--status-ok-bg);
+    color: var(--status-ok-fg);
+  }
+
+  .pill-warn {
+    background-color: var(--status-warn-bg);
+    color: var(--status-warn-fg);
+  }
+
+  .pill-danger {
+    background-color: var(--status-danger-bg);
+    color: var(--status-danger-fg);
+  }
+
+  .fact-line {
+    margin-top: clamp(2rem, 4vw, 3rem);
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9375rem;
+    color: var(--fg-muted);
+  }
+</style>

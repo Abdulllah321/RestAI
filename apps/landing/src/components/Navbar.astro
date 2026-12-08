@@ -1,0 +1,142 @@
+---
+import BrandMark from "./BrandMark.astro";
+
+interface Props {
+  ctaHref: string;
+  ctaLabel: string;
+}
+
+const { ctaHref, ctaLabel } = Astro.props;
+---
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/" aria-label="RestAI home">
+      <BrandMark size={28} />
+      <span>RestAI</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Primary navigation">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#included">Workspace</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+
+    <div class="header-actions">
+      <button
+        type="button"
+        class="theme-btn"
+        id="theme-toggle"
+        aria-label="Switch color theme"
+        aria-pressed="true"
+        title="Switch light / dark theme"
+      >
+        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+        </svg>
+      </button>
+
+      <a class="btn btn-primary header-cta" href={ctaHref}>{ctaLabel}</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: color-mix(in oklch, var(--bg) 88%, transparent);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    min-height: 4rem;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-weight: 700;
+    font-size: 1.0625rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+  }
+
+  .header-nav {
+    display: none;
+    align-items: center;
+    gap: 1.5rem;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--fg-muted);
+  }
+
+  .header-nav a {
+    padding-block: 0.375rem;
+    transition: color 120ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .header-nav a:hover {
+      color: var(--fg);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .header-nav {
+      display: flex;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-shrink: 0;
+  }
+
+  .theme-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    border: 1px solid var(--border);
+    background-color: var(--surface);
+    color: var(--fg);
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .theme-btn:hover {
+      background-color: var(--surface-muted);
+      border-color: var(--border-strong);
+    }
+  }
+
+  :global(html.dark) .icon-moon {
+    display: none;
+  }
+  :global(html:not(.dark)) .icon-sun {
+    display: none;
+  }
+
+  .header-cta {
+    padding-inline: 1rem;
+  }
+</style>

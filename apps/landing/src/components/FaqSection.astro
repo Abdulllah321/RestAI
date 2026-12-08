@@ -1,0 +1,105 @@
+---
+const faqs = [
+  {
+    q: "How do multi-branch restaurant groups work under one account?",
+    a: "Your organization holds shared brand settings and loyalty programs, while each branch keeps its own tables, spaces, menu availability, inventory stock, cash sessions, tax rate, and currency. Managers and admins switch branches without separate logins.",
+  },
+  {
+    q: "What can different staff roles do inside RestAI?",
+    a: "Access is enforced on both API endpoints and dashboard screens across five restaurant roles: Organization Admin, Branch Manager, Cashier, Waiter, and Kitchen. For instance, waiters manage tables and send orders without voiding settled payments, and kitchen staff advance tickets or 86 dishes without opening cash or settings.",
+  },
+  {
+    q: "Can we use table QR codes only as a digital menu without guest ordering?",
+    a: "Yes. Each branch can choose between interactive ordering mode—where waiters approve a table session so guests can browse, use the AI voice waiter, submit orders, call a waiter, or ask for the bill—and static mode, which locks out sessions and carts at the server level.",
+  },
+  {
+    q: "How do Catering Masters connect to Event Contracts and Kitchen Prep?",
+    a: "Inside Events & Catering, you set up reusable Catering Packages, Caterers & Vendors, and Venues first. When creating a contract, choosing a saved package or venue prefills pricing, minimum headcounts, menu stations, and load-in rules. You can assign crew from your vendor list, track milestone payments, and push contract batches to Kitchen Prep.",
+  },
+  {
+    q: "Does inventory update automatically when orders are served?",
+    a: "When inventory tracking is turned on for a branch, completing an order deducts linked recipe ingredients transactionally and prevents duplicate deductions. Low-stock alerts notify managers when stock hits thresholds, and depleted items automatically mark linked dishes unavailable.",
+  },
+  {
+    q: "What devices run the POS, floor plan, and kitchen pass?",
+    a: "RestAI runs in any modern browser on desktops, laptops, and kitchen or floor tablets, with dedicated layouts for mobile table ordering and shift cash registers.",
+  },
+];
+---
+
+<section id="faq" class="section">
+  <div class="container">
+    <header class="section-header">
+      <h2>Frequently asked questions</h2>
+      <p>Operational details directly from how RestAI branches, permissions, and stations behave.</p>
+    </header>
+
+    <div class="faq-list">
+      {
+        faqs.map((item) => (
+          <details class="faq-item">
+            <summary class="faq-q">
+              <span>{item.q}</span>
+              <svg class="faq-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <p class="faq-a">{item.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-list {
+    display: grid;
+    border-top: 1px solid var(--border);
+    max-width: 52rem;
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--border);
+  }
+
+  .faq-q {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.125rem;
+    min-height: 2.75rem;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .faq-q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-chevron {
+    flex-shrink: 0;
+    color: var(--fg-muted);
+    transition: transform 150ms ease;
+  }
+
+  .faq-item[open] .faq-chevron {
+    transform: rotate(180deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-chevron {
+      transition: none;
+    }
+  }
+
+  .faq-a {
+    padding-bottom: 1.25rem;
+    color: var(--fg-muted);
+    font-size: 0.9375rem;
+    line-height: 1.65;
+  }
+</style>

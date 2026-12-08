@@ -1,0 +1,105 @@
+---
+import BrandMark from "./BrandMark.astro";
+
+interface Props {
+  ctaHref: string;
+  ctaLabel: string;
+  appLoginHref: string;
+  apiHealthHref: string;
+}
+
+const { ctaHref, ctaLabel, appLoginHref, apiHealthHref } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<section class="section closing-section">
+  <div class="container closing-inner">
+    <h2>Run your dining room, kitchen pass, and catering events from one workspace.</h2>
+    <p>Create your organization and configure your first branch in minutes.</p>
+    <a class="btn btn-primary" href={ctaHref}>{ctaLabel}</a>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <a class="footer-brand" href="/">
+      <BrandMark size={24} />
+      <span>RestAI</span>
+    </a>
+
+    <nav class="footer-nav" aria-label="Footer navigation">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#included">Workspace</a>
+      <a href="#faq">FAQ</a>
+      <a href={appLoginHref}>Sign in</a>
+      <a href={apiHealthHref} target="_blank" rel="noopener noreferrer">API status</a>
+    </nav>
+
+    <p class="copyright">© {year} RestAI</p>
+  </div>
+</footer>
+
+<style>
+  .closing-section {
+    background-color: var(--surface);
+  }
+
+  .closing-inner {
+    max-width: 44rem;
+    text-align: center;
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+  }
+
+  .closing-inner h2 {
+    font-size: clamp(1.625rem, 3.2vw, 2.375rem);
+  }
+
+  .closing-inner p {
+    color: var(--fg-muted);
+    font-size: 1.03125rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--border);
+    padding-block: 2rem;
+  }
+
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  .footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+    font-size: 0.96875rem;
+  }
+
+  .footer-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.875rem 1.375rem;
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .footer-nav a:hover {
+      color: var(--fg);
+    }
+  }
+
+  .copyright {
+    font-size: 0.875rem;
+    color: var(--fg-muted);
+  }
+</style>

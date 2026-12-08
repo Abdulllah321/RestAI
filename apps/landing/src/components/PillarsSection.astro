@@ -1,0 +1,207 @@
+---
+---
+
+<section id="capabilities" class="section">
+  <div class="container">
+    <header class="section-header">
+      <h2>Built for how every station actually works</h2>
+      <p>
+        Front-of-house, kitchen, cash register, guest QR ordering, and catering all read from and write to the same branch database.
+      </p>
+    </header>
+
+    <div class="pillars-layout">
+      <!-- Featured wide pillar: Open-check POS & floor plan (largest footprint) -->
+      <article class="pillar pillar-featured">
+        <div class="pillar-body">
+          <h3>Open-check POS, visual floor plan, and shift closeout</h3>
+          <p>
+            Handle dine-in tables, counter pickup, and delivery orders in a single open-check queue.
+            Lay out dining areas visually, move or merge occupied tables, split checks by item, and reconcile
+            cash drawers at the end of every shift with expected-versus-counted variance calculated automatically.
+          </p>
+          <ul class="pillar-list">
+            <li>Drag-and-position floor plan with area filters, auto-layout, and live table occupancy</li>
+            <li>Add rounds to active checks or process full and item-level split payments</li>
+            <li>Record paid-in/paid-out cash drawer movements and inspect shift variance logs</li>
+          </ul>
+        </div>
+
+        <div class="pillar-visual" aria-hidden="true">
+          <div class="mini-panel">
+            <div class="mini-row mini-head">
+              <span>Cash drawer · Evening shift</span>
+              <span class="mono">Open</span>
+            </div>
+            <div class="mini-row">
+              <span>Opening float</span>
+              <span class="mono">$250.00</span>
+            </div>
+            <div class="mini-row">
+              <span>Cash collected</span>
+              <span class="mono">$684.50</span>
+            </div>
+            <div class="mini-row mini-total">
+              <span>Expected cash</span>
+              <span class="mono">$934.50</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Middle asymmetric row (7fr : 5fr) -->
+      <div class="pillars-middle">
+        <article class="pillar pillar-wide">
+          <h3>Real-time kitchen pass and automatic inventory</h3>
+          <p>
+            Orders arrive on the kitchen pass over WebSocket with ticket wait times per item.
+            When an ingredient or dish runs out during rush hour, marking it unavailable (86) from
+            kitchen immediately stops ordering across POS terminals and customer QR menus.
+          </p>
+          <ul class="pillar-list">
+            <li>Advance individual line items from preparing to ready and served</li>
+            <li>Optional recipe-linked inventory deduction when orders complete, with low-stock alerts</li>
+          </ul>
+        </article>
+
+        <article class="pillar pillar-compact">
+          <h3>QR menus and AI voice waiter</h3>
+          <p>
+            Give each table a printable QR code. Run tables in interactive ordering mode with
+            waiter session approval and a live AI voice waiter, or lock a branch to read-only static menu mode.
+          </p>
+          <ul class="pillar-list">
+            <li>Customers browse categories, customize modifiers, call a waiter, or request the bill</li>
+            <li>Server-enforced static vs. dynamic QR mode per branch</li>
+          </ul>
+        </article>
+      </div>
+
+      <!-- Bottom full-width operational band: Events & Retention -->
+      <article class="pillar pillar-band">
+        <div class="band-col">
+          <h3>Catering masters and event contracts</h3>
+          <p>
+            Set up Catering Packages, Caterers &amp; Vendors, and Venues before booking banquets or weddings.
+            Track deposit milestones, assign crew checklists, and send contracted menus straight to Kitchen Prep.
+          </p>
+        </div>
+        <div class="band-col">
+          <h3>Loyalty, promotions, and audit logs</h3>
+          <p>
+            Reward repeat guests with points programs, coupon codes, targeted campaigns, and referral tracking,
+            while logging staff voids, menu updates, and cash changes in a searchable branch audit trail.
+          </p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<style>
+  .pillars-layout {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pillar {
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: clamp(1.25rem, 3vw, 2rem);
+  }
+
+  .pillar h3 {
+    font-size: clamp(1.125rem, 1.75vw, 1.3125rem);
+    margin-bottom: 0.625rem;
+  }
+
+  .pillar p {
+    color: var(--fg-muted);
+    font-size: 0.96875rem;
+    line-height: 1.6;
+  }
+
+  .pillar-list {
+    margin-top: 1rem;
+    padding-left: 1.125rem;
+    display: grid;
+    gap: 0.4375rem;
+    font-size: 0.9rem;
+    color: var(--fg-muted);
+  }
+
+  .pillar-featured {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 840px) {
+    .pillars-middle {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 1.25rem;
+    }
+
+    .pillar-featured {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+      padding: clamp(1.5rem, 3vw, 2.35rem);
+    }
+  }
+
+  .pillars-middle {
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  .pillar-band {
+    display: grid;
+    gap: 1.5rem;
+    background-color: var(--surface-muted);
+  }
+
+  @media (min-width: 768px) {
+    .pillar-band {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 2.25rem;
+    }
+  }
+
+  .mini-panel {
+    background-color: var(--surface-elevated);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    padding: 1rem;
+    display: grid;
+    gap: 0.625rem;
+    font-size: 0.84375rem;
+  }
+
+  .mini-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    color: var(--fg-muted);
+  }
+
+  .mini-head {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    font-weight: 600;
+    color: var(--fg);
+  }
+
+  .mini-total {
+    padding-top: 0.5rem;
+    border-top: 1px solid var(--border);
+    font-weight: 700;
+    color: var(--fg);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

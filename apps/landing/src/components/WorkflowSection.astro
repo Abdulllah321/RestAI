@@ -1,0 +1,115 @@
+---
+const stages = [
+  {
+    step: "01",
+    title: "Guest places an order or books an event",
+    detail:
+      "Waiters ring up dine-in tables on the floor plan, counter staff open takeout or delivery checks, guests scan table QR codes (with optional AI voice ordering), or coordinators book event contracts from catering masters.",
+  },
+  {
+    step: "02",
+    title: "Kitchen preps in real time and syncs stock",
+    detail:
+      "Tickets hit the live pass immediately over WebSocket. Line cooks advance dishes, mark depleted items 86 across all ordering channels, and completed orders deduct linked recipe ingredients automatically when tracking is enabled.",
+  },
+  {
+    step: "03",
+    title: "Cashier settles the check and closes the drawer",
+    detail:
+      "Process full or item-level split payments, record tips, capture reason-logged voids, and count the register at shift end with expected cash and variance computed from actual movements.",
+  },
+  {
+    step: "04",
+    title: "Managers oversee every branch and audit event",
+    detail:
+      "Review sales, margin rankings, low-stock alerts, active tables, and upcoming catering schedules across branches from one account, backed by granular role permissions and a full audit log.",
+  },
+];
+---
+
+<section id="workflow" class="section">
+  <div class="container">
+    <header class="section-header">
+      <h2>How one shift flows from table to closeout</h2>
+      <p>
+        Every action updates the same branch record so staff stop re-entering orders or chasing status across stations.
+      </p>
+    </header>
+
+    <ol class="flow-list">
+      {
+        stages.map((item) => (
+          <li class="flow-row">
+            <span class="flow-num" aria-hidden="true">{item.step}</span>
+            <div class="flow-copy">
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <p class="compliance-note">
+      For restaurants operating in Peru, RestAI also includes built-in SUNAT UBL 2.1 electronic receipts, invoices, and credit notes.
+    </p>
+  </div>
+</section>
+
+<style>
+  .flow-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background-color: var(--surface);
+    overflow: hidden;
+  }
+
+  .flow-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.625rem;
+    padding: clamp(1.125rem, 2.5vw, 1.625rem);
+  }
+
+  .flow-row + .flow-row {
+    border-top: 1px solid var(--border);
+  }
+
+  @media (min-width: 640px) {
+    .flow-row {
+      grid-template-columns: 3.5rem minmax(0, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+    }
+  }
+
+  .flow-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--fg-muted);
+    padding-top: 0.15rem;
+  }
+
+  .flow-copy h3 {
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    margin-bottom: 0.375rem;
+  }
+
+  .flow-copy p {
+    color: var(--fg-muted);
+    font-size: 0.95rem;
+    max-width: 48rem;
+  }
+
+  .compliance-note {
+    margin-top: 1rem;
+    font-size: 0.84375rem;
+    color: var(--fg-muted);
+  }
+</style>
