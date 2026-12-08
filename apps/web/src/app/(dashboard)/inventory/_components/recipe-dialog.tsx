@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@restai/ui/components/input";
 import { Label } from "@restai/ui/components/label";
 import { Button } from "@restai/ui/components/button";
@@ -13,6 +13,7 @@ import {
   DialogFooter,
 } from "@restai/ui/components/dialog";
 import { Plus, X } from "lucide-react";
+import { useMenuItems } from "@/hooks/use-menu";
 import { useCreateRecipe } from "@/hooks/use-inventory";
 import { toast } from "sonner";
 
@@ -20,16 +21,29 @@ export function CreateRecipeDialog({
   open,
   onOpenChange,
   items,
+  defaultMenuItemId = "",
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   items: any[];
+  defaultMenuItemId?: string;
 }) {
+  const { data: menuItemsData } = useMenuItems();
+  const menuItems = (menuItemsData as any[]) ?? [];
   const createRecipe = useCreateRecipe();
   const [form, setForm] = useState({
-    menuItemId: "",
+    menuItemId: defaultMenuItemId,
     ingredients: [{ inventoryItemId: "", quantityUsed: "" }],
   });
+
+  useEffect(() => {
+    if (open) {
+      setForm({
+        menuItemId: defaultMenuItemId || "",
+        ingredients: [{ inventoryItemId: "", quantityUsed: "" }],
+      });
+    }
+  }, [open, defaultMenuItemId]);
 
   function addIngredientRow() {
     setForm({
@@ -87,18 +101,26 @@ export function CreateRecipeDialog({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="recipeMenuItem">
-              Menu Item ID (UUID)
-            </Label>
-            <Input
-              id="recipeMenuItem"
-              placeholder="Menu item UUID"
-              value={form.menuItemId}
-              onChange={(e) =>
-                setForm({ ...form, menuItemId: e.target.value })
+            <Label htmlFor="recipeMenuItem">Menu Dish</Label>
+            <Select
+              value={form.menuItemId || "none"}
+              onValueChange={(v) =>
+                setForm({ ...form, menuItemId: v === "none" ? "" : v })
               }
-              required
-            />
+            >
+              <SelectTrigger id="recipeMenuItem">
+                <SelectValue placeholder="Select a dish from your menu..." />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="none">Select a dish from your menu...</SelectItem>
+                {menuItems.map((m: any) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    {m.name}
+                    {m.category_name ? ` (${m.category_name})` : ""}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
           <div className="space-y-2">
             <Label>Ingredients</Label>

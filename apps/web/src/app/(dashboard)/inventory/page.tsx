@@ -33,6 +33,7 @@ export default function InventoryPage() {
   const [newItemOpen, setNewItemOpen] = useState(false);
   const [newMovementOpen, setNewMovementOpen] = useState(false);
   const [recipeDialogOpen, setRecipeDialogOpen] = useState(false);
+  const [selectedRecipeDishId, setSelectedRecipeDishId] = useState("");
 
   /**
    * El interruptor del módulo vive en la configuración de la sede, y leerla
@@ -237,7 +238,10 @@ export default function InventoryPage() {
         <TabsContent value="recipes">
           <RecipesTab
             items={items}
-            onNewRecipe={() => setRecipeDialogOpen(true)}
+            onNewRecipe={(menuItemId) => {
+              setSelectedRecipeDishId(menuItemId ?? "");
+              setRecipeDialogOpen(true);
+            }}
           />
         </TabsContent>
       </Tabs>
@@ -255,6 +259,7 @@ export default function InventoryPage() {
         open={recipeDialogOpen}
         onOpenChange={setRecipeDialogOpen}
         items={items}
+        defaultMenuItemId={selectedRecipeDishId}
       />
     </div>
   );
