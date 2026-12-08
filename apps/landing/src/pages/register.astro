@@ -43,15 +43,15 @@ const jsonLd = {
         <ul class="setup-points">
           <li>
             <strong>Organization &amp; primary branch</strong>
-            <span>Creates your isolated tenant database scope and default Main Location automatically.</span>
+            <span>Sets up your organization and default Main Location automatically in one step.</span>
           </li>
           <li>
             <strong>Admin access from minute one</strong>
             <span>Assign managers, cashiers, waiters, and kitchen staff after signing in.</span>
           </li>
           <li>
-            <strong>Direct link to your workspace</strong>
-            <span>Connects straight to the RestAI API (<code>POST /api/auth/register</code>) so your account is live right away.</span>
+            <strong>Live workspace on completion</strong>
+            <span>Provisions your branch immediately so your team can sign in and start configuring tables and menus.</span>
           </li>
         </ul>
       </div>
@@ -213,17 +213,34 @@ const jsonLd = {
         });
       }
 
-      var showError = function (msg: string) {
+      var showError = function (msg: string, badInput?: HTMLInputElement | null) {
         if (!errorBox) return;
         errorBox.textContent = msg;
         errorBox.hidden = false;
+        [orgInput, slugInput, nameInput, emailInput, passInput].forEach(function (el) {
+          if (el) el.classList.remove("is-error", "is-shaking");
+        });
+        if (badInput) {
+          badInput.classList.add("is-error");
+          void badInput.offsetWidth;
+          badInput.classList.add("is-shaking");
+        }
       };
 
       var clearError = function () {
         if (!errorBox) return;
         errorBox.textContent = "";
         errorBox.hidden = true;
+        [orgInput, slugInput, nameInput, emailInput, passInput].forEach(function (el) {
+          if (el) el.classList.remove("is-error", "is-shaking");
+        });
       };
+
+      [orgInput, slugInput, nameInput, emailInput, passInput].forEach(function (el) {
+        el?.addEventListener("input", function () {
+          el.classList.remove("is-error", "is-shaking");
+        });
+      });
 
       form.addEventListener("submit", async function (e: Event) {
         e.preventDefault();
@@ -236,27 +253,27 @@ const jsonLd = {
         var password = passInput ? passInput.value : "";
 
         if (organizationName.length < 2) {
-          showError("Enter a restaurant or group name of at least 2 characters.");
+          showError("Enter a restaurant or group name of at least 2 characters.", orgInput);
           orgInput?.focus();
           return;
         }
         if (slug.length < 2 || !/^[a-z0-9-]+$/.test(slug)) {
-          showError("Workspace identifier must be at least 2 characters using lowercase letters, numbers, and hyphens.");
+          showError("Workspace identifier must be at least 2 characters using lowercase letters, numbers, and hyphens.", slugInput);
           slugInput?.focus();
           return;
         }
         if (name.length < 2) {
-          showError("Enter your full name (at least 2 characters).");
+          showError("Enter your full name (at least 2 characters).", nameInput);
           nameInput?.focus();
           return;
         }
         if (!email || !email.includes("@")) {
-          showError("Enter a valid email address.");
+          showError("Enter a valid email address.", emailInput);
           emailInput?.focus();
           return;
         }
         if (password.length < 8) {
-          showError("Password must be at least 8 characters.");
+          showError("Password must be at least 8 characters.", passInput);
           passInput?.focus();
           return;
         }
@@ -366,7 +383,7 @@ const jsonLd = {
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     padding: clamp(1.25rem, 3vw, 2rem);
-    box-shadow: var(--shadow-preview);
+    box-shadow: var(--shadow-card);
   }
 
   .form-head {
@@ -423,6 +440,23 @@ const jsonLd = {
     background-color: var(--bg);
     border: 1px solid var(--border-strong);
     border-radius: var(--radius-btn);
+    transition: border-color var(--dur-quick) var(--ease-out);
+  }
+
+  .field input.is-error {
+    border-color: var(--status-danger-fg);
+  }
+
+  .field input.is-shaking {
+    animation: field-shake 240ms var(--ease-smooth);
+  }
+
+  @keyframes field-shake {
+    0% { transform: translateX(0); }
+    28% { transform: translateX(5px); }
+    58% { transform: translateX(-5px); }
+    82% { transform: translateX(3px); }
+    100% { transform: translateX(0); }
   }
 
   .field-help {
@@ -457,6 +491,31 @@ const jsonLd = {
     display: grid;
     gap: 0.875rem;
     padding-block: 0.5rem;
+    animation: success-in var(--dur-fast) var(--ease-smooth) both;
+  }
+
+  @keyframes success-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .field input.is-shaking {
+      animation: none !important;
+    }
+    .success-box {
+      animation-name: fade-only;
+    }
+    @keyframes fade-only {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
   }
 
   .success-badge {
