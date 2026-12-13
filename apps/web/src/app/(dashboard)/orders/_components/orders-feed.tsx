@@ -3,9 +3,9 @@
 import { Bike, Package, UtensilsCrossed } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import {
-  ACCION_AVANCE,
   ETAPAS,
   ETIQUETA_ESTADO,
+  accionAvanceParaOrden,
   agruparPorUrgencia,
   formatearEspera,
   indiceEtapa,
@@ -167,7 +167,7 @@ function Fila({
 }) {
   const u = urgenciaDe(orden, ahora);
   const Icono = ICONO_TIPO[orden.type ?? "dine_in"] ?? UtensilsCrossed;
-  const accion = ACCION_AVANCE[orden.status as keyof typeof ACCION_AVANCE];
+  const accion = accionAvanceParaOrden(orden);
   const etapaActual = indiceEtapa(orden.status);
   const pagada = orden.payment_status === "paid";
 

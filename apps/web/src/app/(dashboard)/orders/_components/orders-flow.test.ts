@@ -5,6 +5,7 @@ import {
   ETAPAS,
   MINUTOS_LISTA_SIN_SERVIR,
   MINUTOS_SERVIDA_SIN_COBRAR,
+  accionAvanceParaOrden,
   agruparPorUrgencia,
   contarFiltros,
   cumpleFiltro,
@@ -58,11 +59,19 @@ describe("el riel de estados", () => {
     expect(ACCION_AVANCE.ready?.etiqueta).toBe("Mark served");
   });
 
-  test("cerrar una orden servida es COBRAR, no un cambio de estado más", () => {
-    // Marcarla completada sin registrar el pago deja una venta cerrada que no
-    // cuadra con la caja.
+  test("cerrar una orden servida es COBRAR cuando falta pago y COMPLETE cuando ya está pagada", () => {
     expect(ACCION_AVANCE.served?.cobro).toBe(true);
     expect(ACCION_AVANCE.preparing?.cobro).toBeUndefined();
+    expect(accionAvanceParaOrden({ status: "served", payment_status: "unpaid", total: 1731, total_paid: 0 })).toEqual({
+      destino: "completed",
+      etiqueta: "Charge",
+      cobro: true,
+    });
+    expect(accionAvanceParaOrden({ status: "served", payment_status: "paid", total: 1731, total_paid: 1731 })).toEqual({
+      destino: "completed",
+      etiqueta: "Complete",
+      cobro: false,
+    });
   });
 
   test("no hay avance desde los estados terminales", () => {

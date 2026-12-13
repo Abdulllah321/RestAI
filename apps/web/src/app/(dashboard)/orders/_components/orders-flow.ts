@@ -56,6 +56,34 @@ export const ACCION_AVANCE: Partial<Record<EstadoOrden, AccionAvance>> = {
 };
 
 /**
+ * Returns the primary next action for an order, accounting for payment status:
+ * a served order that is already paid in full should be completed directly
+ * rather than prompting to charge the customer again.
+ */
+export function accionAvanceParaOrden(orden: {
+  status: string;
+  payment_status?: string | null;
+  total?: number | null;
+  total_paid?: number | null;
+}): AccionAvance | undefined {
+  const base = ACCION_AVANCE[orden.status as EstadoOrden];
+  if (!base) return undefined;
+  if (orden.status === "served") {
+    const yaPagada =
+      orden.payment_status === "paid" ||
+      ((orden.total ?? 0) > 0 &&
+        saldoPendiente({
+          total: orden.total ?? undefined,
+          total_paid: orden.total_paid ?? undefined,
+        }) === 0);
+    if (yaPagada) {
+      return { destino: "completed", etiqueta: "Complete", cobro: false };
+    }
+  }
+  return base;
+}
+
+/**
  * Retroceso de un paso. Réplica EXACTA de lo que admite el servidor
  * (`ORDER_STATUS_TRANSITIONS` en packages/config): ofrecer un movimiento que la
  * API va a rechazar es peor que no ofrecerlo.

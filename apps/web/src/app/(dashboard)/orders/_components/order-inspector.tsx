@@ -5,9 +5,9 @@ import { Button } from "@restai/ui/components/button";
 import { formatCurrency, getActiveTimezone } from "@/lib/utils";
 import { useOrder } from "@/hooks/use-orders";
 import {
-  ACCION_AVANCE,
   ACCION_RETROCESO,
   ETIQUETA_ESTADO,
+  accionAvanceParaOrden,
   formatearEspera,
   saldoPendiente,
   urgenciaDe,
@@ -77,15 +77,20 @@ export function OrderInspector({
   const d: any = detalle ?? {};
 
   const u = urgenciaDe(orden, ahora);
-  const accion = ACCION_AVANCE[orden.status as keyof typeof ACCION_AVANCE];
+  const cobrado = d.total_paid ?? orden.total_paid ?? 0;
+  const total = d.total ?? orden.total ?? 0;
+  const falta = saldoPendiente({ total, total_paid: cobrado });
+  const accion = accionAvanceParaOrden({
+    status: orden.status,
+    payment_status: d.payment_status ?? orden.payment_status,
+    total,
+    total_paid: cobrado,
+  });
   const retroceso = ACCION_RETROCESO[orden.status as keyof typeof ACCION_RETROCESO];
 
   const items: any[] = d.items ?? [];
   const cobros: any[] = (d.payments ?? []).filter((p: any) => !p.voided_at && p.status === "completed");
   const anulados: any[] = (d.payments ?? []).filter((p: any) => p.voided_at);
-  const cobrado = d.total_paid ?? orden.total_paid ?? 0;
-  const total = d.total ?? orden.total ?? 0;
-  const falta = saldoPendiente({ total, total_paid: cobrado });
   const pctCobrado = total > 0 ? Math.min(100, Math.round((cobrado / total) * 100)) : 0;
 
   return (
@@ -301,7 +306,7 @@ export function OrderInspector({
           </div>
         )}
         <div className="flex items-baseline justify-between py-0.5">
-          <span className="text-[12.5px] text-muted-foreground">IGV included</span>
+          <span className="text-[12.5px] text-muted-foreground">Tax</span>
           <span className="text-[12.5px] tabular-nums text-muted-foreground">
             {formatCurrency(d.tax ?? 0)}
           </span>
