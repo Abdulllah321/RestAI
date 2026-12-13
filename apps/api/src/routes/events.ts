@@ -644,6 +644,65 @@ eventsRoute.post("/:id/send-to-kitchen", requirePermission("orders:create"), asy
     );
   }
 
+  // Resolve required modifier groups for linked menu items so kitchen prep orders
+  // automatically include default/first available options (e.g. default spice level).
+  const linkedMenuItemIds = [...new Set(linkedItems.map((it) => it.menu_item_id!))];
+  const requiredGroupLinks = await db
+    .select({
+      item_id: schema.menuItemModifierGroups.item_id,
+      group_id: schema.modifierGroups.id,
+      is_required: schema.modifierGroups.is_required,
+      min_selections: schema.modifierGroups.min_selections,
+    })
+    .from(schema.menuItemModifierGroups)
+    .innerJoin(
+      schema.modifierGroups,
+      eq(schema.menuItemModifierGroups.group_id, schema.modifierGroups.id),
+    )
+    .where(
+      and(
+        inArray(schema.menuItemModifierGroups.item_id, linkedMenuItemIds),
+        eq(schema.modifierGroups.organization_id, tenant.organizationId),
+        eq(schema.modifierGroups.branch_id, tenant.branchId),
+        or(eq(schema.modifierGroups.is_required, true), gte(schema.modifierGroups.min_selections, 1)),
+      ),
+    );
+
+  const defaultModsByItem = new Map<string, Array<{ modifierId: string }>>();
+  if (requiredGroupLinks.length > 0) {
+    const groupIds = [...new Set(requiredGroupLinks.map((g) => g.group_id))];
+    const availableMods = await db
+      .select({
+        id: schema.modifiers.id,
+        group_id: schema.modifiers.group_id,
+      })
+      .from(schema.modifiers)
+      .where(
+        and(
+          inArray(schema.modifiers.group_id, groupIds),
+          eq(schema.modifiers.is_available, true),
+        ),
+      )
+      .orderBy(desc(schema.modifiers.is_default), asc(schema.modifiers.sort_order));
+
+    const modsByGroup = new Map<string, string[]>();
+    for (const m of availableMods) {
+      const list = modsByGroup.get(m.group_id) ?? [];
+      list.push(m.id);
+      modsByGroup.set(m.group_id, list);
+    }
+
+    for (const link of requiredGroupLinks) {
+      const needed = link.is_required ? Math.max(link.min_selections, 1) : link.min_selections;
+      const picked = (modsByGroup.get(link.group_id) ?? []).slice(0, needed);
+      if (picked.length > 0) {
+        const list = defaultModsByItem.get(link.item_id) ?? [];
+        for (const modifierId of picked) list.push({ modifierId });
+        defaultModsByItem.set(link.item_id, list);
+      }
+    }
+  }
+
   let created;
   try {
     created = await createOrder({
@@ -658,7 +717,7 @@ eventsRoute.post("/:id/send-to-kitchen", requirePermission("orders:create"), asy
         menuItemId: it.menu_item_id!,
         quantity: it.quantity,
         notes: `[${it.unit_label}]${it.prep_notes ? ` ${it.prep_notes}` : ""}`,
-        modifiers: [],
+        modifiers: defaultModsByItem.get(it.menu_item_id!) ?? [],
       })),
     });
   } catch (err) {
