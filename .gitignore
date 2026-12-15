@@ -60,7 +60,11 @@ coverage/
 
 # Redis / Memurai snapshots & local upload fallback
 dump.rdb
+memurai-log.txt
 .local-uploads/
+
+# Generated launch videos / temporary brag outputs
+brag-output*/
 
 # Secrets / keys (extra safety)
 *.pem

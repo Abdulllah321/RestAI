@@ -23,6 +23,10 @@ import { tenantMiddleware, requireBranch, getAccessibleBranchIds } from "../midd
 import { requirePermission } from "../middleware/rbac.js";
 import { branchStartOfDay, branchCivilDayStart, branchCivilDayEnd } from "../lib/timezone.js";
 import { platosMasVendidos } from "../services/menu-ranking.service.js";
+import {
+  generateReportInsights,
+  ReportInsightsConfigError,
+} from "../services/report-insights.service.js";
 
 const reports = new Hono<AppEnv>();
 
@@ -61,6 +65,82 @@ const invalidRange = {
 /** Ticket promedio en céntimos, redondeado. */
 function averageTicket(revenue: number, orders: number): number {
   return orders > 0 ? Math.round(revenue / orders) : 0;
+}
+
+async function fetchBranchSalesSummary(
+  organizationId: string,
+  branchId: string,
+  start: Date,
+  end: Date,
+  tz: string,
+) {
+  // Bucket key: calendar day in branch local time
+  const dayBucket = sql<string>`to_char(${schema.orders.created_at} AT TIME ZONE ${tz}, 'YYYY-MM-DD')`;
+
+  const rangeFilter = and(
+    eq(schema.orders.organization_id, organizationId),
+    eq(schema.orders.branch_id, branchId),
+    gte(schema.orders.created_at, start),
+    lt(schema.orders.created_at, end),
+    eq(schema.orders.status, "completed"),
+  );
+
+  const [totals] = await db
+    .select({
+      totalOrders: count(),
+      totalRevenue: sum(schema.orders.total),
+      totalTax: sum(schema.orders.tax),
+      totalDiscount: sum(schema.orders.discount),
+    })
+    .from(schema.orders)
+    .where(rangeFilter);
+
+  const dailyData = await db
+    .select({
+      date: dayBucket,
+      orders: count(),
+      revenue: sum(schema.orders.total),
+    })
+    .from(schema.orders)
+    .where(rangeFilter)
+    .groupBy(dayBucket)
+    .orderBy(dayBucket);
+
+  const pmData = await db
+    .select({
+      method: schema.payments.method,
+      total: sum(schema.payments.amount),
+    })
+    .from(schema.payments)
+    .innerJoin(schema.orders, eq(schema.payments.order_id, schema.orders.id))
+    .where(
+      and(
+        rangeFilter,
+        eq(schema.payments.status, "completed"),
+        isNull(schema.payments.voided_at),
+      ),
+    )
+    .groupBy(schema.payments.method);
+
+  const grandTotal = pmData.reduce((s, p) => s + Number(p.total || 0), 0);
+  const paymentMethods = pmData.map((p) => ({
+    name: p.method,
+    amount: Number(p.total || 0),
+    value: grandTotal > 0 ? Math.round((Number(p.total || 0) / grandTotal) * 100) : 0,
+  }));
+
+  return {
+    totalOrders: totals.totalOrders,
+    totalRevenue: Number(totals.totalRevenue || 0),
+    totalTax: Number(totals.totalTax || 0),
+    totalDiscount: Number(totals.totalDiscount || 0),
+    days: dailyData.map((d) => ({
+      date: d.date,
+      orders: d.orders,
+      revenue: Number(d.revenue || 0),
+    })),
+    paymentMethods,
+  };
 }
 
 // GET /dashboard - Dashboard stats
@@ -158,81 +238,15 @@ reports.get(
     if (!range) return c.json(invalidRange, 400);
     const { start, end } = range;
 
-    // Bucket key: calendar day in branch local time
-    const dayBucket = sql<string>`to_char(${schema.orders.created_at} AT TIME ZONE ${tz}, 'YYYY-MM-DD')`;
-
-    const rangeFilter = and(
-      eq(schema.orders.organization_id, tenant.organizationId),
-      eq(schema.orders.branch_id, tenant.branchId),
-      gte(schema.orders.created_at, start),
-      lt(schema.orders.created_at, end),
-      eq(schema.orders.status, "completed"),
+    const data = await fetchBranchSalesSummary(
+      tenant.organizationId,
+      tenant.branchId,
+      start,
+      end,
+      tz,
     );
 
-    // Totals for the range
-    const [totals] = await db
-      .select({
-        totalOrders: count(),
-        totalRevenue: sum(schema.orders.total),
-        totalTax: sum(schema.orders.tax),
-        totalDiscount: sum(schema.orders.discount),
-      })
-      .from(schema.orders)
-      .where(rangeFilter);
-
-    // Daily breakdown
-    const dailyData = await db
-      .select({
-        date: dayBucket,
-        orders: count(),
-        revenue: sum(schema.orders.total),
-      })
-      .from(schema.orders)
-      .where(rangeFilter)
-      .groupBy(dayBucket)
-      .orderBy(dayBucket);
-
-    // Desglose por método de pago. Se cruza contra las órdenes del rango con un
-    // JOIN (antes se traían todos los ids a memoria para un IN gigante) y se
-    // excluyen los cobros anulados, que dejan fila con `voided_at`.
-    const pmData = await db
-      .select({
-        method: schema.payments.method,
-        total: sum(schema.payments.amount),
-      })
-      .from(schema.payments)
-      .innerJoin(schema.orders, eq(schema.payments.order_id, schema.orders.id))
-      .where(
-        and(
-          rangeFilter,
-          eq(schema.payments.status, "completed"),
-          isNull(schema.payments.voided_at),
-        ),
-      )
-      .groupBy(schema.payments.method);
-
-    const grandTotal = pmData.reduce((s, p) => s + Number(p.total || 0), 0);
-    const paymentMethods = pmData.map((p) => ({
-      name: p.method,
-      amount: Number(p.total || 0),
-      value: grandTotal > 0 ? Math.round((Number(p.total || 0) / grandTotal) * 100) : 0,
-    }));
-
-    return c.json({
-      success: true,
-      data: {
-        totalOrders: totals.totalOrders,
-        totalRevenue: Number(totals.totalRevenue || 0),
-        totalTax: Number(totals.totalTax || 0),
-        totalDiscount: Number(totals.totalDiscount || 0),
-        days: dailyData.map((d) => ({
-          date: d.date,
-          orders: d.orders,
-          revenue: Number(d.revenue || 0),
-        })),
-        paymentMethods,
-      },
-    });
+    return c.json({ success: true, data });
   },
 );
 
@@ -738,6 +752,104 @@ reports.get(
       .sort((a, b) => b.revenueCents - a.revenueCents || a.name.localeCompare(b.name));
 
     return c.json({ success: true, data });
+  },
+);
+
+// POST /ai-insights - Generate Gemini executive insights for a branch report
+reports.post(
+  "/ai-insights",
+  requireBranch,
+  requirePermission("reports:read"),
+  zValidator("json", reportQuerySchema),
+  async (c) => {
+    const { startDate, endDate } = c.req.valid("json");
+    const tenant = c.get("tenant") as any;
+
+    const tz = await getBranchTimezone(tenant.branchId);
+    const range = resolveRange(startDate, endDate, tz);
+    if (!range) return c.json(invalidRange, 400);
+    const { start, end } = range;
+
+    const [branchRow, sales, topItems] = await Promise.all([
+      db
+        .select({ name: schema.branches.name })
+        .from(schema.branches)
+        .where(eq(schema.branches.id, tenant.branchId))
+        .limit(1)
+        .then((rows) => rows[0]),
+      fetchBranchSalesSummary(tenant.organizationId, tenant.branchId, start, end, tz),
+      platosMasVendidos({
+        organizationId: tenant.organizationId,
+        branchId: tenant.branchId,
+        desde: start,
+        hasta: end,
+        limite: 10,
+      }),
+    ]);
+
+    if (sales.totalOrders === 0 && topItems.length === 0) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: "NO_DATA",
+            message: "No completed orders or item sales found in this date range to analyze.",
+          },
+        },
+        400,
+      );
+    }
+
+    try {
+      const { insights, model } = await generateReportInsights({
+        startDate,
+        endDate,
+        branchName: branchRow?.name,
+        totalOrders: sales.totalOrders,
+        totalRevenueCents: sales.totalRevenue,
+        totalTaxCents: sales.totalTax,
+        totalDiscountCents: sales.totalDiscount,
+        averageTicketCents: averageTicket(sales.totalRevenue, sales.totalOrders),
+        days: sales.days.map((d) => ({
+          date: d.date,
+          orders: d.orders,
+          revenueCents: d.revenue,
+        })),
+        paymentMethods: sales.paymentMethods.map((pm) => ({
+          name: pm.name,
+          amountCents: pm.amount,
+          sharePct: pm.value,
+        })),
+        topItems: topItems.map((item) => ({
+          name: item.name,
+          totalQuantity: item.totalQuantity,
+          totalRevenueCents: item.totalRevenue,
+        })),
+      });
+
+      return c.json({
+        success: true,
+        data: {
+          ...insights,
+          model,
+          generatedAt: new Date().toISOString(),
+        },
+      });
+    } catch (err) {
+      if (err instanceof ReportInsightsConfigError) {
+        return c.json(
+          {
+            success: false,
+            error: {
+              code: "AI_NOT_CONFIGURED",
+              message: "GEMINI_API_KEY is not configured on the API server.",
+            },
+          },
+          503,
+        );
+      }
+      throw err;
+    }
   },
 );
 

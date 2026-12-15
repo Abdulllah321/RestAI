@@ -1,154 +1,31 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
-import HeroSection from "../components/HeroSection.astro";
-import PillarsSection from "../components/PillarsSection.astro";
-import WorkflowSection from "../components/WorkflowSection.astro";
-import IncludedSection from "../components/IncludedSection.astro";
+import MobileSheet from "../components/MobileSheet.astro";
+import HeroPreview from "../components/HeroPreview.astro";
+import FeatureShowcase from "../components/FeatureShowcase.astro";
+import ShiftWorkflow from "../components/ShiftWorkflow.astro";
+import CapabilitiesBand from "../components/CapabilitiesBand.astro";
 import FaqSection from "../components/FaqSection.astro";
 import FooterSection from "../components/FooterSection.astro";
-
-const SITE = "https://restai.bezenti.com";
-const APP_URL = "https://app.restai.bezenti.com";
-const CTA_HREF = "/register";
-const CTA_LABEL = "Get started";
-const API_HEALTH = "https://api.restai.bezenti.com/health";
-const OG_IMAGE = `${SITE}/og.png`;
-
-const TITLE = "RestAI — Restaurant, kitchen & catering operations in one workspace";
-const DESCRIPTION =
-  "Multi-branch restaurant operations platform: open-check POS, visual floor plan, real-time WebSocket kitchen pass with item 86ing, cash drawer closeout, QR and AI voice ordering, and catering contract management.";
-
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Organization",
-      "@id": `${SITE}/#org`,
-      name: "RestAI",
-      url: SITE,
-      logo: `${SITE}/og.svg`,
-      description: DESCRIPTION,
-    },
-    {
-      "@type": "WebSite",
-      "@id": `${SITE}/#website`,
-      url: SITE,
-      name: "RestAI",
-      publisher: { "@id": `${SITE}/#org` },
-      inLanguage: "en",
-    },
-    {
-      "@type": "SoftwareApplication",
-      name: "RestAI",
-      applicationCategory: "BusinessApplication",
-      operatingSystem: "Web",
-      url: SITE,
-      description: DESCRIPTION,
-      featureList: [
-        "Open-check POS and interactive table floor plan",
-        "Real-time WebSocket kitchen pass and item 86ing",
-        "Shift cash drawer tracking and variance closeout",
-        "Table QR digital menus and AI voice waiter",
-        "Catering packages, vendors, venues, and event contracts",
-        "Recipe-linked inventory deduction, loyalty, coupons, and audit logs",
-      ],
-    },
-  ],
-};
 ---
 
 <BaseLayout
-  title={TITLE}
-  description={DESCRIPTION}
-  canonicalUrl={SITE}
-  ogImage={OG_IMAGE}
-  jsonLd={jsonLd}
+  title="RestAI — Multi-Branch Restaurant Operations Platform"
+  description="Unite table floor plans, real-time WebSocket kitchen pass, QR table ordering with an AI voice waiter, events and catering, recipe-linked inventory, and shift closeouts in one workspace."
+  canonicalPath="/"
+  includeJsonLd={true}
 >
-  <Navbar ctaHref={CTA_HREF} ctaLabel={CTA_LABEL} />
+  <Navbar />
+  <MobileSheet />
 
   <main id="main-content">
-    <HeroSection ctaHref={CTA_HREF} ctaLabel={CTA_LABEL} />
-    <PillarsSection />
-    <WorkflowSection />
-    <IncludedSection ctaHref={CTA_HREF} ctaLabel={CTA_LABEL} />
+    <HeroPreview />
+    <FeatureShowcase />
+    <ShiftWorkflow />
+    <CapabilitiesBand />
     <FaqSection />
-    <FooterSection
-      ctaHref={CTA_HREF}
-      ctaLabel={CTA_LABEL}
-      appLoginHref={`${APP_URL}/login`}
-      apiHealthHref={API_HEALTH}
-    />
   </main>
 
-  <script>
-    (function () {
-      // Accessible hero preview tabs with sliding indicator (pointer glides, keyboard stays instant)
-      var tablist = document.querySelector(".tablist") as HTMLElement | null;
-      var indicator = document.querySelector(".tab-indicator") as HTMLElement | null;
-      var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]')) as HTMLElement[];
-
-      var moveIndicator = function (tab: HTMLElement | undefined, animate: boolean) {
-        if (!indicator || !tab) return;
-        if (!animate) {
-          indicator.style.transition = "none";
-        }
-        indicator.style.transform = "translateX(" + tab.offsetLeft + "px)";
-        indicator.style.width = tab.offsetWidth + "px";
-        if (!animate) {
-          void indicator.offsetWidth;
-          indicator.style.transition = "";
-        }
-      };
-
-      var activateTab = function (targetTab: HTMLElement | undefined, focusIt: boolean) {
-        if (!targetTab) return;
-        tabs.forEach(function (tab) {
-          var active = tab === targetTab;
-          tab.setAttribute("aria-selected", active ? "true" : "false");
-          tab.setAttribute("tabindex", active ? "0" : "-1");
-          var panelId = tab.getAttribute("aria-controls");
-          var panel = panelId ? document.getElementById(panelId) : null;
-          if (panel) panel.hidden = !active;
-        });
-        moveIndicator(targetTab, !focusIt);
-        if (focusIt) targetTab.focus();
-      };
-
-      var initialTab = tabs.find(function (t) {
-        return t.getAttribute("aria-selected") === "true";
-      }) || tabs[0];
-      moveIndicator(initialTab, false);
-
-      window.addEventListener("resize", function () {
-        var activeTab = tabs.find(function (t) {
-          return t.getAttribute("aria-selected") === "true";
-        });
-        moveIndicator(activeTab, false);
-      });
-
-      if (tablist) {
-        tabs.forEach(function (tab, index) {
-          tab.addEventListener("click", function () {
-            activateTab(tab, false);
-          });
-          tab.addEventListener("keydown", function (e: KeyboardEvent) {
-            if (e.key === "ArrowRight") {
-              e.preventDefault();
-              activateTab(tabs[(index + 1) % tabs.length], true);
-            } else if (e.key === "ArrowLeft") {
-              e.preventDefault();
-              activateTab(tabs[(index - 1 + tabs.length) % tabs.length], true);
-            } else if (e.key === "Home") {
-              e.preventDefault();
-              activateTab(tabs[0], true);
-            } else if (e.key === "End") {
-              e.preventDefault();
-              activateTab(tabs[tabs.length - 1], true);
-            }
-          });
-        });
-      }
-    })();
-  </script>
+  <FooterSection />
 </BaseLayout>

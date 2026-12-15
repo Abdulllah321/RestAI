@@ -11,7 +11,8 @@
     "clean": "rm -rf dist .astro"
   },
   "dependencies": {
-    "astro": "^5.13.0"
+    "astro": "^5.13.0",
+    "thinking-orbs": "^0.3.2"
   },
   "devDependencies": {
     "@resvg/resvg-js": "^2.6.2",

@@ -1,5 +1,5 @@
 "use client";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/fetcher";
 
 export interface SalesReportDay {
@@ -205,5 +205,28 @@ export function useOrgSales(startDate?: string, endDate?: string, enabled = true
         includeBranchHeader: false,
       }),
     enabled: enabled && !!startDate && !!endDate,
+  });
+}
+
+export interface ReportAiInsights {
+  summary: string;
+  highlights: string[];
+  alerts: string[];
+  recommendations: Array<{
+    title: string;
+    detail: string;
+    priority: "high" | "medium" | "low";
+  }>;
+  model: string;
+  generatedAt: string;
+}
+
+export function useGenerateReportInsights() {
+  return useMutation<ReportAiInsights, Error, { startDate: string; endDate: string }>({
+    mutationFn: (body) =>
+      apiFetch<ReportAiInsights>("/api/reports/ai-insights", {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
   });
 }

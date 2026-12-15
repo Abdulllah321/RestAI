@@ -1,0 +1,472 @@
+---
+---
+
+<section class="hero" aria-labelledby="hero-heading">
+  <canvas class="hero-shader" data-hero-shader aria-hidden="true"></canvas>
+
+  <div class="container">
+    <div class="hero-top">
+      <div class="hero-intro">
+        <span class="hero-eyebrow">
+          <span class="status-dot" aria-hidden="true"></span>
+          Multi-branch restaurant operations
+        </span>
+        <h1 id="hero-heading" class="t-display">
+          One calm system for floor, kitchen, and events.
+        </h1>
+        <p class="t-lead">
+          RestAI unites table floor plans, real-time WebSocket kitchen routing, QR ordering with an
+          AI voice waiter, recipe-linked inventory, and catering operations in one workspace.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/register">Create workspace</a>
+          <a class="btn btn-secondary" href="#features" data-learn-more>
+            <span>Explore platform</span>
+            <span class="learn-more-arrow" data-learn-more-arrow aria-hidden="true">&rarr;</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="sculta-col">
+        <div
+          class="sculta-stage"
+          data-sculta-stage
+          role="button"
+          tabindex="0"
+          aria-label="Ring the RestAI service bell"
+        >
+          <span class="bell-ripple" data-bell-ripple aria-hidden="true"></span>
+          <span class="bell-cue" data-bell-cue role="status" aria-live="polite" hidden>
+            Order up &middot; Pass ready
+          </span>
+          <canvas
+            class="sculta-canvas"
+            data-sculta-canvas
+            data-glb-src="/models/restai-emblem.glb"
+            aria-hidden="true"
+          ></canvas>
+          <img
+            class="sculta-fallback"
+            src="/models/restai-emblem.png"
+            alt="RestAI 3D architectural hospitality service bell"
+            width="280"
+            height="280"
+            loading="eager"
+            decoding="async"
+          />
+        </div>
+        <span class="sculta-hint">Click to ring &middot; Drag to inspect</span>
+      </div>
+    </div>
+
+    <!-- Connected Obsidian Full-Workflow Command Console -->
+    <div id="workspace" class="wf-console" data-workflow-console data-active-stage="0">
+      <canvas class="console-shader" data-console-shader aria-hidden="true"></canvas>
+
+      <div class="wf-chrome">
+        <div class="preview-dots-chrome" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+        <div class="preview-address">
+          <span class="status-dot" data-live-badge aria-hidden="true"></span>
+          <span>app.restai.bezenti.com &middot; Main Location</span>
+        </div>
+        <span class="ws-badge ws-badge--emerald wf-chrome-badge">Live Shift</span>
+      </div>
+
+      <!-- Connected 4-Stage Pipeline Rail -->
+      <div
+        class="wf-rail"
+        role="tablist"
+        aria-label="RestAI full-shift workflow stages"
+        data-workflow-rail
+      >
+        <button
+          type="button"
+          id="wf-tab-0"
+          class="wf-node"
+          role="tab"
+          aria-selected="true"
+          aria-controls="wf-panel-0"
+          tabindex="0"
+          data-stage-btn
+          data-stage="0"
+        >
+          <span class="wf-node-num">01</span>
+          <span class="wf-node-text">
+            <span class="wf-node-title">Floor &amp; POS</span>
+            <span class="wf-node-sub">14/18 occupied</span>
+          </span>
+        </button>
+
+        <span class="wf-connector" data-rail-connector="0" aria-hidden="true">
+          <span class="wf-connector-fill"></span>
+        </span>
+
+        <button
+          type="button"
+          id="wf-tab-1"
+          class="wf-node"
+          role="tab"
+          aria-selected="false"
+          aria-controls="wf-panel-1"
+          tabindex="-1"
+          data-stage-btn
+          data-stage="1"
+        >
+          <span class="wf-node-num">02</span>
+          <span class="wf-node-text">
+            <span class="wf-node-title">Kitchen Pass</span>
+            <span class="wf-node-sub">WebSocket live</span>
+          </span>
+        </button>
+
+        <span class="wf-connector" data-rail-connector="1" aria-hidden="true">
+          <span class="wf-connector-fill"></span>
+        </span>
+
+        <button
+          type="button"
+          id="wf-tab-2"
+          class="wf-node"
+          role="tab"
+          aria-selected="false"
+          aria-controls="wf-panel-2"
+          tabindex="-1"
+          data-stage-btn
+          data-stage="2"
+        >
+          <span class="wf-node-num">03</span>
+          <span class="wf-node-text">
+            <span class="wf-node-title">Events &amp; Catering</span>
+            <span class="wf-node-sub">64-guest banquet</span>
+          </span>
+        </button>
+
+        <span class="wf-connector" data-rail-connector="2" aria-hidden="true">
+          <span class="wf-connector-fill"></span>
+        </span>
+
+        <button
+          type="button"
+          id="wf-tab-3"
+          class="wf-node"
+          role="tab"
+          aria-selected="false"
+          aria-controls="wf-panel-3"
+          tabindex="-1"
+          data-stage-btn
+          data-stage="3"
+        >
+          <span class="wf-node-num">04</span>
+          <span class="wf-node-text">
+            <span class="wf-node-title">Closeout &amp; Stock</span>
+            <span class="wf-node-sub">Auto-deducted</span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Stateful In-Place Stage Viewport -->
+      <div class="wf-panels" data-workflow-panels>
+        <!-- Stage 0: Floor & POS -->
+        <div
+          id="wf-panel-0"
+          class="wf-panel"
+          role="tabpanel"
+          aria-labelledby="wf-tab-0"
+          data-workflow-panel
+          data-panel-index="0"
+          data-active="true"
+        >
+          <div class="ws-grid ws-grid--split">
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Main Dining &amp; Terrace</span>
+                <span class="ws-badge ws-badge--emerald">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  14 / 18 occupied
+                </span>
+              </div>
+              <div class="floor-grid">
+                <div class="floor-table floor-table--active">
+                  <span class="floor-table-id">T-04</span>
+                  <span class="floor-table-meta">4 guests &middot; QR active</span>
+                  <span class="floor-table-meta t-mono">$142.00</span>
+                </div>
+                <div class="floor-table">
+                  <span class="floor-table-id">T-05</span>
+                  <span class="floor-table-meta">2 guests &middot; Entrees</span>
+                  <span class="floor-table-meta t-mono">$68.50</span>
+                </div>
+                <div class="floor-table">
+                  <span class="floor-table-id">T-06</span>
+                  <span class="floor-table-meta">Open</span>
+                  <span class="floor-table-meta">Ready</span>
+                </div>
+                <div class="floor-table">
+                  <span class="floor-table-id">T-07</span>
+                  <span class="floor-table-meta">6 guests &middot; Check</span>
+                  <span class="floor-table-meta t-mono">$284.00</span>
+                </div>
+                <div class="floor-table">
+                  <span class="floor-table-id">P-01</span>
+                  <span class="floor-table-meta">Patio &middot; 2 guests</span>
+                  <span class="floor-table-meta t-mono">$54.00</span>
+                </div>
+                <div class="floor-table">
+                  <span class="floor-table-id">P-02</span>
+                  <span class="floor-table-meta">Patio &middot; Service call</span>
+                  <span class="floor-table-meta">Water refill</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Table T-04 &middot; Check #1084</span>
+                <span class="ws-badge" data-wf-badge="t04">Shared QR cart</span>
+              </div>
+              <div class="check-list">
+                <div class="check-row">
+                  <span>2&times; Grilled Sea Bass</span>
+                  <span class="t-mono">$64.00</span>
+                </div>
+                <div class="check-row">
+                  <span>1&times; Charred Octopus</span>
+                  <span class="t-mono">$26.00</span>
+                </div>
+                <div class="check-row">
+                  <span>1&times; Heirloom Tomato Salad</span>
+                  <span class="t-mono">$16.00</span>
+                </div>
+                <div class="check-row">
+                  <span>2&times; Yuzu Spritz</span>
+                  <span class="t-mono">$36.00</span>
+                </div>
+                <div class="check-row check-row--total">
+                  <span>Open balance</span>
+                  <span class="t-mono">$142.00</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="wf-action-btn wf-action-btn--primary"
+                data-wf-action="fire-order"
+              >
+                <span>Fire T-04 to Kitchen &rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 1: Kitchen Pass -->
+        <div
+          id="wf-panel-1"
+          class="wf-panel"
+          role="tabpanel"
+          aria-labelledby="wf-tab-1"
+          data-workflow-panel
+          data-panel-index="1"
+          data-active="false"
+          hidden
+        >
+          <div class="ws-grid ws-grid--tickets">
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Grill &middot; #1084</span>
+                <span class="ws-badge ws-badge--emerald">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  04:12
+                </span>
+              </div>
+              <ul class="ticket-items">
+                <li><span>2&times; Grilled Sea Bass</span><span class="ink-muted">T-04</span></li>
+                <li><span>1&times; Charred Octopus</span><span class="ink-muted">No chili</span></li>
+                <li><span>1&times; Ribeye 12oz</span><span class="ink-muted">Med-rare</span></li>
+              </ul>
+            </div>
+
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Saut&eacute; &middot; #1085</span>
+                <span class="ws-badge ws-badge--amber">
+                  <span class="status-dot status-dot--amber" aria-hidden="true"></span>
+                  06:30
+                </span>
+              </div>
+              <ul class="ticket-items">
+                <li><span>2&times; Mushroom Risotto</span><span class="ink-muted">T-07</span></li>
+                <li><span>1&times; Scallops Crudo</span><span class="ink-muted">Low prep</span></li>
+                <li><span>1&times; Heirloom Salad</span><span class="ink-muted">T-04</span></li>
+              </ul>
+            </div>
+
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Bar &amp; 86 Control</span>
+                <span class="ws-badge" data-wf-badge="86-status">In stock</span>
+              </div>
+              <ul class="ticket-items">
+                <li><span>2&times; Yuzu Spritz</span><span class="ink-muted">T-04</span></li>
+                <li><span>Scallops Crudo</span><span class="ink-muted" data-wf-item-state="scallops">3 left</span></li>
+              </ul>
+              <button
+                type="button"
+                class="wf-action-btn wf-action-btn--danger"
+                data-wf-action="toggle-86"
+              >
+                <span>86 Scallops Crudo</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 2: Events & Catering -->
+        <div
+          id="wf-panel-2"
+          class="wf-panel"
+          role="tabpanel"
+          aria-labelledby="wf-tab-2"
+          data-workflow-panel
+          data-panel-index="2"
+          data-active="false"
+          hidden
+        >
+          <div class="ws-grid ws-grid--events">
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Northlight Design Dinner</span>
+                <span class="ws-badge ws-badge--emerald">
+                  <span class="status-dot" aria-hidden="true"></span>
+                  Contract signed
+                </span>
+              </div>
+              <div class="check-list">
+                <div class="check-row">
+                  <span class="ink-muted">Space</span>
+                  <span>Private Terrace &middot; 64 guests</span>
+                </div>
+                <div class="check-row">
+                  <span class="ink-muted">Package</span>
+                  <span>Chef's 4-Course + Wine Pairing</span>
+                </div>
+                <div class="check-row">
+                  <span class="ink-muted">Deposit received</span>
+                  <span class="t-mono">$4,200 / $8,400</span>
+                </div>
+                <div class="check-row">
+                  <span class="ink-muted">Assigned crew</span>
+                  <span>1 Captain, 4 Servers, 2 Chefs</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Banquet Run-of-Show</span>
+                <span class="ws-badge" data-wf-badge="event-prep">Ready to fire</span>
+              </div>
+              <ul class="ticket-items">
+                <li><span>18:30 &middot; Welcome cocktails</span><span class="ink-muted">Bar</span></li>
+                <li><span>19:15 &middot; First course fire</span><span class="ink-muted">Cold Pass</span></li>
+                <li><span>20:00 &middot; Mains &amp; dietary</span><span class="ink-muted">6 vegan</span></li>
+              </ul>
+              <button
+                type="button"
+                class="wf-action-btn wf-action-btn--primary"
+                data-wf-action="send-event-prep"
+              >
+                <span>Send Banquet Prep to Kitchen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage 3: Closeout & Stock -->
+        <div
+          id="wf-panel-3"
+          class="wf-panel"
+          role="tabpanel"
+          aria-labelledby="wf-tab-3"
+          data-workflow-panel
+          data-panel-index="3"
+          data-active="false"
+          hidden
+        >
+          <div class="ws-grid ws-grid--split">
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Recipe Auto-Deductions</span>
+                <span class="ws-badge ws-badge--amber">1 low-stock alert</span>
+              </div>
+              <div class="wf-stock-list">
+                <div class="wf-stock-row">
+                  <div class="check-row">
+                    <span>Sea Bass Fillets</span>
+                    <span class="t-mono ink-muted">4 left (-18)</span>
+                  </div>
+                  <div class="wf-meter"><span class="wf-meter-fill wf-meter-fill--amber" style="width: 22%;"></span></div>
+                </div>
+                <div class="wf-stock-row">
+                  <div class="check-row">
+                    <span>Dry-Aged Ribeye</span>
+                    <span class="t-mono ink-muted">14 left (-11)</span>
+                  </div>
+                  <div class="wf-meter"><span class="wf-meter-fill wf-meter-fill--emerald" style="width: 64%;"></span></div>
+                </div>
+                <div class="wf-stock-row">
+                  <div class="check-row">
+                    <span>Arborio Rice (kg)</span>
+                    <span class="t-mono ink-muted">6.4 kg (-2.1)</span>
+                  </div>
+                  <div class="wf-meter"><span class="wf-meter-fill wf-meter-fill--emerald" style="width: 78%;"></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="ws-pane">
+              <div class="ws-pane-head">
+                <span class="ws-pane-title">Shift Cash Drawer</span>
+                <span class="ws-badge ws-badge--emerald" data-wf-badge="shift-close">Balanced</span>
+              </div>
+              <div class="check-list">
+                <div class="check-row">
+                  <span class="ink-muted">Expected total</span>
+                  <span class="t-mono">$3,842.00</span>
+                </div>
+                <div class="check-row">
+                  <span class="ink-muted">Variance</span>
+                  <span class="t-mono" style="color: #34D399;">$0.00</span>
+                </div>
+                <div class="check-row">
+                  <span class="ink-muted">Audit entries</span>
+                  <span class="t-mono">48 logged</span>
+                </div>
+              </div>
+              <button
+                type="button"
+                class="wf-action-btn wf-action-btn--primary"
+                data-wf-action="close-shift"
+              >
+                <span>Reconcile &amp; Close Shift</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Persistent Live WebSocket Telemetry Strip -->
+      <div class="wf-stream" data-wf-stream role="status" aria-live="polite">
+        <span class="wf-stream-live">
+          <span class="status-dot" data-live-badge aria-hidden="true"></span>
+          <strong>Live</strong>
+          <span class="wf-stream-sep" aria-hidden="true">&middot;</span>
+          <span data-wf-stream-text>Table T-04 check open &middot; Synced across 3 stations</span>
+        </span>
+        <span class="t-mono wf-stream-meta" data-wf-stream-meta>WebSocket &lt; 40ms</span>
+      </div>
+    </div>
+  </div>
+</section>

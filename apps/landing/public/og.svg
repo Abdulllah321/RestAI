@@ -1,23 +1,39 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
   <defs>
-    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#ff7849"/>
-      <stop offset="1" stop-color="#ffb347"/>
+    <linearGradient id="restai-brand-grad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF6B3D"/>
+      <stop offset="100%" stop-color="#F5A623"/>
     </linearGradient>
   </defs>
 
-  <rect width="1200" height="630" fill="#171717"/>
-  <rect x="80" y="92" width="44" height="44" rx="11" fill="url(#accent)"/>
-  <path d="M93 105h11a7 7 0 0 1 0 14H93v-14zm0 14h9l8 11" stroke="#180a04" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <!-- Warm Editorial Ground + Obsidian Stageshow Frame -->
+  <rect width="1200" height="630" fill="#FAF8F5"/>
+  <rect x="44" y="44" width="1112" height="542" rx="28" fill="#111214" stroke="#262830" stroke-width="1.5"/>
 
-  <text x="142" y="124" font-size="38" font-weight="700" fill="#fafafa" letter-spacing="-0.5">RestAI</text>
-  <text x="1120" y="124" font-size="24" fill="#a1a1aa" text-anchor="end">restai.bezenti.com</text>
+  <!-- Brand Mark -->
+  <g transform="translate(104, 106)">
+    <rect width="64" height="64" rx="16" fill="url(#restai-brand-grad)"/>
+    <path d="M20.4 18.4h14.2c6.2 0 10.4 3.4 10.4 9 0 4-2.2 7-5.8 8.2l6.6 10h-7.2l-5.8-9.4h-6v9.4h-6.4V18.4zm6.4 5.4v7.2h7.2c2.8 0 4.4-1.4 4.4-3.6s-1.6-3.6-4.4-3.6h-7.2z" fill="#111214"/>
+    <text x="84" y="44" fill="#F7F7F8" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="34" font-weight="700" letter-spacing="-0.03em">RestAI</text>
+  </g>
 
-  <text x="80" y="270" font-size="68" font-weight="700" fill="#fafafa" letter-spacing="-2">Every table check, kitchen</text>
-  <text x="80" y="352" font-size="68" font-weight="700" fill="#fafafa" letter-spacing="-2">ticket, and catering event</text>
-  <text x="80" y="434" font-size="68" font-weight="700" fill="#ff7849" letter-spacing="-2">in one live system.</text>
+  <!-- Live Pill -->
+  <g transform="translate(888, 118)">
+    <rect width="208" height="40" rx="20" fill="#18191D" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
+    <circle cx="24" cy="20" r="5" fill="#10B981"/>
+    <text x="40" y="25" fill="#D4D6DC" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="16" font-weight="500">Live Operations</text>
+  </g>
 
-  <text x="80" y="514" font-size="25" fill="#a1a1aa">POS &amp; floor plan · Live kitchen pass · QR &amp; AI voice · Events &amp; catering · Multi-branch</text>
+  <!-- Headline -->
+  <text x="104" y="294" fill="#F7F7F8" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="58" font-weight="680" letter-spacing="-0.032em">One calm system for floor,</text>
+  <text x="104" y="366" fill="#F7F7F8" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="58" font-weight="680" letter-spacing="-0.032em">kitchen, and events.</text>
 
-  <rect x="0" y="622" width="1200" height="8" fill="#ff7849"/>
+  <!-- Subtitle -->
+  <text x="104" y="434" fill="#989BA6" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="400">Multi-branch POS, real-time kitchen pass, QR ordering with AI voice waiter,</text>
+  <text x="104" y="470" fill="#989BA6" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="24" font-weight="400">recipe-linked inventory, and catering operations.</text>
+
+  <!-- Footer Strip -->
+  <line x1="104" y1="516" x2="1096" y2="516" stroke="rgba(255,255,255,0.1)" stroke-width="1"/>
+  <circle cx="114" cy="548" r="5" fill="#FF6B3D"/>
+  <text x="132" y="555" fill="#D4D6DC" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="20" font-weight="500">restai.bezenti.com</text>
 </svg>

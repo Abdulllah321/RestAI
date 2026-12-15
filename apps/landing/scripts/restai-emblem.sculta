@@ -1,0 +1,48 @@
+# RestAI Architectural Hospitality Emblem — Watertight Multi-Part Sculpture
+# Palette: Obsidian plinth (#18191D), Coral cloche dome (#FF6B3D), Brushed Amber ring (#F5A623), Emerald node (#10B981)
+
+# 1. Stepped obsidian base platter
+plinth = revolve([
+  (0.0, 0.0),
+  (1.16, 0.0),
+  (1.22, 0.05),
+  (1.22, 0.14),
+  (1.14, 0.20),
+  (0.94, 0.20),
+  (0.90, 0.26),
+  (0.0, 0.26)
+], segs=56)
+  | smooth(angle=35)
+  | mat("obsidian_plinth", color=(0.094, 0.098, 0.114), metallic=0.30, roughness=0.40)
+
+# 2. Sculpted coral cloche dome with architectural collar & finial
+cloche = revolve([
+  (0.0, 0.24),
+  (0.82, 0.24),
+  (0.84, 0.30),
+  (0.81, 0.46),
+  (0.73, 0.65),
+  (0.58, 0.82),
+  (0.38, 0.94),
+  (0.16, 1.00),
+  (0.10, 1.03),
+  (0.17, 1.11),
+  (0.16, 1.19),
+  (0.08, 1.24),
+  (0.0, 1.25)
+], segs=56)
+  | smooth(angle=45)
+  | mat("coral_dome", color=(1.0, 0.42, 0.24), metallic=0.18, roughness=0.28)
+
+# 3. Brushed brass orbital ring floating cleanly above the plinth
+orbit_ring = torus(1.22, 0.052, segs=64, rings=24)
+  | rot(18, -14, 0)
+  | move(0, 0, 0.82)
+  | smooth(angle=50)
+  | mat("amber_brass", color=(0.96, 0.65, 0.14), metallic=0.88, roughness=0.22)
+
+# 4. Live emerald sync beacon sitting cleanly on the upper orbit crest
+beacon = sphere(0.105, segs=32, rings=18)
+  | move(0.94, 0.66, 1.02)
+  | smooth(angle=50)
+  | mat("emerald_node", color=(0.063, 0.725, 0.506), metallic=0.14, roughness=0.22)

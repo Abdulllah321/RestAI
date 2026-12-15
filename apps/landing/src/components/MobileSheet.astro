@@ -1,0 +1,76 @@
+---
+import BrandMark from "./BrandMark.astro";
+---
+
+<div
+  id="mobile-nav-sheet"
+  class="sheet-root"
+  data-sheet-root
+  data-state="closed"
+  aria-hidden="true"
+>
+  <div class="sheet-backdrop" data-sheet-backdrop></div>
+
+  <div
+    class="sheet-panel"
+    data-sheet-panel
+    role="dialog"
+    aria-modal="true"
+    aria-label="Navigation menu"
+  >
+    <div class="sheet-handle-zone" data-sheet-handle>
+      <div class="drag-handle" aria-hidden="true"></div>
+    </div>
+
+    <div class="sheet-header">
+      <a class="nav-brand" href="/" data-sheet-close>
+        <BrandMark size={24} />
+        <span>RestAI</span>
+      </a>
+      <button
+        type="button"
+        class="btn-icon"
+        data-sheet-close
+        aria-label="Close navigation menu"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <nav class="sheet-body" data-sheet-body aria-label="Mobile navigation">
+      <a class="sheet-link" href="#workspace" data-sheet-close>
+        <span>Workspace preview</span>
+        <span class="t-small" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="sheet-link" href="#features" data-sheet-close>
+        <span>Platform</span>
+        <span class="t-small" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="sheet-link" href="#workflow" data-sheet-close>
+        <span>Shift workflow</span>
+        <span class="t-small" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="sheet-link" href="#capabilities" data-sheet-close>
+        <span>Roles &amp; controls</span>
+        <span class="t-small" aria-hidden="true">&rarr;</span>
+      </a>
+      <a class="sheet-link" href="#faq" data-sheet-close>
+        <span>FAQ</span>
+        <span class="t-small" aria-hidden="true">&rarr;</span>
+      </a>
+
+      <div class="sheet-divider" role="separator"></div>
+
+      <div class="sheet-footer">
+        <a class="btn btn-primary" href="/register" data-sheet-close>
+          Create workspace
+        </a>
+        <a class="btn btn-secondary" href="https://app.restai.bezenti.com/login" data-sheet-close>
+          Sign in to dashboard
+        </a>
+      </div>
+    </nav>
+  </div>
+</div>

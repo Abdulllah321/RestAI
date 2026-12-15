@@ -1,186 +1,70 @@
 ---
 const faqs = [
   {
-    q: "How do multi-branch restaurant groups work under one account?",
-    a: "Your organization holds shared brand settings and loyalty programs, while each branch keeps its own tables, dining areas, menu availability, inventory stock, cash sessions, tax rate, and currency. Managers and admins switch branches without separate logins.",
+    q: "How quickly can we set up our first branch?",
+    a: "Creating a workspace takes less than a minute. RestAI provisions your organization, admin account, and Main Location automatically so you can start building your menu and floor plan right away.",
   },
   {
-    q: "What can different staff roles do inside RestAI?",
-    a: "Permissions are enforced on every action across five restaurant roles: Organization Admin, Branch Manager, Cashier, Waiter, and Kitchen. Waiters manage tables and send orders without voiding settled payments, and kitchen staff advance tickets or mark sold-out items without opening cash or settings.",
+    q: "Does RestAI support multiple locations under one account?",
+    a: "Yes. Organizations can manage multiple branches with separate floor plans, kitchen stations, inventory stock levels, cash drawers, and branch-scoped staff roles.",
   },
   {
-    q: "Can we use table QR codes only as a digital menu without guest ordering?",
-    a: "Yes. Each branch can switch between interactive table ordering—where waiters approve a guest session for mobile and AI voice orders, waiter calls, and bill requests—and a view-only menu mode with sessions and carts locked off.",
+    q: "How does the AI voice waiter stay accurate during busy service?",
+    a: "The voice waiter connects directly to your branch's live menu and 86 board. The moment kitchen staff mark an item out of stock, the voice waiter and guest QR menu reflect it immediately.",
   },
   {
-    q: "How do Catering Masters connect to Event Contracts and Kitchen Prep?",
-    a: "Inside Events & Catering, you set up reusable Catering Packages, Caterers & Vendors, and Venues first. When creating a contract, choosing a saved package or venue prefills pricing, minimum headcounts, menu stations, and load-in rules. You can assign crew from your vendor list, track milestone payments, and send batches to kitchen prep.",
+    q: "Can we manage private events and catering alongside daily dining?",
+    a: "Yes. RestAI includes a dedicated events workspace for banquet rooms, packages, vendors, contracts, deposits, and crew assignments, with one-click ticket routing to the kitchen.",
   },
   {
-    q: "Does inventory update automatically when orders are served?",
-    a: "When inventory tracking is turned on for a branch, completing an order deducts linked recipe ingredients transactionally and prevents duplicate deductions. Low-stock alerts notify managers when stock hits thresholds, and depleted items automatically mark linked dishes unavailable.",
-  },
-  {
-    q: "What devices run the POS, floor plan, and kitchen pass?",
-    a: "RestAI runs in any modern browser on desktops, laptops, and kitchen or floor tablets, with dedicated layouts for mobile table ordering and shift cash registers.",
+    q: "What hardware do we need to run the POS and kitchen pass?",
+    a: "RestAI runs in any modern web browser on tablets, touchscreens, laptops, and phones — no proprietary terminal lock-in required.",
   },
 ];
 ---
 
-<section id="faq" class="section">
+<section id="faq" class="section section-divider" aria-labelledby="faq-heading">
   <div class="container">
-    <header class="section-header">
-      <h2>Frequently asked questions</h2>
-      <p>Operational details directly from how RestAI branches, permissions, and stations behave.</p>
-    </header>
+    <div class="faq-wrap">
+      <div class="section-head">
+        <span class="t-eyebrow">Questions</span>
+        <h2 id="faq-heading" class="t-h2">Common details, answered plainly.</h2>
+      </div>
 
-    <div class="faq-list" id="faq-accordion">
-      {
-        faqs.map((item, idx) => (
-          <div class="faq-item" data-open="false">
-            <h3 class="faq-heading">
+      <div class="faq-list" data-faq-list>
+        {
+          faqs.map((item, idx) => (
+            <div class="faq-item" data-faq-item data-open="false">
               <button
                 type="button"
-                class="faq-q"
+                class="faq-trigger"
                 aria-expanded="false"
                 aria-controls={`faq-panel-${idx}`}
-                id={`faq-btn-${idx}`}
+                data-faq-trigger
               >
                 <span>{item.q}</span>
-                <span class="faq-chevron" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M4 6.5L8 10.5L12 6.5" />
-                  </svg>
-                </span>
+                <svg
+                  class="faq-chevron"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M6 9l6 6 6-6" />
+                </svg>
               </button>
-            </h3>
-            <div class="faq-panel" id={`faq-panel-${idx}`} role="region" aria-labelledby={`faq-btn-${idx}`}>
-              <div class="faq-panel-inner">
-                <p class="faq-a">{item.a}</p>
+              <div id={`faq-panel-${idx}`} class="faq-panel" role="region" data-faq-panel>
+                <div class="faq-inner" data-faq-inner>
+                  <p class="faq-answer">{item.a}</p>
+                </div>
               </div>
             </div>
-          </div>
-        ))
-      }
+          ))
+        }
+      </div>
     </div>
   </div>
 </section>
-
-<script>
-  (function () {
-    var container = document.getElementById("faq-accordion");
-    if (!container) return;
-    container.setAttribute("data-ready", "true");
-    var items = container.querySelectorAll(".faq-item");
-    items.forEach(function (item) {
-      var btn = item.querySelector(".faq-q");
-      if (!btn) return;
-      btn.addEventListener("click", function () {
-        var open = item.getAttribute("data-open") === "true";
-        item.setAttribute("data-open", String(!open));
-        btn.setAttribute("aria-expanded", String(!open));
-      });
-    });
-  })();
-</script>
-
-<style>
-  .faq-list {
-    display: grid;
-    border-top: 1px solid var(--border);
-    max-width: 52rem;
-  }
-
-  .faq-item {
-    border-bottom: 1px solid var(--border);
-  }
-
-  .faq-heading {
-    margin: 0;
-    font-size: inherit;
-    font-weight: inherit;
-  }
-
-  .faq-q {
-    appearance: none;
-    background: transparent;
-    border: 0;
-    width: 100%;
-    text-align: left;
-    color: var(--fg);
-    font-family: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.125rem;
-    min-height: 2.75rem;
-    font-size: 1rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: color var(--dur-quick) var(--ease-out);
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .faq-q:hover {
-      color: var(--fg-muted);
-    }
-  }
-
-  .faq-chevron {
-    display: inline-flex;
-    flex-shrink: 0;
-    color: var(--fg-muted);
-    transform: scaleY(1);
-    transform-origin: center;
-    transition: transform var(--dur-fast) var(--ease-smooth);
-  }
-
-  .faq-chevron path {
-    vector-effect: non-scaling-stroke;
-  }
-
-  .faq-item[data-open="true"] .faq-chevron {
-    transform: scaleY(-1);
-  }
-
-  /* Grid 0fr <-> 1fr expansion (transitions.dev 21-accordion); fallback stays visible if JS fails */
-  .faq-panel {
-    display: grid;
-    grid-template-rows: 1fr;
-    transition: grid-template-rows var(--dur-fast) var(--ease-smooth);
-  }
-
-  .faq-list[data-ready="true"] .faq-item[data-open="false"] .faq-panel {
-    grid-template-rows: 0fr;
-  }
-
-  .faq-panel-inner {
-    overflow: hidden;
-    opacity: 1;
-    transition: opacity var(--dur-fast) var(--ease-smooth);
-  }
-
-  .faq-list[data-ready="true"] .faq-item[data-open="false"] .faq-panel-inner {
-    opacity: 0;
-  }
-
-  .faq-a {
-    padding-bottom: 1.25rem;
-    color: var(--fg-muted);
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    max-width: var(--prose-max);
-    text-wrap: pretty;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .faq-panel,
-    .faq-chevron {
-      transition: none !important;
-    }
-    .faq-panel-inner {
-      transition-duration: var(--dur-quick);
-    }
-  }
-</style>

@@ -1,0 +1,47 @@
+---
+const stages = [
+  {
+    num: "01",
+    title: "Open the shift",
+    body: "Set starting cash drawer floats, review low-stock ingredients from the prior night, and verify active dining zones per branch.",
+  },
+  {
+    num: "02",
+    title: "Seat and take orders",
+    body: "Waiters fire checks from the live floor plan while guests order from table QR menus or ask the AI voice waiter for recommendations.",
+  },
+  {
+    num: "03",
+    title: "Coordinate the pass",
+    body: "Tickets route over WebSockets to grill, cold, and bar stations. 86ing an item updates every screen and logs the reason instantly.",
+  },
+  {
+    num: "04",
+    title: "Close with clarity",
+    body: "Reconcile cash, card, and event deposits in one shift closeout while recipes update stock balances and every action hits the audit log.",
+  },
+];
+---
+
+<section id="workflow" class="section section-divider" aria-labelledby="workflow-heading">
+  <div class="container">
+    <div class="section-head">
+      <span class="t-eyebrow">Four-stage shift flow</span>
+      <h2 id="workflow-heading" class="t-h2">
+        From opening float to final closeout.
+      </h2>
+    </div>
+
+    <div class="workflow-list">
+      {
+        stages.map((stage) => (
+          <article class="workflow-step">
+            <span class="workflow-num">{stage.num}</span>
+            <h3 class="t-h3">{stage.title}</h3>
+            <p class="t-body">{stage.body}</p>
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>

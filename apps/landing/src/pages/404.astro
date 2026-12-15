@@ -1,0 +1,31 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Navbar from "../components/Navbar.astro";
+import FooterSection from "../components/FooterSection.astro";
+---
+
+<BaseLayout
+  title="Page Not Found — RestAI"
+  description="The page you requested could not be found."
+  canonicalPath="/404"
+  noindex={true}
+>
+  <Navbar minimal={true} />
+
+  <main id="main-content" class="register-shell">
+    <div class="container" style="max-width: 38rem; text-align: center;">
+      <span class="t-mono t-small">404</span>
+      <h1 class="t-h2" style="margin-top: 0.75rem;">This page does not exist.</h1>
+      <p class="t-lead" style="margin-top: 0.875rem;">
+        The link may have moved or been mistyped. Head back to the RestAI overview or create a new
+        workspace.
+      </p>
+      <div class="hero-actions" style="margin-top: 1.75rem;">
+        <a class="btn btn-primary" href="/">Return home</a>
+        <a class="btn btn-secondary" href="/register">Create workspace</a>
+      </div>
+    </div>
+  </main>
+
+  <FooterSection showCta={false} />
+</BaseLayout>

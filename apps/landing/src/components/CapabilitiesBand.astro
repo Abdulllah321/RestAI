@@ -1,0 +1,52 @@
+---
+const capabilities = [
+  {
+    label: "Multi-branch",
+    detail:
+      "Manage one location or ten under a single organization with isolated menus, dining rooms, kitchen stations, inventory ledgers, and shift drawers.",
+  },
+  {
+    label: "Server-enforced RBAC",
+    detail:
+      "Every API route verifies Organization Admin, Branch Manager, Cashier, Waiter, or Kitchen scope before allowing changes.",
+  },
+  {
+    label: "Real-time sync",
+    detail:
+      "Floor occupancy, kitchen ticket progress, and 86 reasons broadcast instantly over WebSockets across every active tablet and guest QR session.",
+  },
+  {
+    label: "Complete audit trail",
+    detail:
+      "Every void, discount, 86 reason, role update, and cash drawer closeout is timestamped and tied to the signed-in staff member.",
+  },
+];
+---
+
+<section id="capabilities" class="section section-divider" aria-labelledby="capabilities-heading">
+  <div class="container">
+    <div class="capabilities-grid">
+      <div>
+        <span class="t-eyebrow">Governance &amp; multi-branch</span>
+        <h2 id="capabilities-heading" class="t-h2" style="margin-top: 0.75rem;">
+          Strict controls without slowing down the floor.
+        </h2>
+        <p class="t-body" style="margin-top: 1rem;">
+          Built for operators who want clear accountability across branches, shifts, and staff
+          roles — without burying everyday service under extra screens.
+        </p>
+      </div>
+
+      <ul class="cap-list">
+        {
+          capabilities.map((item) => (
+            <li class="cap-row">
+              <span class="cap-label">{item.label}</span>
+              <span class="t-body">{item.detail}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,210 @@
+---
+const roles = ["Org Admin", "Branch Manager", "Cashier", "Waiter", "Kitchen"];
+---
+
+<section id="features" class="section section-divider" aria-labelledby="features-heading">
+  <div class="container">
+    <div class="section-head">
+      <span class="t-eyebrow">Platform architecture</span>
+      <h2 id="features-heading" class="t-h2">
+        Built for how a real shift actually moves.
+      </h2>
+      <p class="t-lead">
+        Five core surfaces working off one real-time ledger — from guest voice ordering to kitchen
+        86ing, banquets, and end-of-shift closeouts.
+      </p>
+    </div>
+
+    <div class="bento-grid">
+      <!-- Tile 1 (span 2, Obsidian — Cropped Phone UI: QR Menu & AI Voice Waiter with thinking-orbs) -->
+      <article class="bento-tile bento-tile--obsidian bento-tile--phone bento-span-2">
+        <div class="bento-phone-copy">
+          <p class="bento-copy">
+            <strong>QR Menu &amp; AI Voice Waiter.</strong>{" "}
+            <span>
+              Guests scan at the table to build a shared cart, request service, or speak with a
+              real-time AI waiter grounded in your live menu.
+            </span>
+          </p>
+          <div class="bento-tags">
+            <span class="ink-pill">Gemini Live</span>
+            <span class="ink-pill">OpenAI WebRTC</span>
+            <span class="ink-pill">Shared table cart</span>
+          </div>
+        </div>
+
+        <div class="phone-device" aria-label="Guest mobile QR menu with AI voice waiter">
+          <div class="phone-status-bar">
+            <span>9:41</span>
+            <div class="phone-island" aria-hidden="true"></div>
+            <span>5G</span>
+          </div>
+          <div class="phone-screen">
+            <div class="voice-card">
+              <div class="orb-wrap">
+                <canvas
+                  class="thinking-orb-canvas"
+                  data-thinking-orb
+                  data-orb-state="listening"
+                  data-orb-size="64"
+                  width="64"
+                  height="64"
+                  role="img"
+                  aria-label="AI Voice Waiter listening"
+                ></canvas>
+              </div>
+              <div class="voice-status-wrap">
+                <span class="voice-label">AI Voice Waiter</span>
+                <span
+                  class="thinking-status"
+                  data-thinking-status
+                  data-thinking-states='["Listening at Table 7...","Checking kitchen stock...","Added 2\u00d7 Ribeye"]'
+                  data-orb-states='["listening","searching","composing"]'
+                >
+                  Listening at Table 7...
+                </span>
+              </div>
+            </div>
+
+            <div>
+              <div class="phone-cart-row">
+                <span>2&times; Dry-Aged Ribeye</span>
+                <span class="t-mono">$96.00</span>
+              </div>
+              <div class="phone-cart-row">
+                <span>1&times; Truffle Frites</span>
+                <span class="t-mono">$14.00</span>
+              </div>
+              <div class="phone-cart-row">
+                <span class="ink-muted">Table 7 &middot; 3 guests</span>
+                <span class="t-mono" style="color: var(--ink-fg); font-weight: 600;">$110.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 2 (span 1, Crisp White — Stacked Kitchen Tickets & 86ing) -->
+      <article class="bento-tile bento-tile--white">
+        <p class="bento-copy">
+          <strong>Live Kitchen Pass &amp; 86ing.</strong>{" "}
+          <span>
+            Route tickets by station over WebSockets and 86 out-of-stock dishes across every screen
+            in one tap.
+          </span>
+        </p>
+
+        <div class="ticket-stack" data-banner-stack>
+          <div class="stack-card stack-card--front" data-stack-item="0">
+            <div class="stack-card-head">
+              <span>Saut&eacute; &middot; Ticket #219</span>
+              <span class="light-pill light-pill--emerald">
+                <span class="status-dot" data-live-badge aria-hidden="true"></span>
+                Live
+              </span>
+            </div>
+            <span class="t-small">2&times; Wild Mushroom Risotto &middot; No dairy</span>
+          </div>
+
+          <div class="stack-card" data-stack-item="1">
+            <div class="stack-card-head">
+              <span>Scallops Crudo</span>
+              <span class="light-pill light-pill--danger">86'd &middot; Synced to POS &amp; QR</span>
+            </div>
+            <span class="t-small">Reason logged: Evening prep depleted</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Tile 3 (span 1, Warm Stone — Big-Type Calm Tile: 5 Roles & Audit Log) -->
+      <article class="bento-tile bento-tile--stone">
+        <div>
+          <div class="big-numeral" aria-hidden="true">5</div>
+          <p class="bento-copy" style="margin-top: 0.625rem;">
+            <strong>5 Roles, Full Audit Log.</strong>{" "}
+            <span>
+              Server-enforced permissions per branch with timestamped accountability on every void,
+              discount, and closeout.
+            </span>
+          </p>
+        </div>
+
+        <div class="chip-group" data-chip-group aria-label="Built-in staff roles">
+          {
+            roles.map((role, idx) => (
+              <span class="role-chip" data-chip-item data-chip-index={idx}>
+                {role}
+              </span>
+            ))
+          }
+        </div>
+      </article>
+
+      <!-- Tile 4 (span 1, Obsidian — Single Component Close-up: Events & Catering) -->
+      <article class="bento-tile bento-tile--obsidian-soft bento-tile--cropped">
+        <p class="bento-copy">
+          <strong>Events &amp; Catering.</strong>{" "}
+          <span>
+            Track banquet spaces, packages, vendors, contracts, deposits, and crew assignments
+            without leaving RestAI.
+          </span>
+        </p>
+
+        <div class="banquet-card">
+          <div class="banquet-head">
+            <span class="ws-pane-title">Grand Ballroom</span>
+            <span class="ws-badge ws-badge--emerald">Deposit Paid</span>
+          </div>
+          <div class="banquet-row">
+            <span class="ink-muted">Guest count</span>
+            <span class="t-mono">140 guests</span>
+          </div>
+          <div class="banquet-row">
+            <span class="ink-muted">Crew assigned</span>
+            <span>Captain + 8 staff</span>
+          </div>
+          <button type="button" class="banquet-btn" tabindex="-1">
+            Send to Kitchen
+          </button>
+        </div>
+      </article>
+
+      <!-- Tile 5 (span 1, Crisp White — Recipe Inventory & Cash Closeout) -->
+      <article class="bento-tile bento-tile--white">
+        <p class="bento-copy">
+          <strong>Recipe Inventory &amp; Cash Closeout.</strong>{" "}
+          <span>
+            Every plated dish deducts branch ingredients automatically and reconciles into your
+            shift drawer.
+          </span>
+        </p>
+
+        <div class="inventory-widget">
+          <div class="meter-block">
+            <div class="stack-card-head">
+              <span>Wagyu Striploin</span>
+              <span class="light-pill light-pill--amber">Low stock &middot; 4 left</span>
+            </div>
+            <div class="meter-bar" aria-hidden="true">
+              <div class="meter-fill"></div>
+            </div>
+          </div>
+
+          <div class="closeout-box">
+            <div>
+              <div class="t-small" style="font-weight: 580; color: var(--fg);">Shift drawer</div>
+              <div class="t-small">Balanced &middot; Cash + Card</div>
+            </div>
+            <span
+              class="live-number"
+              data-live-number
+              data-values='["$4,820.50","$4,962.50","$5,048.00"]'
+            >
+              $4,820.50
+            </span>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>

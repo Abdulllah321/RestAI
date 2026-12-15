@@ -24,6 +24,7 @@ import { TopItemsList } from "./_components/top-items-list";
 import { StaffSalesSection } from "./_components/staff-sales-section";
 import { OrgSalesSection } from "./_components/org-sales-section";
 import { MenuMarginsSection } from "./_components/menu-margins-section";
+import { AiInsightsCard } from "./_components/ai-insights-card";
 import { methodLabel } from "./_components/method-labels";
 
 // Todos los rangos se calculan en hora de Lima: el `toISOString()` anterior
@@ -294,6 +295,12 @@ export default function ReportsPage() {
                 avgOrder={avgOrder}
                 totalTax={totalTax}
                 isLoading={isLoading}
+              />
+
+              <AiInsightsCard
+                startDate={startDate}
+                endDate={endDate}
+                hasData={!isLoading && (totalOrders > 0 || topItems.length > 0)}
               />
 
               <div className="grid gap-6 lg:grid-cols-2">
