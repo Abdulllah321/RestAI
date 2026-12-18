@@ -37,13 +37,30 @@ import { serviceRequests } from "./routes/service-requests.js";
 import { voice } from "./routes/voice.js";
 import { eventsRoute } from "./routes/events.js";
 import { cateringRoute } from "./routes/catering.js";
+import { whatsappRoute } from "./routes/whatsapp.js";
+import { feedbackRoute } from "./routes/feedback.js";
+import { deliveryRoute } from "./routes/delivery.js";
+import { financeRoute } from "./routes/finance.js";
+import { rolesRoute } from "./routes/roles.js";
+import { printersRoute } from "./routes/printers.js";
+import { paymentSlipsRoute } from "./routes/payment-slips.js";
+import { procurementRoute } from "./routes/procurement.js";
+import { hrRoute } from "./routes/hr.js";
+import { reservationsRoute } from "./routes/reservations.js";
 // `audit` es también el nombre del helper de escritura (lib/audit.ts); se
 // renombra al importar la RUTA para que no se confundan al leer el montaje.
 import { audit as auditRoute } from "./routes/audit.js";
 
 const CORS_ORIGINS = process.env.CORS_ORIGINS
   ? process.env.CORS_ORIGINS.split(",").map((s) => s.trim()).filter(Boolean)
-  : ["http://localhost:4000", "http://localhost:4321", "https://restai.bezenti.com"];
+  : [
+      "http://localhost:4000",
+      "http://localhost:4002",
+      "http://localhost:4003",
+      "http://localhost:4004",
+      "http://localhost:4321",
+      "https://restai.bezenti.com",
+    ];
 
 const app = new Hono<AppEnv>();
 
@@ -139,6 +156,16 @@ app.route("/api/service-requests", serviceRequests);
 app.route("/api/audit", auditRoute);
 app.route("/api/events", eventsRoute);
 app.route("/api/catering", cateringRoute);
+app.route("/api/whatsapp", whatsappRoute);
+app.route("/api/feedback", feedbackRoute);
+app.route("/api/delivery", deliveryRoute);
+app.route("/api/finance", financeRoute);
+app.route("/api/roles", rolesRoute);
+app.route("/api/printers", printersRoute);
+app.route("/api/payment-slips", paymentSlipsRoute);
+app.route("/api/procurement", procurementRoute);
+app.route("/api/hr", hrRoute);
+app.route("/api/reservations", reservationsRoute);
 
 // 404 en JSON consistente con el resto de la API.
 app.notFound((c) =>

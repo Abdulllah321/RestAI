@@ -1,4 +1,4 @@
-import { PERMISSIONS, ROLES, type Role } from "@restai/config";
+import { hasEffectivePermission, PERMISSIONS, ROLES, type Role } from "@restai/config";
 
 /**
  * Permisos en el cliente.
@@ -13,14 +13,19 @@ import { PERMISSIONS, ROLES, type Role } from "@restai/config";
  */
 
 /** Réplica exacta de requirePermission (apps/api/src/middleware/rbac.ts). */
-export function hasPermission(role: string | undefined, permission: string): boolean {
+export function hasPermission(
+  role: string | undefined,
+  permission: string,
+  effectivePermissions?: readonly string[],
+  revokedPermissions?: readonly string[],
+): boolean {
   if (!role) return false;
+  if (role === "super_admin") return true;
+  if (Array.isArray(effectivePermissions) && effectivePermissions.length > 0) {
+    return hasEffectivePermission(effectivePermissions, permission, revokedPermissions);
+  }
   const granted = PERMISSIONS[role as Role] as readonly string[] | undefined;
-  if (!granted) return false;
-  if (granted.includes("*")) return true;
-
-  const [resource] = permission.split(":");
-  return granted.some((p) => p === permission || p === `${resource}:*`);
+  return hasEffectivePermission(granted, permission, revokedPermissions);
 }
 
 /** ¿Tiene TODOS los permisos indicados? */
@@ -40,6 +45,10 @@ const ROLE_LABELS: Record<string, string> = {
   cashier: "Cashier",
   waiter: "Waiter",
   kitchen: "Kitchen",
+  accountant: "Accountant",
+  event_coordinator: "Event Coordinator",
+  rider_dispatcher: "Rider Dispatcher",
+  whatsapp_agent: "WhatsApp Agent",
 };
 
 /** Etiqueta legible del rol. Sustituye a las comparaciones contra 'owner'/'admin', que no existen. */
@@ -59,28 +68,48 @@ export const ROUTE_PERMISSIONS: Record<string, string> = {
   "/pos": "orders:create",
   "/orders": "orders:read",
   "/tables": "tables:read",
+  "/reservations": "tables:read",
   "/kitchen": "orders:read",
   "/connections": "tables:read",
   "/menu": "menu:read",
+  "/deals": "menu:read",
   "/inventory": "inventory:read",
+  "/procurement": "inventory:read",
   "/staff": "staff:read",
+  "/roles": "staff:update",
+  "/printers": "settings:read",
   "/payments": "payments:read",
   "/caja": "cash:read",
   "/invoices": "invoices:read",
+  "/finance": "finance:read",
+  "/finance/coa": "finance:read",
+  "/finance/vouchers": "finance:read",
+  "/finance/ledger": "finance:read",
+  "/finance/trial-balance": "finance:read",
+  "/finance/cash-book": "finance:read",
+  "/finance/mappings": "finance:read",
   "/loyalty": "loyalty:read",
   "/campaigns": "loyalty:read",
   "/referrals": "loyalty:read",
   "/reports": "reports:read",
   "/events": "events:read",
+  "/riders": "orders:read",
+  "/whatsapp": "settings:read",
+  "/feedback": "orders:read",
   "/audit": "audit:read",
   "/settings": "settings:read",
 };
 
 /** ¿Puede este rol abrir esta ruta? Desconocida => denegar. */
-export function canAccessRoute(role: string | undefined, href: string): boolean {
+export function canAccessRoute(
+  role: string | undefined,
+  href: string,
+  effectivePermissions?: readonly string[],
+  revokedPermissions?: readonly string[],
+): boolean {
   const permission = ROUTE_PERMISSIONS[href];
   if (!permission) return false;
-  return hasPermission(role, permission);
+  return hasPermission(role, permission, effectivePermissions, revokedPermissions);
 }
 
 /**
@@ -94,6 +123,10 @@ export function landingRouteForRole(role: string | undefined): string {
     kitchen: ["/kitchen"],
     waiter: ["/tables", "/orders", "/pos"],
     cashier: ["/pos", "/orders", "/payments"],
+    accountant: ["/finance", "/reports"],
+    event_coordinator: ["/events", "/orders"],
+    rider_dispatcher: ["/riders", "/orders"],
+    whatsapp_agent: ["/whatsapp", "/orders"],
   };
   for (const href of preferred[role ?? ""] ?? []) {
     if (canAccessRoute(role, href)) return href;

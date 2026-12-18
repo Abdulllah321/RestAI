@@ -24,6 +24,7 @@ import { PaymentDialog } from "./_components/payment-dialog";
 import { ReceiptDialog } from "./_components/receipt-dialog";
 import { InvoiceDialog } from "./_components/invoice-dialog";
 import { VoidPaymentDialog } from "./_components/void-payment-dialog";
+import { PaymentSlipsTab } from "./_components/payment-slips-tab";
 
 /** Etiqueta contable de la fila, la misma que ve el usuario en la tabla. */
 function estadoLegible(payment: Payment): string {
@@ -40,6 +41,9 @@ export default function PaymentsPage() {
   // Emitir el comprobante exige `invoices:create`: sin esta comprobación el
   // botón se pintaba para todo el mundo y moría en un 403 del servidor.
   const canInvoice = hasPermission(user?.role, "invoices:create");
+  const canManageAccounts = hasPermission(user?.role, "branch:update");
+  const [activeTab, setActiveTab] = useState<"payments" | "slips">("payments");
+  const [pendingSlipsCount, setPendingSlipsCount] = useState(0);
 
   // El rango arranca en HOY (día civil de Lima, no del dispositivo) para que la
   // lista y el resumen de arriba hablen exactamente del mismo día.
@@ -178,6 +182,47 @@ export default function PaymentsPage() {
         }
       />
 
+      {/* Tab switcher: Payments vs Online Payment Slip Verification */}
+      <div className="inline-flex rounded-lg border bg-muted/40 p-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab("payments")}
+          className={cn(
+            "rounded-md px-3.5 py-1.5 text-xs font-semibold transition",
+            activeTab === "payments" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          All Payments
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("slips")}
+          className={cn(
+            "rounded-md px-3.5 py-1.5 text-xs font-semibold transition inline-flex items-center gap-1.5",
+            activeTab === "slips" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          Slip Verification (JazzCash / EasyPaisa / Bank)
+          {pendingSlipsCount > 0 && (
+            <span className="rounded-full bg-amber-500 text-black px-1.5 py-0.2 text-[10px] font-bold">
+              {pendingSlipsCount}
+            </span>
+          )}
+        </button>
+      </div>
+
+      {activeTab === "slips" ? (
+        <PaymentSlipsTab
+          canVerify={canCreate}
+          canManageAccounts={canManageAccounts}
+          onPendingCountChange={setPendingSlipsCount}
+          onVerified={() => {
+            void refetch();
+            void refetchSummary();
+          }}
+        />
+      ) : (
+      <>
       {/* Si el resumen falla NO se pintan ceros: un "Total cobrado S/ 0,00"
           falso es peor que no enseñar nada, porque el cajero se lo cree. */}
       {summaryError ? (
@@ -255,6 +300,8 @@ export default function PaymentsPage() {
         onOpenChange={setVoidDialogOpen}
         payment={selectedPayment}
       />
+      </>
+      )}
     </div>
   );
 }

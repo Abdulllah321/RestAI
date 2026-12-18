@@ -4,12 +4,14 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { and, asc, desc, eq, gte, inArray, or, sql } from "drizzle-orm";
 import { db, schema } from "@restai/db";
+import { formatMoney } from "@restai/config";
 import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
 import { auditFromContext } from "../lib/audit.js";
 import { createOrder, OrderValidationError } from "../services/order.service.js";
 import { realtime } from "../infrastructure/container.js";
+import { getOrCreateWhatsAppSettings, sendWhatsAppMessage } from "../services/whatsapp.service.js";
 
 const eventsRoute = new Hono<AppEnv>();
 
@@ -757,6 +759,126 @@ eventsRoute.post("/:id/send-to-kitchen", requirePermission("orders:create"), asy
   return c.json({ success: true, data: { event: updatedEvent, order: created.order } }, 201);
 });
 
+// POST /api/events/:id/send-whatsapp — Share BEO contract, menu & deposit balance directly to client WhatsApp
+eventsRoute.post(
+  "/:id/send-whatsapp",
+  requirePermission("events:update"),
+  zValidator(
+    "json",
+    z
+      .object({
+        phone: z.string().trim().min(7).max(40).optional(),
+      })
+      .optional(),
+  ),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const id = c.req.param("id");
+    const body = c.req.valid("json");
+
+    const [ev] = await db
+      .select()
+      .from(schema.events)
+      .where(
+        and(
+          eq(schema.events.id, id),
+          eq(schema.events.organization_id, tenant.organizationId),
+          eq(schema.events.branch_id, tenant.branchId),
+        ),
+      )
+      .limit(1);
+
+    if (!ev) {
+      return c.json({ success: false, error: { code: "NOT_FOUND", message: "Event not found" } }, 404);
+    }
+
+    const phone = body?.phone || ev.host_phone;
+    if (!phone) {
+      return c.json(
+        { success: false, error: { code: "NO_PHONE", message: "Client phone number is required to send via WhatsApp" } },
+        400,
+      );
+    }
+
+    const items = await db
+      .select()
+      .from(schema.eventMenuItems)
+      .where(eq(schema.eventMenuItems.event_id, ev.id))
+      .orderBy(asc(schema.eventMenuItems.name));
+
+    const settings = await getOrCreateWhatsAppSettings(tenant.organizationId, tenant.branchId);
+    const bizName = settings.business_name || "RestAI Catering";
+    const balanceCents = Math.max(0, ev.total_cents - ev.paid_cents);
+    const eventDateStr = new Date(ev.event_date).toLocaleDateString("en-US", {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+
+    const menuLines =
+      items.length > 0
+        ? [
+            "",
+            "🍽️ *Menu & Trays:*",
+            ...items.slice(0, 12).map((it) => `• ${it.quantity} ${it.unit_label} — ${it.name}`),
+            items.length > 12 ? `• +${items.length - 12} more items` : null,
+          ].filter(Boolean)
+        : [];
+
+    const crewList = Array.isArray(ev.staff_assigned) ? (ev.staff_assigned as Array<{ name: string; role: string }>) : [];
+    const crewLines =
+      crewList.length > 0
+        ? ["", `👨‍🍳 *Assigned Crew:* ${crewList.map((s) => `${s.name} (${s.role})`).join(", ")}`]
+        : [];
+
+    const [branchCurrRow] = await db
+      .select({ currency: schema.branches.currency })
+      .from(schema.branches)
+      .where(eq(schema.branches.id, tenant.branchId))
+      .limit(1);
+    const evCurrency = branchCurrRow?.currency || "USD";
+
+    const message = [
+      `🎉 *${bizName} — Event & Catering Contract*`,
+      `Contract #: *${ev.event_number}*`,
+      `Event: *${ev.title}* (${ev.status.replace("_", " ").toUpperCase()})`,
+      `📅 Date: ${eventDateStr}`,
+      `👥 Guests: ${ev.guest_count}`,
+      ev.venue_name ? `📍 Venue: ${ev.venue_name}${ev.venue_address ? ` — ${ev.venue_address}` : ""}` : null,
+      ...menuLines,
+      ...crewLines,
+      "",
+      `💰 *Contract Total:* ${formatMoney(ev.total_cents, evCurrency)}`,
+      `✅ *Paid / Deposit:* ${formatMoney(ev.paid_cents, evCurrency)}`,
+      `📌 *Balance Due:* *${formatMoney(balanceCents, evCurrency)}*`,
+      "",
+      `Reply here anytime if you'd like to adjust guest count, menu trays, or schedule your final payment!`,
+    ]
+      .filter((line) => line !== null)
+      .join("\n");
+
+    const res = await sendWhatsAppMessage({
+      organizationId: tenant.organizationId,
+      branchId: tenant.branchId,
+      phoneNumber: phone,
+      customerName: ev.host_name,
+      body: message,
+      messageType: "event_contract",
+    });
+
+    return c.json({
+      success: true,
+      data: {
+        delivered: res.delivered,
+        phone,
+        eventNumber: ev.event_number,
+        preview: message,
+      },
+    });
+  },
+);
+
 // DELETE /api/events/:id
 eventsRoute.delete("/:id", requirePermission("events:delete"), async (c) => {
   const tenant = c.get("tenant") as any;
@@ -778,6 +900,131 @@ eventsRoute.delete("/:id", requirePermission("events:delete"), async (c) => {
   }
 
   return c.json({ success: true, data: { id: deleted.id } });
+});
+
+// GET /:id/bazar-list — Auto-calculate raw materials from event menu recipes vs current stock (Phase 8)
+eventsRoute.get("/:id/bazar-list", requirePermission("events:read"), async (c) => {
+  const id = c.req.param("id");
+  const tenant = c.get("tenant") as any;
+  const multiplier = Math.max(0.1, Math.min(500, parseFloat(c.req.query("multiplier") || "1") || 1));
+
+  const [ev] = await db
+    .select()
+    .from(schema.events)
+    .where(and(eq(schema.events.id, id), eq(schema.events.organization_id, tenant.organizationId), eq(schema.events.branch_id, tenant.branchId)))
+    .limit(1);
+  if (!ev) return c.json({ success: false, error: { code: "NOT_FOUND", message: "Event not found" } }, 404);
+
+  const eventItems = await db
+    .select()
+    .from(schema.eventMenuItems)
+    .where(eq(schema.eventMenuItems.event_id, ev.id))
+    .orderBy(asc(schema.eventMenuItems.name));
+
+  const linkedMenuIds = [...new Set(eventItems.map((i) => i.menu_item_id).filter((x): x is string => Boolean(x)))];
+  const recipeRows = linkedMenuIds.length
+    ? await db
+        .select({
+          menuItemId: schema.recipeIngredients.menu_item_id,
+          inventoryItemId: schema.recipeIngredients.inventory_item_id,
+          quantityUsed: schema.recipeIngredients.quantity_used,
+          itemName: schema.inventoryItems.name,
+          unit: schema.inventoryItems.unit,
+          currentStock: schema.inventoryItems.current_stock,
+          costPerUnit: schema.inventoryItems.cost_per_unit,
+        })
+        .from(schema.recipeIngredients)
+        .innerJoin(schema.inventoryItems, eq(schema.recipeIngredients.inventory_item_id, schema.inventoryItems.id))
+        .where(inArray(schema.recipeIngredients.menu_item_id, linkedMenuIds))
+    : [];
+
+  const recipesByMenu = new Map<string, typeof recipeRows>();
+  for (const r of recipeRows) {
+    const arr = recipesByMenu.get(r.menuItemId) || [];
+    arr.push(r);
+    recipesByMenu.set(r.menuItemId, arr);
+  }
+
+  const requiredMap = new Map<
+    string,
+    {
+      inventoryItemId: string;
+      name: string;
+      unit: string;
+      requiredQty: number;
+      currentStock: number;
+      costPerUnitCents: number;
+      dishes: string[];
+    }
+  >();
+  const unlinkedDishes: Array<{ name: string; quantity: number; unitLabel: string; reason: string }> = [];
+
+  for (const ei of eventItems) {
+    if (!ei.menu_item_id) {
+      unlinkedDishes.push({ name: ei.name, quantity: ei.quantity, unitLabel: ei.unit_label, reason: "Not linked to a menu dish" });
+      continue;
+    }
+    const recs = recipesByMenu.get(ei.menu_item_id) || [];
+    if (recs.length === 0) {
+      unlinkedDishes.push({ name: ei.name, quantity: ei.quantity, unitLabel: ei.unit_label, reason: "No recipe configured yet" });
+      continue;
+    }
+    const factor = ei.quantity * multiplier;
+    for (const r of recs) {
+      const addQty = parseFloat(String(r.quantityUsed || "0")) * factor;
+      const existing = requiredMap.get(r.inventoryItemId);
+      if (existing) {
+        existing.requiredQty += addQty;
+        if (!existing.dishes.includes(ei.name)) existing.dishes.push(ei.name);
+      } else {
+        requiredMap.set(r.inventoryItemId, {
+          inventoryItemId: r.inventoryItemId,
+          name: r.itemName,
+          unit: r.unit,
+          requiredQty: addQty,
+          currentStock: parseFloat(String(r.currentStock || "0")),
+          costPerUnitCents: r.costPerUnit || 0,
+          dishes: [ei.name],
+        });
+      }
+    }
+  }
+
+  const ingredients = [...requiredMap.values()]
+    .map((ing) => {
+      const requiredQty = Math.round(ing.requiredQty * 1000) / 1000;
+      const currentStock = Math.round(ing.currentStock * 1000) / 1000;
+      const shortageQty = Math.max(0, Math.round((requiredQty - currentStock) * 1000) / 1000);
+      return {
+        ...ing,
+        requiredQty,
+        currentStock,
+        shortageQty,
+        estimatedCostCents: Math.round(requiredQty * ing.costPerUnitCents),
+        shortageCostCents: Math.round(shortageQty * ing.costPerUnitCents),
+      };
+    })
+    .sort((a, b) => b.shortageQty - a.shortageQty || a.name.localeCompare(b.name));
+
+  return c.json({
+    success: true,
+    data: {
+      event: {
+        id: ev.id,
+        eventNumber: ev.event_number,
+        title: ev.title,
+        eventDate: ev.event_date,
+        guestCount: ev.guest_count,
+        venueName: ev.venue_name,
+      },
+      multiplier,
+      totalEstimatedCostCents: ingredients.reduce((s, i) => s + i.estimatedCostCents, 0),
+      totalShortageCostCents: ingredients.reduce((s, i) => s + i.shortageCostCents, 0),
+      shortageCount: ingredients.filter((i) => i.shortageQty > 0).length,
+      ingredients,
+      unlinkedDishes,
+    },
+  });
 });
 
 export { eventsRoute };

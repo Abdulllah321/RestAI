@@ -13,8 +13,10 @@ import { ShiftClockButton } from "./_components/shift-clock-button";
 import { CreateStaffDialog } from "./_components/create-staff-dialog";
 import { EditStaffDialog } from "./_components/edit-staff-dialog";
 import { PasswordDialog } from "./_components/password-dialog";
+import { HrPayrollTab } from "./_components/hr-payroll-tab";
 
 export default function StaffPage() {
+  const [activeTab, setActiveTab] = useState<"team" | "payroll">("team");
   const [search, setSearch] = useState("");
   const [showInactive, setShowInactive] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -99,6 +101,31 @@ export default function StaffPage() {
         }
       />
 
+      <div className="inline-flex rounded-lg border bg-muted/40 p-1">
+        <button
+          type="button"
+          onClick={() => setActiveTab("team")}
+          className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+            activeTab === "team" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Team &amp; Shifts
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab("payroll")}
+          className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
+            activeTab === "payroll" ? "bg-background shadow-sm" : "text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          Attendance, Advances &amp; Payroll
+        </button>
+      </div>
+
+      {activeTab === "payroll" ? (
+        <HrPayrollTab />
+      ) : (
+      <>
       <StaffGrid
         staff={staff}
         isLoading={isLoading}
@@ -119,6 +146,8 @@ export default function StaffPage() {
         onEndShift={handleEndShift}
         endShiftPending={endShift.isPending}
       />
+      </>
+      )}
 
       <CreateStaffDialog open={dialogOpen} onOpenChange={setDialogOpen} />
       <EditStaffDialog open={editDialogOpen} onOpenChange={setEditDialogOpen} member={editingMember} />

@@ -24,16 +24,19 @@
     "@restai/sunat": "workspace:*",
     "@restai/types": "workspace:*",
     "@restai/validators": "workspace:*",
+    "@whiskeysockets/baileys": "^7.2.3",
     "drizzle-orm": "^0.44.0",
     "hono": "^4.7.0",
     "ioredis": "^5.6.0",
-    "pino": "^9.6.0",
+    "pino": "^10.4.0",
+    "qrcode": "^1.5.4",
     "ws": "^8.21.0",
     "zod": "^3.24.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20260804.1",
     "@types/bun": "latest",
+    "@types/qrcode": "^1.5.6",
     "@types/ws": "^8.18.1",
     "typescript": "^5.8.0"
   }

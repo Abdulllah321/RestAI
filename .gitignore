@@ -65,6 +65,7 @@ memurai-log.txt
 
 # Generated launch videos / temporary brag outputs
 brag-output*/
+.whatsapp-auth/
 
 # Secrets / keys (extra safety)
 *.pem

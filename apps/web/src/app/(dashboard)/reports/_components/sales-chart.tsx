@@ -1,7 +1,7 @@
 "use client";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@restai/ui/components/card";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, formatCurrencyCompact } from "@/lib/utils";
 import type { SalesReportDay } from "@/hooks/use-reports";
 import {
   AreaChart,
@@ -48,7 +48,7 @@ export function SalesChart({ days, isLoading }: SalesChartProps) {
                 <YAxis
                   className="text-xs"
                   tick={{ fill: "currentColor" }}
-                  tickFormatter={(v) => `S/${(v / 100).toFixed(0)}`}
+                  tickFormatter={(v) => formatCurrencyCompact(v)}
                 />
                 <Tooltip
                   formatter={(value: number) => [formatCurrency(value), "Sales"]}

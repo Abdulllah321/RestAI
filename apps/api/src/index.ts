@@ -9,6 +9,12 @@ import { useRealtime, useHasher } from "./infrastructure/container.js";
 import { handleWsMessage } from "./ws/handlers.js";
 import { whenDbReady } from "@restai/db";
 import { expireStale } from "./services/session.service.js";
+import {
+  processDueFeedbackRequests,
+  restoreSavedWhatsAppSessions,
+} from "./services/whatsapp.service.js";
+import { processDueOwnerDigests } from "./services/owner-alerts.service.js";
+import { processDueReservationReminders } from "./routes/reservations.js";
 import { registerProcessErrorHandlers } from "./lib/process-handlers.js";
 import {
   runLoyaltyJobs,
@@ -121,6 +127,22 @@ const loyaltyDailyInterval = setInterval(
   LOYALTY_DAILY_INTERVAL_MS,
 );
 
+// Restore any previously QR-linked WhatsApp sessions after restart
+void restoreSavedWhatsAppSessions();
+
+// Automated 30-minute post-order WhatsApp feedback & nightly owner digest scheduler (checks every 60s)
+const feedbackSchedulerInterval = setInterval(() => {
+  processDueFeedbackRequests().catch((err) => {
+    logger.warn("Feedback scheduler tick failed", { error: err?.message });
+  });
+  processDueOwnerDigests().catch((err) => {
+    logger.warn("Owner digest scheduler tick failed", { error: err?.message });
+  });
+  processDueReservationReminders().catch((err) => {
+    logger.warn("Reservation reminder tick failed", { error: err?.message });
+  });
+}, 60_000);
+
 // Graceful shutdown
 async function shutdown(signal: string) {
   logger.info(`Received ${signal}, shutting down gracefully...`);
@@ -128,6 +150,7 @@ async function shutdown(signal: string) {
   clearInterval(wsHeartbeatInterval);
   clearTimeout(loyaltyBootTimeout);
   clearInterval(loyaltyDailyInterval);
+  clearInterval(feedbackSchedulerInterval);
   server.stop();
   // Cierra el coordinador del WS (subscriber de Redis, si aplica).
   await wsManager?.close().catch(() => {});

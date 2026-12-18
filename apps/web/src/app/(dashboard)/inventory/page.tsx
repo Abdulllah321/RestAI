@@ -10,7 +10,7 @@ import {
   TabsTrigger,
   TabsContent,
 } from "@restai/ui/components/tabs";
-import { AlertTriangle, RefreshCw, Package, ArrowUpDown, ChefHat, HelpCircle } from "lucide-react";
+import { AlertTriangle, RefreshCw, Package, ArrowUpDown, ChefHat, HelpCircle, Flame } from "lucide-react";
 import {
   useInventoryItems,
   useInventoryMovements,
@@ -26,6 +26,7 @@ import { MovementsTab } from "./_components/movements-tab";
 import { CreateMovementDialog } from "./_components/movement-dialog";
 import { RecipesTab } from "./_components/recipes-tab";
 import { CreateRecipeDialog } from "./_components/recipe-dialog";
+import { CogsWasteTab } from "./_components/cogs-waste-tab";
 
 export default function InventoryPage() {
   const [activeTab, setActiveTab] = useState("stock");
@@ -216,6 +217,10 @@ export default function InventoryPage() {
             <ChefHat className="h-4 w-4 mr-1" />
             Recipes
           </TabsTrigger>
+          <TabsTrigger value="cogs-waste">
+            <Flame className="h-4 w-4 mr-1" />
+            COGS &amp; Wastage
+          </TabsTrigger>
         </TabsList>
 
         <TabsContent value="stock">
@@ -243,6 +248,10 @@ export default function InventoryPage() {
               setRecipeDialogOpen(true);
             }}
           />
+        </TabsContent>
+
+        <TabsContent value="cogs-waste">
+          <CogsWasteTab items={items} />
         </TabsContent>
       </Tabs>
 

@@ -1,6 +1,7 @@
 "use client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch, apiFetchWithMeta } from "@/lib/fetcher";
+import { enqueueOfflineOrder, isNetworkError } from "@/lib/offline-queue";
 
 interface OrderFilters {
   status?: string;
@@ -104,11 +105,27 @@ export function useOrder(id: string) {
 export function useCreateOrder() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (data: any) =>
-      apiFetch("/api/orders", {
-        method: "POST",
-        body: JSON.stringify(data),
-      }),
+    mutationFn: async (data: any) => {
+      try {
+        return await apiFetch("/api/orders", {
+          method: "POST",
+          body: JSON.stringify(data),
+        });
+      } catch (err) {
+        if (isNetworkError(err)) {
+          const count = Array.isArray(data?.items) ? data.items.length : 0;
+          const label = `${data?.customerName || data?.type || "POS"} (${count} item${count === 1 ? "" : "s"})`;
+          const queued = await enqueueOfflineOrder(data, label, "/api/orders");
+          return {
+            id: queued.id,
+            order_number: queued.id.slice(0, 12).toUpperCase(),
+            offlineQueued: true,
+            status: "pending",
+          };
+        }
+        throw err;
+      }
+    },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ["orders"] });
       // Un pedido con mesa OCUPA esa mesa y abre su visita en el servidor. Sin

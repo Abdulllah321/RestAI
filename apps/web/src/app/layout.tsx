@@ -10,6 +10,7 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   title: "RestAI - Restaurant Management System",
   description: "Smart platform for restaurant management",
+  manifest: "/manifest.json",
 };
 
 /**

@@ -13,6 +13,7 @@ import { tenantMiddleware } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
 import { auditFromContext } from "../lib/audit.js";
 import { encryptSecret, decryptSecret, isEncryptionAvailable } from "../lib/crypto.js";
+import { buildDailyDigest, sendDailyDigestNow } from "../services/owner-alerts.service.js";
 
 const settings = new Hono<AppEnv>();
 settings.use("*", authMiddleware, tenantMiddleware);
@@ -203,6 +204,41 @@ settings.patch("/branch", requirePermission("branch:update"), zValidator("json",
   });
 
   return c.json({ success: true, data: updated });
+});
+
+// ── Owner Daily WhatsApp Closing Digest ──────────────────────────────────────
+
+settings.get("/owner-digest/preview", requirePermission("settings:read"), async (c) => {
+  const tenant = c.get("tenant") as any;
+  if (!tenant.branchId) {
+    return c.json({ success: false, error: { code: "BAD_REQUEST", message: "Branch ID required" } }, 400);
+  }
+  const digest = await buildDailyDigest({
+    organizationId: tenant.organizationId,
+    branchId: tenant.branchId,
+    dateStr: c.req.query("date") || undefined,
+  });
+  if (!digest) {
+    return c.json({ success: false, error: { code: "NOT_FOUND", message: "Branch not found" } }, 404);
+  }
+  return c.json({ success: true, data: digest });
+});
+
+settings.post("/owner-digest/send", requirePermission("branch:update"), async (c) => {
+  const tenant = c.get("tenant") as any;
+  if (!tenant.branchId) {
+    return c.json({ success: false, error: { code: "BAD_REQUEST", message: "Branch ID required" } }, 400);
+  }
+  const body = await c.req.json().catch(() => ({}));
+  const res = await sendDailyDigestNow({
+    organizationId: tenant.organizationId,
+    branchId: tenant.branchId,
+    phoneOverride: typeof body?.phone === "string" ? body.phone : undefined,
+  });
+  if (!res.sent) {
+    return c.json({ success: false, error: { code: "SEND_FAILED", message: res.error || "Could not send digest" } }, 400);
+  }
+  return c.json({ success: true, data: { phone: res.phone, date: res.digest?.date } });
 });
 
 // ── Agente de voz (por organización) ─────────────────────────────────────────

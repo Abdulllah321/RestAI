@@ -14,6 +14,10 @@ export const userRoleEnum = pgEnum("user_role", [
   "cashier",
   "waiter",
   "kitchen",
+  "accountant",
+  "event_coordinator",
+  "rider_dispatcher",
+  "whatsapp_agent",
 ]);
 
 export const tableStatusEnum = pgEnum("table_status", [

@@ -4,6 +4,7 @@ import { zValidator } from "@hono/zod-validator";
 import { z } from "zod";
 import { eq, and, asc, inArray, isNull, sql, getTableColumns } from "drizzle-orm";
 import { db, schema } from "@restai/db";
+import { isPriceRuleActiveNow, readPriceRules } from "../lib/price-rules.js";
 import {
   createCategorySchema,
   updateCategorySchema,
@@ -1777,6 +1778,109 @@ menu.delete(
     }
 
     return c.json({ success: true, data: { message: "Grupo desvinculado" } });
+  },
+);
+
+// --- Happy Hour / Scheduled Price Rules & Quick Combo Builder (Phase 9) ---
+
+const priceRuleSchema = z.object({
+  id: z.string().min(1).max(64),
+  name: z.string().trim().min(1).max(120),
+  discountPct: z.number().int().min(1).max(90),
+  days: z.array(z.number().int().min(0).max(6)).default([]),
+  startTime: z.string().regex(/^\d{2}:\d{2}$/),
+  endTime: z.string().regex(/^\d{2}:\d{2}$/),
+  categoryIds: z.array(z.string().uuid()).default([]),
+  itemIds: z.array(z.string().uuid()).default([]),
+  isActive: z.boolean().default(true),
+});
+
+menu.get("/price-rules", requirePermission("menu:read"), async (c) => {
+  const tenant = c.get("tenant") as any;
+  const [branch] = await db
+    .select({ timezone: schema.branches.timezone, settings: schema.branches.settings })
+    .from(schema.branches)
+    .where(eq(schema.branches.id, tenant.branchId))
+    .limit(1);
+  const rules = readPriceRules(branch?.settings);
+  const tz = branch?.timezone || "UTC";
+  return c.json({
+    success: true,
+    data: {
+      timezone: tz,
+      rules: rules.map((r) => ({ ...r, activeNow: isPriceRuleActiveNow(r, tz) })),
+    },
+  });
+});
+
+menu.put(
+  "/price-rules",
+  requirePermission("menu:update"),
+  zValidator("json", z.object({ rules: z.array(priceRuleSchema) })),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const { rules } = c.req.valid("json");
+    const [branch] = await db
+      .select({ timezone: schema.branches.timezone, settings: schema.branches.settings })
+      .from(schema.branches)
+      .where(eq(schema.branches.id, tenant.branchId))
+      .limit(1);
+    if (!branch) return c.json({ success: false, error: { code: "NOT_FOUND", message: "Branch not found" } }, 404);
+    const root = (branch.settings as Record<string, unknown> | null) || {};
+    await db
+      .update(schema.branches)
+      .set({ settings: { ...root, price_rules: rules }, updated_at: new Date() })
+      .where(eq(schema.branches.id, tenant.branchId));
+    const tz = branch.timezone || "UTC";
+    return c.json({
+      success: true,
+      data: { timezone: tz, rules: rules.map((r) => ({ ...r, activeNow: isPriceRuleActiveNow(r, tz) })) },
+    });
+  },
+);
+
+menu.post(
+  "/combos",
+  requirePermission("menu:create"),
+  zValidator(
+    "json",
+    z.object({
+      name: z.string().trim().min(1).max(200),
+      categoryId: z.string().uuid(),
+      priceCents: z.number().int().min(0),
+      description: z.string().trim().max(500).optional().nullable(),
+      components: z
+        .array(z.object({ componentItemId: z.string().uuid(), quantity: z.number().int().min(1).max(50) }))
+        .min(1),
+    }),
+  ),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const b = c.req.valid("json");
+
+    const [created] = await db
+      .insert(schema.menuItems)
+      .values({
+        organization_id: tenant.organizationId,
+        branch_id: tenant.branchId,
+        category_id: b.categoryId,
+        name: b.name,
+        description: b.description || null,
+        price: b.priceCents,
+        is_available: true,
+        is_combo: true,
+      })
+      .returning();
+
+    await db.insert(schema.menuComboItems).values(
+      b.components.map((comp) => ({
+        combo_item_id: created.id,
+        component_item_id: comp.componentItemId,
+        quantity: comp.quantity,
+      })),
+    );
+
+    return c.json({ success: true, data: created }, 201);
   },
 );
 

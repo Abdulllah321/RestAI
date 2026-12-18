@@ -8,6 +8,9 @@ interface User {
   role: string;
   organizationId: string;
   branches: string[];
+  customRoleId?: string | null;
+  effectivePermissions?: string[];
+  revokedPermissions?: string[];
 }
 
 interface AuthState {
@@ -22,6 +25,7 @@ interface AuthState {
   setTokens: (accessToken: string, refreshToken: string) => void;
   setSelectedBranch: (branchId: string) => void;
   setBranchMeta: (currency?: string | null, timezone?: string | null) => void;
+  setEffectivePermissions: (effective: string[], revoked?: string[], role?: string) => void;
   logout: () => void;
   isAuthenticated: () => boolean;
 }
@@ -71,6 +75,18 @@ export const useAuthStore = create<AuthState>()(
           localStorage.setItem("branch_currency", nextCurrency);
           localStorage.setItem("branch_timezone", nextTimezone);
         }
+      },
+      setEffectivePermissions: (effective, revoked = [], role) => {
+        const cur = get().user;
+        if (!cur) return;
+        set({
+          user: {
+            ...cur,
+            ...(role ? { role } : {}),
+            effectivePermissions: effective,
+            revokedPermissions: revoked,
+          },
+        });
       },
       logout: () => {
         set({ user: null, accessToken: null, refreshToken: null, selectedBranchId: null });

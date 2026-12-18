@@ -9,6 +9,10 @@ export const ROLES = {
   cashier: { level: 3, label: "Cajero" },
   waiter: { level: 4, label: "Mesero" },
   kitchen: { level: 5, label: "Cocina" },
+  accountant: { level: 3, label: "Accountant" },
+  event_coordinator: { level: 3, label: "Event Coordinator" },
+  rider_dispatcher: { level: 4, label: "Rider Dispatcher" },
+  whatsapp_agent: { level: 4, label: "WhatsApp Agent" },
 } as const;
 
 export type Role = keyof typeof ROLES;
@@ -32,6 +36,7 @@ export const PERMISSIONS = {
     "customers:*",
     "payments:*", "cash:*", "reports:*", "invoices:*",
     "events:*",
+    "finance:*",
     "sunat:*", "audit:read",
     "settings:*",
   ],
@@ -44,6 +49,7 @@ export const PERMISSIONS = {
     "payments:*", "cash:*", "reports:read",
     "invoices:*", "sunat:read", "audit:read",
     "events:*",
+    "finance:read", "finance:create", "finance:approve",
     "settings:read",
   ],
   cashier: [
@@ -105,7 +111,181 @@ export const PERMISSIONS = {
     "inventory:read", "menu:availability",
     "events:read",
   ],
+  accountant: [
+    "branch:read",
+    "settings:read",
+    "finance:*",
+    "reports:read",
+    "invoices:read",
+    "payments:read",
+    "cash:read",
+    "audit:read",
+  ],
+  event_coordinator: [
+    "branch:read",
+    "settings:read",
+    "events:*",
+    "menu:read",
+    "customers:*",
+    "orders:read",
+  ],
+  rider_dispatcher: [
+    "branch:read",
+    "settings:read",
+    "orders:read",
+    "orders:update_status",
+    "customers:read",
+    "staff:read",
+  ],
+  whatsapp_agent: [
+    "branch:read",
+    "settings:read",
+    "menu:read",
+    "orders:read",
+    "orders:create",
+    "customers:*",
+    "events:read",
+  ],
 } as const;
+
+export const PERMISSION_CATALOG = [
+  {
+    module: "POS & Orders",
+    permissions: [
+      { key: "orders:read", label: "View Orders & Riders Dispatch" },
+      { key: "orders:create", label: "Create POS / Manual Orders" },
+      { key: "orders:update", label: "Edit Open Orders" },
+      { key: "orders:update_status", label: "Change Order Status (Kitchen/Dispatch)" },
+      { key: "orders:update_item_status", label: "Update Kitchen Item Status" },
+      { key: "orders:void", label: "Void / Cancel Orders" },
+    ],
+  },
+  {
+    module: "Menu & Tables",
+    permissions: [
+      { key: "menu:read", label: "View Menu & Modifiers" },
+      { key: "menu:create", label: "Add Menu Items" },
+      { key: "menu:update", label: "Edit Menu Prices & Recipes" },
+      { key: "menu:delete", label: "Delete Menu Items" },
+      { key: "menu:availability", label: "Toggle Item 86 / Availability" },
+      { key: "tables:read", label: "View Floor Plan & Tables" },
+      { key: "tables:update", label: "Seat Guests / Open Tables" },
+      { key: "tables:layout", label: "Edit Floor Plan Layout" },
+      { key: "tables:delete", label: "Delete Tables" },
+    ],
+  },
+  {
+    module: "Payments, Cash & Invoices",
+    permissions: [
+      { key: "payments:read", label: "View Payments" },
+      { key: "payments:create", label: "Collect Payments" },
+      { key: "payments:void", label: "Void / Refund Payments" },
+      { key: "cash:read", label: "View Cash Drawer" },
+      { key: "cash:manage", label: "Open / Close Cash Shifts" },
+      { key: "invoices:read", label: "View Invoices" },
+      { key: "invoices:create", label: "Issue Invoices" },
+      { key: "invoices:void", label: "Void Invoices" },
+      { key: "sunat:read", label: "View SUNAT Tax Docs" },
+      { key: "sunat:manage", label: "Configure SUNAT Credentials" },
+    ],
+  },
+  {
+    module: "Finance & ERP",
+    permissions: [
+      { key: "finance:read", label: "View COA, GL, Trial Balance & Cash Book" },
+      { key: "finance:create", label: "Create Accounts, Vouchers & Day-End" },
+      { key: "finance:approve", label: "Approve & Post Vouchers to GL" },
+      { key: "finance:void", label: "Void Posted Vouchers & Delete Accounts" },
+    ],
+  },
+  {
+    module: "Events & Catering",
+    permissions: [
+      { key: "events:read", label: "View Events & Catering Catalog" },
+      { key: "events:create", label: "Create Event Contracts & Packages" },
+      { key: "events:update", label: "Update BEO, Payments & Send WhatsApp" },
+      { key: "events:delete", label: "Delete Event Contracts" },
+    ],
+  },
+  {
+    module: "Inventory & Staff",
+    permissions: [
+      { key: "inventory:read", label: "View Stock & Recipes" },
+      { key: "inventory:create", label: "Add Inventory Items" },
+      { key: "inventory:update", label: "Edit Stock & Adjustments" },
+      { key: "staff:read", label: "View Staff Directory" },
+      { key: "staff:create", label: "Invite / Add Staff" },
+      { key: "staff:update", label: "Edit Staff & Manage Custom Roles" },
+      { key: "staff:delete", label: "Remove Staff" },
+    ],
+  },
+  {
+    module: "Customers, Loyalty & WhatsApp",
+    permissions: [
+      { key: "customers:read", label: "View Customers" },
+      { key: "customers:create", label: "Add Customers" },
+      { key: "customers:update", label: "Edit Customers" },
+      { key: "loyalty:read", label: "View Loyalty & Campaigns" },
+      { key: "loyalty:redeem", label: "Redeem Customer Points" },
+      { key: "loyalty:manage", label: "Manage Campaigns & Referrals" },
+    ],
+  },
+  {
+    module: "Reports, Audit & Settings",
+    permissions: [
+      { key: "reports:read", label: "View Sales & Dashboard Reports" },
+      { key: "audit:read", label: "View Audit Logs" },
+      { key: "branch:read", label: "View Branch Info" },
+      { key: "branch:update", label: "Update Branch Settings" },
+      { key: "settings:read", label: "Read Settings & WhatsApp Inbox" },
+      { key: "settings:update", label: "Modify Organization Settings" },
+      { key: "org:read", label: "View Organization Details" },
+      { key: "org:update", label: "Manage Organization & Roles" },
+    ],
+  },
+] as const;
+
+export interface PermissionOverrides {
+  grant?: string[];
+  revoke?: string[];
+}
+
+export function resolveEffectivePermissions(
+  role: string | undefined,
+  customRolePermissions?: string[] | null,
+  overrides?: PermissionOverrides | null,
+): string[] {
+  if (!role) return [];
+  if (role === "super_admin") return ["*"];
+
+  const base =
+    Array.isArray(customRolePermissions)
+      ? customRolePermissions
+      : ([...(PERMISSIONS[role as Role] ?? [])] as string[]);
+
+  const set = new Set<string>(base);
+  if (overrides?.grant) {
+    for (const p of overrides.grant) set.add(p);
+  }
+  if (overrides?.revoke) {
+    for (const p of overrides.revoke) {
+      set.delete(p);
+    }
+  }
+  return [...set];
+}
+
+export function hasEffectivePermission(
+  granted: readonly string[] | undefined,
+  required: string,
+  revoked?: readonly string[] | null,
+): boolean {
+  if (!granted || granted.length === 0) return false;
+  if (revoked?.includes(required)) return false;
+  if (granted.includes("*")) return true;
+  const [resource] = required.split(":");
+  return granted.some((p) => p === required || p === `${resource}:*`);
+}
 
 // Order status state machine
 //
@@ -200,3 +380,6 @@ export const INVOICE_TYPES = {
   boleta: { label: "Boleta de Venta", doc_types: ["dni", "ce"] },
   factura: { label: "Factura", doc_types: ["ruc"] },
 } as const;
+
+export * from "./delivery-zones";
+export * from "./currency";

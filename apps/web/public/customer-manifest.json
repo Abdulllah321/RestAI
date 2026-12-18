@@ -1,0 +1,19 @@
+{
+  "name": "RestAI — Order & Track",
+  "short_name": "RestAI",
+  "description": "Order fresh dishes, customize spice levels, and track live rider delivery.",
+  "start_url": "/app",
+  "scope": "/app",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
+  "icons": [
+    {
+      "src": "/customer-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -13,10 +13,12 @@ import {
   addOrderItemsSchema,
 } from "@restai/validators";
 import { ORDER_STATUS_TRANSITIONS, ORDER_ITEM_STATUS_TRANSITIONS } from "@restai/config";
+import { notifyOwnerFraudAlert } from "../services/owner-alerts.service.js";
 import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
 import { realtime } from "../infrastructure/container.js";
+import { publishOrderUpdate } from "../lib/order-live-bus.js";
 import { fechaDeSede } from "../lib/lima-date.js";
 import { z } from "zod";
 import {
@@ -1146,7 +1148,20 @@ orders.patch(
           live_collected: liveCollected,
         },
       });
+      const actor = c.get("user") as any;
+      void notifyOwnerFraudAlert({
+        organizationId: tenant.organizationId,
+        branchId: updated.branch_id,
+        kind: "order_cancel",
+        orderNumber: updated.order_number,
+        amountCents: updated.total,
+        actorName: actor?.name || actor?.email || null,
+        reason: cancelReason || null,
+        extraNote: liveCollected > 0 ? "⚠️ Note: order still has collected payment(s) attached." : null,
+      });
     }
+
+    publishOrderUpdate(updated.id, "status", { status: updated.status });
 
     const updatePayload = {
       type: status === "cancelled" ? "order:cancelled" : "order:updated",
@@ -1751,6 +1766,19 @@ orders.post(
         points_reversed: result.pointsReversed,
       },
     });
+
+    if (tenant.branchId) {
+      const voidActor = c.get("user") as any;
+      void notifyOwnerFraudAlert({
+        organizationId: tenant.organizationId,
+        branchId: tenant.branchId,
+        kind: "order_void",
+        orderNumber: order.order_number,
+        amountCents: order.total,
+        actorName: voidActor?.name || voidActor?.email || null,
+        reason: voidReason || null,
+      });
+    }
 
     return c.json({ success: true, data: result });
   },

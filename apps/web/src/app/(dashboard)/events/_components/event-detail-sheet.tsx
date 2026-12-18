@@ -10,9 +10,11 @@ import {
   DollarSign,
   Edit,
   MapPin,
+  MessageCircle,
   Phone,
   Plus,
   Printer,
+  ShoppingBasket,
   Square,
   Trash2,
   Users,
@@ -25,6 +27,7 @@ import {
 } from "@restai/ui/components/sheet";
 import { Badge } from "@restai/ui/components/badge";
 import { Button } from "@restai/ui/components/button";
+import { BazarListDialog } from "./bazar-list-dialog";
 import { Input } from "@restai/ui/components/input";
 import { Label } from "@restai/ui/components/label";
 import {
@@ -35,6 +38,7 @@ import {
   SelectValue,
 } from "@restai/ui/components/select";
 import { formatCurrency } from "@/lib/utils";
+import { apiFetch } from "@/lib/fetcher";
 import {
   useDeleteEvent,
   useEventDetail,
@@ -143,6 +147,32 @@ export function EventDetailSheet({
   const [payRef, setPayRef] = useState("");
   const [newStaffName, setNewStaffName] = useState("");
   const [newStaffRole, setNewStaffRole] = useState("");
+  const [sendingWa, setSendingWa] = useState(false);
+  const [bazarOpen, setBazarOpen] = useState(false);
+
+  const handleSendWhatsApp = async () => {
+    if (!ev) return;
+    if (!ev.host_phone) {
+      toast.error("Add a client phone number in Edit Contract first");
+      return;
+    }
+    setSendingWa(true);
+    try {
+      const res: any = await apiFetch(`/api/events/${ev.id}/send-whatsapp`, {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (res?.delivered || res?.data?.delivered) {
+        toast.success(`Contract & deposit summary sent to ${ev.host_phone} on WhatsApp!`);
+      } else {
+        toast.success(`Contract queued for ${ev.host_phone} (link WhatsApp in WhatsApp Bot tab to deliver live)`);
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Could not send contract via WhatsApp");
+    } finally {
+      setSendingWa(false);
+    }
+  };
 
   const handleRecordPayment = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -245,6 +275,16 @@ export function EventDetailSheet({
                 <Printer className="h-3.5 w-3.5 mr-1.5" />
                 Print BEO / Contract
               </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={sendingWa}
+                onClick={handleSendWhatsApp}
+                className="border-emerald-500/40 text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400"
+              >
+                <MessageCircle className="h-3.5 w-3.5 mr-1.5" />
+                {sendingWa ? "Sending..." : "Send on WhatsApp"}
+              </Button>
               {ev.linked_order_id ? (
                 <Link
                   href="/orders"
@@ -270,6 +310,10 @@ export function EventDetailSheet({
                   Send Prep to Kitchen
                 </Button>
               )}
+              <Button size="sm" variant="outline" onClick={() => setBazarOpen(true)}>
+                <ShoppingBasket className="h-3.5 w-3.5 mr-1.5 text-emerald-500" />
+                Bazar List
+              </Button>
             </div>
 
             {/* Status selector */}
@@ -555,6 +599,7 @@ export function EventDetailSheet({
           </>
         )}
       </SheetContent>
+      <BazarListDialog eventId={ev?.id || null} open={bazarOpen} onClose={() => setBazarOpen(false)} />
     </Sheet>
   );
 }

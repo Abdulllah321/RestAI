@@ -1,6 +1,7 @@
 "use client";
 
 import { useAuthStore } from "@/stores/auth-store";
+import { OfflineSyncBanner } from "@/components/offline-sync-banner";
 import { useRouter, usePathname } from "next/navigation";
 import { useEffect, useState, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -8,10 +9,13 @@ import Link from "next/link";
 import {
   LayoutDashboard,
   UtensilsCrossed,
+  Percent,
   ClipboardList,
   Grid3X3,
+  CalendarClock,
   ChefHat,
   Package,
+  ShoppingCart,
   Wifi,
   Heart,
   Users,
@@ -33,6 +37,12 @@ import {
   ScrollText,
   ShieldAlert,
   CalendarHeart,
+  MessageCircle,
+  Star,
+  Bike,
+  Landmark,
+  ShieldCheck,
+  Printer,
 } from "lucide-react";
 import { Button } from "@restai/ui/components/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
@@ -40,10 +50,17 @@ import { cn } from "@/lib/utils";
 import { canAccessRoute, landingRouteForRole, roleLabel } from "@/lib/permissions";
 import { useOrgSettings, useBranches, useBranchSettings } from "@/hooks/use-settings";
 import { NotificationBell } from "@/components/notification-bell";
+import { WhatsAppHandoffNotifier } from "@/components/whatsapp-handoff-notifier";
+import { apiFetch } from "@/lib/fetcher";
 
 interface NavGroup {
   label: string;
-  items: { href: string; label: string; icon: React.ElementType }[];
+  items: {
+    href: string;
+    label: string;
+    icon: React.ElementType;
+    children?: { href: string; label: string }[];
+  }[];
 }
 
 interface Branch {
@@ -66,10 +83,15 @@ const navGroups: NavGroup[] = [
       { href: "/pos", label: "POS", icon: Smartphone },
       { href: "/orders", label: "Orders", icon: ClipboardList },
       { href: "/tables", label: "Tables", icon: Grid3X3 },
+      { href: "/reservations", label: "Reservations", icon: CalendarClock },
       { href: "/kitchen", label: "Kitchen", icon: ChefHat },
       { href: "/events", label: "Events & Catering", icon: CalendarHeart },
+      { href: "/riders", label: "Riders & Delivery", icon: Bike },
+      { href: "/whatsapp", label: "WhatsApp Bot", icon: MessageCircle },
+      { href: "/feedback", label: "Feedback", icon: Star },
       { href: "/connections", label: "Connections", icon: Wifi },
       { href: "/menu", label: "Menu", icon: UtensilsCrossed },
+      { href: "/deals", label: "Deals & Happy Hour", icon: Percent },
     ],
   },
   {
@@ -78,13 +100,31 @@ const navGroups: NavGroup[] = [
       { href: "/payments", label: "Payments", icon: CreditCard },
       { href: "/caja", label: "Cash Drawer", icon: Wallet },
       { href: "/invoices", label: "Invoices", icon: Receipt },
+      {
+        href: "/finance",
+        label: "Finance & ERP",
+        icon: Landmark,
+        children: [
+          { href: "/finance", label: "Overview & Day-End" },
+          { href: "/finance/coa", label: "Chart of Accounts" },
+          { href: "/finance/vouchers", label: "Vouchers (JV / PV / RV)" },
+          { href: "/finance/ledger", label: "General Ledger" },
+          { href: "/finance/trial-balance", label: "Trial Balance & P&L" },
+          { href: "/finance/cash-book", label: "Cash & Bank Book" },
+          { href: "/finance/reconciliation", label: "Bank Reconciliation" },
+          { href: "/finance/mappings", label: "Bank & Merchant Map" },
+        ],
+      },
     ],
   },
   {
     label: "Management",
     items: [
       { href: "/inventory", label: "Inventory", icon: Package },
+      { href: "/procurement", label: "Purchases & Suppliers", icon: ShoppingCart },
       { href: "/staff", label: "Staff", icon: Users },
+      { href: "/roles", label: "Roles & Permissions", icon: ShieldCheck },
+      { href: "/printers", label: "Thermal Printers", icon: Printer },
     ],
   },
   {
@@ -109,12 +149,19 @@ const navGroups: NavGroup[] = [
  * Un rol desconocido ahora no ve NADA, en vez de heredar el menú completo de
  * administrador como ocurría con el antiguo `|| roleNavAccess.org_admin`.
  */
-function getFilteredNavGroups(role: string | undefined, sunatEnabled: boolean): NavGroup[] {
+function getFilteredNavGroups(
+  role: string | undefined,
+  sunatEnabled: boolean,
+  effectivePermissions?: readonly string[],
+  revokedPermissions?: readonly string[],
+): NavGroup[] {
   return navGroups
     .map((group) => ({
       ...group,
       items: group.items.filter(
-        (item) => canAccessRoute(role, item.href) && (item.href !== "/invoices" || sunatEnabled),
+        (item) =>
+          canAccessRoute(role, item.href, effectivePermissions, revokedPermissions) &&
+          (item.href !== "/invoices" || sunatEnabled),
       ),
     }))
     .filter((group) => group.items.length > 0);
@@ -144,11 +191,21 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const { user, isAuthenticated, logout, selectedBranchId, setSelectedBranch, setBranchMeta } =
-    useAuthStore();
+  const {
+    user,
+    accessToken,
+    isAuthenticated,
+    logout,
+    selectedBranchId,
+    branchCurrency,
+    setSelectedBranch,
+    setBranchMeta,
+    setEffectivePermissions,
+  } = useAuthStore();
   const router = useRouter();
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const [financeOpen, setFinanceOpen] = useState(true);
   const [mobileOpen, setMobileOpen] = useState(false);
 
   const queryClient = useQueryClient();
@@ -183,12 +240,26 @@ export default function DashboardLayout({
     }
   }, [isAuthenticated, router]);
 
+  // Hydrate live custom role & per-user permission overrides from /api/auth/me
+  useEffect(() => {
+    if (!accessToken) return;
+    apiFetch<any>("/api/auth/me", { includeBranchHeader: false })
+      .then((me) => {
+        if (Array.isArray(me?.effectivePermissions)) {
+          setEffectivePermissions(me.effectivePermissions, me.revokedPermissions || [], me.role);
+        }
+      })
+      .catch(() => {});
+  }, [accessToken, setEffectivePermissions]);
+
   // Guard de ruta real. Ocultar el enlace en el menú no impedía escribir la URL:
   // /settings estaba oculto para el gerente pero seguía siendo accesible, y sus
   // GET tampoco exigían permiso, así que podía bajar el IGV del 18 % al 0 %.
   // Rutas anidadas (p. ej. /loyalty/<id>) heredan el permiso de su raíz.
   const routeRoot = pathname === "/" ? "/" : `/${pathname.split("/")[1] ?? ""}`;
-  const routeAllowed = user ? canAccessRoute(user.role, routeRoot) : true;
+  const routeAllowed = user
+    ? canAccessRoute(user.role, routeRoot, user.effectivePermissions, user.revokedPermissions)
+    : true;
 
   useEffect(() => {
     if (user && !routeAllowed) {
@@ -233,7 +304,12 @@ export default function DashboardLayout({
 
   const orgName = org?.name || "RestAI";
 
-  const filteredNavGroups = getFilteredNavGroups(user.role, sunatEnabled);
+  const filteredNavGroups = getFilteredNavGroups(
+    user.role,
+    sunatEnabled,
+    user.effectivePermissions,
+    user.revokedPermissions,
+  );
   const allFilteredItems = filteredNavGroups.flatMap((g) => g.items);
 
   // Barra inferior del móvil: los 5 destinos que ese rol usa de verdad, no los 5
@@ -327,7 +403,58 @@ export default function DashboardLayout({
               )}
               <div className="space-y-0.5">
                 {group.items.map((item) => {
-                  const active = isActive(pathname, item.href);
+                  const hasChildren = Boolean(item.children?.length);
+                  const active = hasChildren
+                    ? pathname === item.href || pathname.startsWith(`${item.href}/`)
+                    : isActive(pathname, item.href);
+
+                  if (hasChildren && !collapsed) {
+                    const isOpen = financeOpen || active;
+                    return (
+                      <div key={item.href} className="space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => setFinanceOpen((o) => !o)}
+                          className={cn(
+                            "w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 text-[13px] transition-colors relative",
+                            active
+                              ? "bg-sidebar-accent/70 text-sidebar-accent-foreground font-medium"
+                              : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
+                          )}
+                        >
+                          <span className="flex items-center gap-3">
+                            <item.icon className="h-4 w-4 shrink-0" />
+                            <span>{item.label}</span>
+                          </span>
+                          <ChevronDown
+                            className={cn("h-3.5 w-3.5 transition-transform duration-150", isOpen && "rotate-180")}
+                          />
+                        </button>
+                        {isOpen && (
+                          <div className="ml-4 pl-3 border-l border-sidebar-border/80 space-y-0.5 py-0.5">
+                            {item.children!.map((child) => {
+                              const childActive = pathname === child.href;
+                              return (
+                                <Link
+                                  key={child.href}
+                                  href={child.href}
+                                  className={cn(
+                                    "block rounded-md px-2.5 py-1.5 text-[12px] transition-colors",
+                                    childActive
+                                      ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium"
+                                      : "text-sidebar-foreground/65 hover:bg-sidebar-accent/40 hover:text-sidebar-foreground"
+                                  )}
+                                >
+                                  {child.label}
+                                </Link>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+                    );
+                  }
+
                   return (
                     <Link
                       key={item.href}
@@ -582,8 +709,9 @@ export default function DashboardLayout({
           </div>
         )}
 
+        <OfflineSyncBanner />
         {/* Page content */}
-        <main className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 md:pb-6">
+        <main key={branchCurrency} className="flex-1 overflow-y-auto p-4 md:p-6 pb-20 md:pb-6">
           {routeAllowed ? (
             children
           ) : (
@@ -622,6 +750,7 @@ export default function DashboardLayout({
           </div>
         </nav>
       </div>
+      <WhatsAppHandoffNotifier />
     </div>
   );
 }

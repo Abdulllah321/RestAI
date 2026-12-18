@@ -1,5 +1,6 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../types.js";
+import { notifyOwnerFraudAlert } from "../services/owner-alerts.service.js";
 import { zValidator } from "@hono/zod-validator";
 import {
   eq,
@@ -1115,6 +1116,18 @@ payments.post(
         invoiceNeedsCreditNote: invoice !== null,
       },
       timestamp: Date.now(),
+    });
+
+    const voidPayActor = c.get("user") as any;
+    void notifyOwnerFraudAlert({
+      organizationId: tenant.organizationId,
+      branchId: tenant.branchId,
+      kind: "payment_void",
+      orderNumber: order.order_number,
+      amountCents: payment.amount,
+      actorName: voidPayActor?.name || voidPayActor?.email || null,
+      reason: reason || null,
+      extraNote: `Method: ${payment.method}`,
     });
 
     return c.json({

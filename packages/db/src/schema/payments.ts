@@ -108,3 +108,36 @@ export const invoices = pgTable("invoices", {
   index("idx_invoices_branch_series").on(table.branch_id, table.series),
   index("idx_invoices_sunat_status").on(table.branch_id, table.sunat_status),
 ]);
+
+
+export const paymentSlips = pgTable(
+  "payment_slips",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    organization_id: uuid("organization_id")
+      .notNull()
+      .references(() => organizations.id, { onDelete: "cascade" }),
+    branch_id: uuid("branch_id")
+      .notNull()
+      .references(() => branches.id, { onDelete: "cascade" }),
+    order_id: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    provider: varchar("provider", { length: 32 }).default("ibft").notNull(),
+    sender_name: varchar("sender_name", { length: 160 }),
+    sender_phone: varchar("sender_phone", { length: 40 }),
+    transaction_ref: varchar("transaction_ref", { length: 120 }),
+    amount_cents: integer("amount_cents").notNull(),
+    image_data_url: text("image_data_url").notNull(),
+    status: varchar("status", { length: 24 }).default("pending").notNull(),
+    reviewed_by: uuid("reviewed_by").references(() => users.id, { onDelete: "set null" }),
+    reviewed_at: timestamp("reviewed_at", { withTimezone: true }),
+    review_note: text("review_note"),
+    payment_id: uuid("payment_id").references(() => payments.id, { onDelete: "set null" }),
+    created_at: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("idx_payment_slips_branch_status").on(table.branch_id, table.status),
+    index("idx_payment_slips_order").on(table.order_id),
+  ],
+);

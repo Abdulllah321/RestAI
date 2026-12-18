@@ -58,9 +58,19 @@ export interface VoiceAgentContext {
 }
 
 function currencySymbol(currency: string): string {
-  if (currency === "PEN") return "S/";
-  if (currency === "USD") return "$";
-  return currency;
+  const upper = (currency || "USD").toUpperCase();
+  if (upper === "PEN") return "S/";
+  if (upper === "USD") return "$";
+  if (upper === "PKR") return "Rs.";
+  if (upper === "GBP") return "£";
+  if (upper === "EUR") return "€";
+  if (upper === "INR") return "₹";
+  if (upper === "CAD") return "C$";
+  if (upper === "AUD") return "A$";
+  if (upper === "BDT") return "৳";
+  if (upper === "MYR") return "RM";
+  if (upper === "TRY") return "₺";
+  return upper;
 }
 
 /** Céntimos → texto legible para el prompt ("S/ 35.00"). */

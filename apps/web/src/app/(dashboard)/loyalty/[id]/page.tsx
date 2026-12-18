@@ -2,6 +2,7 @@
 
 import { use, useState } from "react";
 import Link from "next/link";
+import { formatCurrency } from "@/lib/utils";
 import {
   Card,
   CardContent,
@@ -357,7 +358,7 @@ export default function CustomerDetailPage({
                       <p className="text-xs text-muted-foreground">
                         {reward.discount_type === "percentage"
                           ? `${reward.discount_value}%`
-                          : `S/ ${(reward.discount_value / 100).toFixed(2)}`}
+                          : formatCurrency(reward.discount_value)}
                       </p>
                     </div>
                   </div>

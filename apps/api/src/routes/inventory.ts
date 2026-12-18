@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import type { AppEnv } from "../types.js";
 import { zValidator } from "@hono/zod-validator";
-import { eq, and, desc, lt, sql, inArray } from "drizzle-orm";
+import { eq, and, desc, lt, gte, ne, sql, inArray } from "drizzle-orm";
 import { db, schema } from "@restai/db";
 import {
   createInventoryItemSchema,
@@ -14,6 +14,7 @@ import { authMiddleware } from "../middleware/auth.js";
 import { tenantMiddleware, requireBranch } from "../middleware/tenant.js";
 import { requirePermission } from "../middleware/rbac.js";
 import { recordMovement, InventoryItemNotFoundError } from "../services/inventory.service.js";
+import { createVoucher } from "../services/finance.service.js";
 
 const inventory = new Hono<AppEnv>();
 
@@ -568,6 +569,326 @@ inventory.post(
       .returning();
 
     return c.json({ success: true, data: category }, 201);
+  },
+);
+
+// --- Wastage & Auto COGS Journal Voucher (Phase 5) ---
+
+inventory.get("/waste-summary", requirePermission("inventory:read"), async (c) => {
+  const tenant = c.get("tenant") as any;
+  const days = Math.max(1, Math.min(365, parseInt(c.req.query("days") || "30", 10) || 30));
+  const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+
+  const rows = await db
+    .select({
+      movement: schema.inventoryMovements,
+      itemName: schema.inventoryItems.name,
+      unit: schema.inventoryItems.unit,
+      costPerUnit: schema.inventoryItems.cost_per_unit,
+    })
+    .from(schema.inventoryMovements)
+    .innerJoin(schema.inventoryItems, eq(schema.inventoryMovements.item_id, schema.inventoryItems.id))
+    .where(
+      and(
+        eq(schema.inventoryItems.branch_id, tenant.branchId),
+        gte(schema.inventoryMovements.created_at, since),
+        inArray(schema.inventoryMovements.type, ["waste", "consumption"]),
+      ),
+    )
+    .orderBy(desc(schema.inventoryMovements.created_at))
+    .limit(500);
+
+  let consumptionCents = 0;
+  let wasteCents = 0;
+  const byWastedItem = new Map<string, { itemName: string; unit: string; qty: number; costCents: number }>();
+  const recentWaste: Array<{
+    id: string;
+    itemName: string;
+    unit: string;
+    qty: number;
+    costCents: number;
+    reason: string;
+    notes: string | null;
+    createdAt: Date;
+  }> = [];
+
+  for (const r of rows) {
+    const qty = Math.abs(parseFloat(String(r.movement.quantity || "0")));
+    const costCents = Math.round(qty * (r.costPerUnit || 0));
+    if (r.movement.type === "consumption") {
+      consumptionCents += costCents;
+    } else if (r.movement.type === "waste") {
+      wasteCents += costCents;
+      const cur = byWastedItem.get(r.itemName) || { itemName: r.itemName, unit: r.unit, qty: 0, costCents: 0 };
+      cur.qty += qty;
+      cur.costCents += costCents;
+      byWastedItem.set(r.itemName, cur);
+      if (recentWaste.length < 40) {
+        recentWaste.push({
+          id: r.movement.id,
+          itemName: r.itemName,
+          unit: r.unit,
+          qty,
+          costCents,
+          reason: r.movement.reference || "Wastage",
+          notes: r.movement.notes,
+          createdAt: r.movement.created_at,
+        });
+      }
+    }
+  }
+
+  const topWasted = [...byWastedItem.values()]
+    .sort((a, b) => b.costCents - a.costCents)
+    .slice(0, 6);
+
+  return c.json({
+    success: true,
+    data: {
+      days,
+      consumptionCents,
+      wasteCents,
+      totalCostCents: consumptionCents + wasteCents,
+      wastePct: consumptionCents + wasteCents > 0 ? Math.round((wasteCents / (consumptionCents + wasteCents)) * 1000) / 10 : 0,
+      topWasted,
+      recentWaste,
+    },
+  });
+});
+
+inventory.post(
+  "/waste",
+  requirePermission("inventory:update"),
+  zValidator(
+    "json",
+    z.object({
+      itemId: z.string().uuid(),
+      quantity: z.number().positive(),
+      reason: z.string().trim().min(1).max(120).default("Spoiled"),
+      notes: z.string().trim().max(400).optional().nullable(),
+    }),
+  ),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const user = c.get("user") as any;
+    const body = c.req.valid("json");
+
+    const [item] = await db
+      .select()
+      .from(schema.inventoryItems)
+      .where(and(eq(schema.inventoryItems.id, body.itemId), eq(schema.inventoryItems.branch_id, tenant.branchId)))
+      .limit(1);
+    if (!item) return c.json({ success: false, error: { code: "NOT_FOUND", message: "Inventory item not found" } }, 404);
+
+    const qty = body.quantity;
+    await db
+      .update(schema.inventoryItems)
+      .set({
+        current_stock: sql`GREATEST(0, ${schema.inventoryItems.current_stock} - ${qty.toFixed(3)}::numeric)`,
+      })
+      .where(eq(schema.inventoryItems.id, item.id));
+
+    const [movement] = await db
+      .insert(schema.inventoryMovements)
+      .values({
+        item_id: item.id,
+        type: "waste",
+        quantity: (-qty).toFixed(3),
+        reference: body.reason,
+        notes: body.notes || null,
+        created_by: user?.id ?? null,
+      })
+      .returning();
+
+    return c.json(
+      {
+        success: true,
+        data: {
+          movement,
+          estimatedLossCents: Math.round(qty * (item.cost_per_unit || 0)),
+        },
+      },
+      201,
+    );
+  },
+);
+
+inventory.post(
+  "/cogs-voucher",
+  requirePermission("inventory:update"),
+  zValidator("json", z.object({ date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }).optional()),
+  async (c) => {
+    const tenant = c.get("tenant") as any;
+    const user = c.get("user") as any;
+    const body = c.req.valid("json") || {};
+
+    const [branch] = await db
+      .select({ name: schema.branches.name, timezone: schema.branches.timezone })
+      .from(schema.branches)
+      .where(eq(schema.branches.id, tenant.branchId))
+      .limit(1);
+
+    const ymd = body.date || new Date().toISOString().slice(0, 10);
+    const sourceKey = `day_end_inventory:${tenant.branchId}:${ymd}`;
+
+    const [existing] = await db
+      .select({ voucher_number: schema.financeVouchers.voucher_number })
+      .from(schema.financeVouchers)
+      .where(
+        and(
+          eq(schema.financeVouchers.organization_id, tenant.organizationId),
+          eq(schema.financeVouchers.source_key, sourceKey),
+          ne(schema.financeVouchers.status, "voided"),
+        ),
+      )
+      .limit(1);
+    if (existing) {
+      return c.json({
+        success: true,
+        data: {
+          created: false,
+          reason: `COGS & Wastage voucher already exists for ${ymd} (${existing.voucher_number}).`,
+          voucherNumber: existing.voucher_number,
+        },
+      });
+    }
+
+    const start = new Date(`${ymd}T00:00:00.000Z`);
+    const end = new Date(`${ymd}T23:59:59.999Z`);
+    const rows = await db
+      .select({
+        type: schema.inventoryMovements.type,
+        quantity: schema.inventoryMovements.quantity,
+        costPerUnit: schema.inventoryItems.cost_per_unit,
+      })
+      .from(schema.inventoryMovements)
+      .innerJoin(schema.inventoryItems, eq(schema.inventoryMovements.item_id, schema.inventoryItems.id))
+      .where(
+        and(
+          eq(schema.inventoryItems.branch_id, tenant.branchId),
+          gte(schema.inventoryMovements.created_at, start),
+          lt(schema.inventoryMovements.created_at, end),
+          inArray(schema.inventoryMovements.type, ["consumption", "waste"]),
+        ),
+      );
+
+    let consumptionCents = 0;
+    let wasteCents = 0;
+    for (const r of rows) {
+      const qty = Math.abs(parseFloat(String(r.quantity || "0")));
+      const cost = Math.round(qty * (r.costPerUnit || 0));
+      if (r.type === "consumption") consumptionCents += cost;
+      else if (r.type === "waste") wasteCents += cost;
+    }
+
+    const totalCents = consumptionCents + wasteCents;
+    if (totalCents <= 0) {
+      return c.json({
+        success: true,
+        data: {
+          created: false,
+          reason: `No recipe consumption or wastage with unit cost recorded on ${ymd}.`,
+        },
+      });
+    }
+
+    const [mappings, accounts] = await Promise.all([
+      db
+        .select()
+        .from(schema.financeAccountMappings)
+        .where(eq(schema.financeAccountMappings.organization_id, tenant.organizationId)),
+      db
+        .select({
+          id: schema.financeAccounts.id,
+          name: schema.financeAccounts.name,
+          type: schema.financeAccounts.type,
+          is_active: schema.financeAccounts.is_active,
+          is_group: schema.financeAccounts.is_group,
+        })
+        .from(schema.financeAccounts)
+        .where(eq(schema.financeAccounts.organization_id, tenant.organizationId)),
+    ]);
+
+    const mapByKey = new Map(mappings.map((m) => [m.mapping_key, m.account_id]));
+    const postable = accounts.filter((a) => a.is_active && !a.is_group);
+
+    const cogsAcc =
+      mapByKey.get("expense:cogs") ||
+      postable.find((a) => a.type === "expense" && /cogs|cost of goods|food cost|purchase/i.test(a.name))?.id ||
+      null;
+    const wasteAcc =
+      mapByKey.get("expense:wastage") ||
+      postable.find((a) => a.type === "expense" && /waste|spoilage|shrinkage/i.test(a.name))?.id ||
+      cogsAcc;
+    const invAcc =
+      mapByKey.get("asset:inventory") ||
+      postable.find((a) => a.type === "asset" && /inventor|stock/i.test(a.name))?.id ||
+      null;
+
+    if (!cogsAcc || !invAcc) {
+      return c.json(
+        {
+          success: false,
+          error: {
+            code: "MISSING_COA",
+            message: "Seed your Chart of Accounts and ensure COGS & Inventory accounts exist in Finance first.",
+          },
+        },
+        400,
+      );
+    }
+
+    const lines: Array<{ accountId: string; description: string; debitCents: number; creditCents: number }> = [];
+    if (consumptionCents > 0) {
+      lines.push({
+        accountId: cogsAcc,
+        description: `Recipe consumption COGS (${ymd})`,
+        debitCents: consumptionCents,
+        creditCents: 0,
+      });
+    }
+    if (wasteCents > 0 && wasteAcc) {
+      lines.push({
+        accountId: wasteAcc,
+        description: `Kitchen wastage & spoilage (${ymd})`,
+        debitCents: wasteCents,
+        creditCents: 0,
+      });
+    }
+    lines.push({
+      accountId: invAcc,
+      description: `Inventory reduction — COGS & wastage (${ymd})`,
+      debitCents: 0,
+      creditCents: totalCents,
+    });
+
+    const res = await createVoucher({
+      organizationId: tenant.organizationId,
+      branchId: tenant.branchId,
+      voucherType: "JV",
+      voucherDate: new Date(`${ymd}T23:59:00.000Z`),
+      status: "pending_approval",
+      reference: `COGS-${ymd}`,
+      narration: `Day-End Inventory COGS & Wastage — ${branch?.name || "Branch"} (${ymd})`,
+      sourceType: "day_end_inventory",
+      sourceKey,
+      createdBy: user?.id ?? null,
+      lines,
+    });
+
+    return c.json(
+      {
+        success: true,
+        data: {
+          created: true,
+          voucherNumber: res.voucher.voucher_number,
+          consumptionCents,
+          wasteCents,
+          totalCents,
+        },
+      },
+      201,
+    );
   },
 );
 

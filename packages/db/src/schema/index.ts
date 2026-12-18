@@ -16,3 +16,12 @@ export * from "./sunat";
 export * from "./operations";
 export * from "./voice";
 export * from "./events";
+export * from "./whatsapp";
+export * from "./delivery";
+export * from "./finance";
+
+export * from "./procurement";
+
+export * from "./hr";
+
+export * from "./reservations";

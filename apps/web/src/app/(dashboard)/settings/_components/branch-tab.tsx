@@ -7,6 +7,7 @@ import { Label } from "@restai/ui/components/label";
 import { Button } from "@restai/ui/components/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@restai/ui/components/select";
 import { ExternalLink, Info, RefreshCw } from "lucide-react";
+import { CURRENCY_OPTIONS, TIMEZONE_OPTIONS, formatMoney } from "@restai/config";
 import { cn } from "@/lib/utils";
 import { useBranchSettings, useUpdateBranch } from "@/hooks/use-settings";
 import { useAuthStore } from "@/stores/auth-store";
@@ -96,6 +97,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
     address: "",
     phone: "",
     taxRate: "8.25",
+    cardTaxRate: "",
     currency: "USD",
     timezone: "America/New_York",
     inventoryEnabled: false,
@@ -112,6 +114,10 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         address: branchData.address || "",
         phone: branchData.phone || "",
         taxRate: ((branchData.tax_rate ?? 825) / 100).toFixed(2),
+        cardTaxRate:
+          typeof branchData.settings?.card_tax_rate === "number"
+            ? (branchData.settings.card_tax_rate / 100).toFixed(2)
+            : "",
         currency: branchData.currency || "USD",
         timezone: branchData.timezone || "America/New_York",
         inventoryEnabled: branchData.settings?.inventory_enabled ?? false,
@@ -125,14 +131,20 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
 
   const taxRateNum = Math.round(parseFloat(branchForm.taxRate.replace(",", ".")) * 100);
   const taxRateInvalido = !Number.isFinite(taxRateNum) || taxRateNum < 0 || taxRateNum > 10000;
+  const cardTaxTrim = branchForm.cardTaxRate.trim();
+  const cardTaxRateNum =
+    cardTaxTrim === "" ? null : Math.round(parseFloat(cardTaxTrim.replace(",", ".")) * 100);
+  const cardTaxInvalido =
+    cardTaxRateNum !== null &&
+    (!Number.isFinite(cardTaxRateNum) || cardTaxRateNum < 0 || cardTaxRateNum > 10000);
 
   const handleBranchSave = async () => {
     if (!branchForm.name.trim()) {
       toast.error("Branch name cannot be empty");
       return;
     }
-    if (taxRateInvalido) {
-      toast.error("Sales tax must be a percentage between 0 and 100");
+    if (taxRateInvalido || cardTaxInvalido) {
+      toast.error("Tax rates must be a percentage between 0 and 100");
       return;
     }
     try {
@@ -149,6 +161,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
         settings: {
           auto_approve_sessions: branchForm.autoApproveSessions,
           auto_86_enabled: branchForm.auto86Enabled,
+          card_tax_rate: cardTaxRateNum,
         },
       });
       useAuthStore.getState().setBranchMeta(branchForm.currency, branchForm.timezone);
@@ -242,22 +255,46 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                     <SelectValue placeholder="Select currency" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="USD">USD — US Dollars ($)</SelectItem>
-                    <SelectItem value="CAD">CAD — Canadian Dollars</SelectItem>
-                    <SelectItem value="GBP">GBP — British Pounds (£)</SelectItem>
-                    <SelectItem value="EUR">EUR — Euros (€)</SelectItem>
-                    <SelectItem value="AED">AED — UAE Dirhams</SelectItem>
-                    <SelectItem value="PKR">PKR — Pakistani Rupees</SelectItem>
-                    <SelectItem value="PEN">PEN — Peruvian Soles</SelectItem>
+                    {CURRENCY_OPTIONS.map((c) => (
+                      <SelectItem key={c.code} value={c.code}>
+                        {c.code} — {c.name} ({c.symbol})
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
                 <p className="text-xs text-muted-foreground">
-                  Symbol and format for all amounts across the system.
+                  Applies immediately across POS, Finance, Delivery, WhatsApp, Customer, Rider &amp; Events apps.
+                  Preview: <strong className="font-mono">{formatMoney(125000, branchForm.currency)}</strong>
                 </p>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="branchTaxRate">Sales Tax (%)</Label>
+                <Label htmlFor="branchTimezone">Time zone</Label>
+                <Select
+                  value={branchForm.timezone}
+                  disabled={!canWrite}
+                  onValueChange={(v) => setBranchForm({ ...branchForm, timezone: v })}
+                >
+                  <SelectTrigger id="branchTimezone" className="h-10">
+                    <SelectValue placeholder="Select time zone" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {TIMEZONE_OPTIONS.map((tz) => (
+                      <SelectItem key={tz.value} value={tz.value}>
+                        {tz.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                <p className="text-xs text-muted-foreground">
+                  Used for timestamps on orders, kitchen tickets, and receipts.
+                </p>
+              </div>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-2">
+                <Label htmlFor="branchTaxRate">Sales Tax — Default / Cash (%)</Label>
                 <Input
                   id="branchTaxRate"
                   className="h-10"
@@ -274,38 +311,41 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
                 />
                 {taxRateInvalido ? (
                   <p id="branchTaxRateHelp" role="alert" className="text-xs text-destructive">
-                    Enter a percentage between 0 and 100 (e.g. 8.25).
+                    Enter a percentage between 0 and 100 (e.g. 15).
                   </p>
                 ) : (
                   <p id="branchTaxRateHelp" className="text-xs text-muted-foreground">
-                    Applied to all new orders and receipts (e.g. 8.25 for 8.25% US sales tax).
+                    Standard tax rate on new orders &amp; cash payments (e.g. 15% cash).
                   </p>
                 )}
               </div>
-            </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="branchTimezone">Time zone</Label>
-              <Select
-                value={branchForm.timezone}
-                disabled={!canWrite}
-                onValueChange={(v) => setBranchForm({ ...branchForm, timezone: v })}
-              >
-                <SelectTrigger id="branchTimezone" className="h-10">
-                  <SelectValue placeholder="Select time zone" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="America/New_York">Eastern Time (America/New_York)</SelectItem>
-                  <SelectItem value="America/Chicago">Central Time (America/Chicago)</SelectItem>
-                  <SelectItem value="America/Denver">Mountain Time (America/Denver)</SelectItem>
-                  <SelectItem value="America/Phoenix">Arizona (America/Phoenix)</SelectItem>
-                  <SelectItem value="America/Los_Angeles">Pacific Time (America/Los_Angeles)</SelectItem>
-                  <SelectItem value="America/Lima">Peru Time (America/Lima)</SelectItem>
-                </SelectContent>
-              </Select>
-              <p className="text-xs text-muted-foreground">
-                Used to display timestamps on orders, kitchen tickets, and receipts.
-              </p>
+              <div className="space-y-2">
+                <Label htmlFor="branchCardTaxRate">Card / Digital Tax (%) — Optional</Label>
+                <Input
+                  id="branchCardTaxRate"
+                  className="h-10"
+                  disabled={!canWrite}
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="100"
+                  inputMode="decimal"
+                  placeholder="Same as cash tax"
+                  value={branchForm.cardTaxRate}
+                  aria-invalid={cardTaxInvalido}
+                  onChange={(e) => setBranchForm({ ...branchForm, cardTaxRate: e.target.value })}
+                />
+                {cardTaxInvalido ? (
+                  <p role="alert" className="text-xs text-destructive">
+                    Enter a percentage between 0 and 100, or leave blank.
+                  </p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">
+                    Leave blank to use default tax. Set e.g. 5 for reduced card/POS GST.
+                  </p>
+                )}
+              </div>
             </div>
 
             <div className="space-y-3">
@@ -437,7 +477,7 @@ export function BranchTab({ canWrite }: { canWrite: boolean }) {
               <Button
                 className="h-10"
                 onClick={handleBranchSave}
-                disabled={updateBranch.isPending || taxRateInvalido}
+                disabled={updateBranch.isPending || taxRateInvalido || cardTaxInvalido}
               >
                 {updateBranch.isPending ? "Saving..." : "Save changes"}
               </Button>

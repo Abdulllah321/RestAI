@@ -343,6 +343,10 @@ auth.get("/me", authMiddleware, async (c) => {
     data: {
       ...user,
       branches: userBranches.map((ub) => ub.branch_id),
+      customRoleId: payload.customRoleId ?? null,
+      permissionOverrides: payload.permissionOverrides ?? { grant: [], revoke: [] },
+      effectivePermissions: payload.effectivePermissions ?? [],
+      revokedPermissions: payload.revokedPermissions ?? [],
     },
   });
 });

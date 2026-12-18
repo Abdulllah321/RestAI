@@ -1,5 +1,13 @@
 import { clsx, type ClassValue } from "clsx";
 import { twMerge } from "tailwind-merge";
+import {
+  formatMoney,
+  formatMoneyCompact,
+  getCurrencyMeta,
+  getCurrencySymbol,
+} from "@restai/config";
+
+export { getCurrencyMeta, getCurrencySymbol };
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
@@ -13,6 +21,10 @@ export function getActiveCurrency(): string {
   return "USD";
 }
 
+export function getActiveCurrencySymbol(): string {
+  return getCurrencySymbol(getActiveCurrency());
+}
+
 export function getActiveTimezone(): string {
   if (typeof window !== "undefined") {
     const stored = localStorage.getItem("branch_timezone");
@@ -21,25 +33,16 @@ export function getActiveTimezone(): string {
   return "America/New_York";
 }
 
-function localeForCurrency(currency: string): string {
-  if (currency === "PEN") return "es-PE";
-  if (currency === "EUR") return "en-IE";
-  return "en-US";
+export function formatCurrency(
+  cents: number,
+  currency?: string,
+  options?: { trimZeroDecimals?: boolean },
+): string {
+  return formatMoney(cents, currency || getActiveCurrency(), options);
 }
 
-export function formatCurrency(cents: number, currency?: string): string {
-  const activeCurrency = currency || getActiveCurrency();
-  const amount = (cents ?? 0) / 100;
-  try {
-    return new Intl.NumberFormat(localeForCurrency(activeCurrency), {
-      style: "currency",
-      currency: activeCurrency,
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(amount);
-  } catch {
-    return `${activeCurrency} ${amount.toFixed(2)}`;
-  }
+export function formatCurrencyCompact(cents: number, currency?: string): string {
+  return formatMoneyCompact(cents, currency || getActiveCurrency());
 }
 
 export function formatDate(date: string | Date, timeZone?: string): string {

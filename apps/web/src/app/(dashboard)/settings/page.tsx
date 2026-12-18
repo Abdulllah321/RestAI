@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@restai/ui/components/tabs";
-import { Building2, MapPin, Store, ReceiptText, Mic } from "lucide-react";
+import { BellRing, Building2, MapPin, Store, ReceiptText, Mic } from "lucide-react";
 import { PageHeader } from "@/components/page-header";
 import { useAuthStore } from "@/stores/auth-store";
 import { hasPermission } from "@/lib/permissions";
@@ -12,8 +12,9 @@ import { BranchTab } from "./_components/branch-tab";
 import { SedesTab } from "./_components/sedes-tab";
 import { SunatTab } from "./_components/sunat-tab";
 import { VoiceTab } from "./_components/voice-tab";
+import { OwnerAlertsTab } from "./_components/owner-alerts-tab";
 
-type TabId = "org" | "branch" | "sedes" | "sunat" | "voz";
+type TabId = "org" | "branch" | "sedes" | "alerts" | "sunat" | "voz";
 
 export default function SettingsPage() {
   const role = useAuthStore((s) => s.user?.role);
@@ -60,6 +61,10 @@ export default function SettingsPage() {
             <Store className="h-4 w-4 mr-2" />
             Branches
           </TabsTrigger>
+          <TabsTrigger value="alerts" className="h-10">
+            <BellRing className="h-4 w-4 mr-2" />
+            Owner Alerts
+          </TabsTrigger>
           {puedeVerSunat && (
             <TabsTrigger value="sunat" className="h-10">
               <ReceiptText className="h-4 w-4 mr-2" />
@@ -89,6 +94,9 @@ export default function SettingsPage() {
         </TabsContent>
         <TabsContent value="sedes" className="mt-4">
           <SedesTab canCreate={puedeCrearSedes} canEdit={puedeEditarSede} />
+        </TabsContent>
+        <TabsContent value="alerts" className="mt-4">
+          <OwnerAlertsTab canWrite={puedeEditarSede} />
         </TabsContent>
         {puedeVerSunat && (
           <TabsContent value="sunat" className="mt-4">

@@ -1,0 +1,19 @@
+{
+  "name": "RestAI Rider",
+  "short_name": "RestAI Rider",
+  "description": "Live Delivery Dispatch & GPS Tracking App for RestAI Riders",
+  "start_url": "/rider",
+  "scope": "/rider",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
+  "icons": [
+    {
+      "src": "/rider-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

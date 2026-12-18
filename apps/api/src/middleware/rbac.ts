@@ -1,5 +1,5 @@
 import { createMiddleware } from "hono/factory";
-import { PERMISSIONS } from "@restai/config";
+import { hasEffectivePermission, PERMISSIONS } from "@restai/config";
 import type { AppEnv } from "../types.js";
 
 export function requirePermission(permission: string) {
@@ -12,27 +12,19 @@ export function requirePermission(permission: string) {
       );
     }
 
-    const userPermissions =
-      PERMISSIONS[user.role as keyof typeof PERMISSIONS] as readonly string[] | undefined;
-    if (!userPermissions) {
+    const granted: readonly string[] | undefined =
+      Array.isArray(user.effectivePermissions)
+        ? user.effectivePermissions
+        : (PERMISSIONS[user.role as keyof typeof PERMISSIONS] as readonly string[] | undefined);
+
+    if (!granted) {
       return c.json(
         { success: false, error: { code: "FORBIDDEN", message: "Rol no válido" } },
         403,
       );
     }
 
-    // Super admin has all permissions
-    if (userPermissions.includes("*")) return next();
-
-    // Check exact match or wildcard (e.g., "menu:*" matches "menu:read")
-    const [resource] = permission.split(":");
-    const hasPermission = userPermissions.some((p) => {
-      if (p === permission) return true;
-      if (p === `${resource}:*`) return true;
-      return false;
-    });
-
-    if (!hasPermission) {
+    if (!hasEffectivePermission(granted, permission, user.revokedPermissions)) {
       return c.json(
         { success: false, error: { code: "FORBIDDEN", message: "Sin permisos" } },
         403,
