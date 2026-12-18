@@ -1,0 +1,78 @@
+---
+const benefits = [
+  {
+    title: "17 currencies & split tax",
+    desc: "Format every price, receipt, and WhatsApp message in PKR, USD, AED, SAR, GBP, EUR, or PEN — with separate Cash vs Card tax rates.",
+  },
+  {
+    title: "Owner nightly WhatsApp digest",
+    desc: "Automatic closing report with sales, payment mix, unsettled COD, pending vouchers, top 3 dishes, and low-stock warnings.",
+  },
+  {
+    title: "Slip upload & 1-click verify",
+    desc: "Accept JazzCash, EasyPaisa, SadaPay, NayaPay, and Bank IBFT screenshots with auto-compression, zoom lightbox, and WhatsApp confirmation.",
+  },
+  {
+    title: "Suppliers, POs & stock-in (GRN)",
+    desc: "Track vendor payable balances, issue multi-line purchase orders, receive stock into Inventory, and auto-create pending JV/PV vouchers.",
+  },
+  {
+    title: "Auto COGS & wastage tracking",
+    desc: "Log expired, spoiled, or dropped ingredients with real cost impact and generate idempotent day-end COGS vouchers for accurate P&L.",
+  },
+  {
+    title: "Bank & cash reconciliation",
+    desc: "Check off approved GL voucher lines against your bank statement or card-machine settlement sheet and archive balanced snapshots.",
+  },
+  {
+    title: "Attendance & rider payouts",
+    desc: "One-click clock-in/out shifts, salary advances, per-delivery rider commissions, fuel allowances, and automated monthly payroll vouchers.",
+  },
+  {
+    title: "Events auto bazar list",
+    desc: "Turn any booked catering menu into a recipe-calculated raw-material list compared against live inventory, with a tray-scale multiplier.",
+  },
+  {
+    title: "Combos & Happy Hour pricing",
+    desc: "Create platter bundles with live savings badges and schedule day/time discounts (such as Lunch Deals) that apply automatically.",
+  },
+  {
+    title: "Table reservations & waitlist",
+    desc: "Manage advance bookings and walk-in waitlists with automatic 1-hour WhatsApp reminders and 1-tap “Table Ready” pings.",
+  },
+  {
+    title: "Smart zones & free GPS map",
+    desc: "Write shorthand like Johar 1–10 or set a km radius on OpenStreetMap. Matches exact blocks, ignores house numbers — zero Google Maps fees.",
+  },
+  {
+    title: "Offline POS & thermal printers",
+    desc: "Queue orders locally in IndexedDB when internet drops, auto-sync on reconnect, and print silently to installed OS printers or QZ Tray.",
+  },
+];
+---
+
+<section id="benefits" class="ben-band" aria-labelledby="benefits-heading">
+  <div class="container">
+    <div class="ben-head">
+      <span class="t-eyebrow">Everything included</span>
+      <h2 id="benefits-heading" class="t-h2" style="margin-top: 0.75rem;">
+        Every operational detail, built in from day one.
+      </h2>
+      <p class="t-body" style="margin-top: 0.75rem; max-width: 58ch;">
+        No fragile spreadsheet bridges or five separate subscriptions. Each module writes to the
+        same branch-scoped database and respects the same permissions.
+      </p>
+    </div>
+
+    <div class="ben-grid">
+      {
+        benefits.map((item) => (
+          <div class="ben-cell">
+            <h3 class="ben-title">{item.title}</h3>
+            <p class="ben-desc">{item.desc}</p>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>

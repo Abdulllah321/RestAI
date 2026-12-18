@@ -3,16 +3,19 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Navbar from "../components/Navbar.astro";
 import MobileSheet from "../components/MobileSheet.astro";
 import HeroPreview from "../components/HeroPreview.astro";
+import EcosystemShowcase from "../components/EcosystemShowcase.astro";
 import FeatureShowcase from "../components/FeatureShowcase.astro";
 import ShiftWorkflow from "../components/ShiftWorkflow.astro";
+import FinanceAndOpsBand from "../components/FinanceAndOpsBand.astro";
+import BenefitsGrid from "../components/BenefitsGrid.astro";
 import CapabilitiesBand from "../components/CapabilitiesBand.astro";
 import FaqSection from "../components/FaqSection.astro";
 import FooterSection from "../components/FooterSection.astro";
 ---
 
 <BaseLayout
-  title="RestAI — Multi-Branch Restaurant Operations Platform"
-  description="Unite table floor plans, real-time WebSocket kitchen pass, QR table ordering with an AI voice waiter, events and catering, recipe-linked inventory, and shift closeouts in one workspace."
+  title="RestAI — Restaurant POS, Delivery, Events, WhatsApp AI & Finance ERP"
+  description="One unified platform for multi-branch restaurants and catering teams: offline-ready POS, live kitchen pass, WhatsApp AI waiter, standalone Customer, Rider, and Events apps, smart delivery zones, slip verification, procurement, payroll, and approval-gated double-entry Finance ERP."
   canonicalPath="/"
   includeJsonLd={true}
 >
@@ -21,8 +24,11 @@ import FooterSection from "../components/FooterSection.astro";
 
   <main id="main-content">
     <HeroPreview />
+    <EcosystemShowcase />
     <FeatureShowcase />
+    <FinanceAndOpsBand />
     <ShiftWorkflow />
+    <BenefitsGrid />
     <CapabilitiesBand />
     <FaqSection />
   </main>

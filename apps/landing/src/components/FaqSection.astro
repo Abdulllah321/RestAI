@@ -2,23 +2,27 @@
 const faqs = [
   {
     q: "How quickly can we set up our first branch?",
-    a: "Creating a workspace takes less than a minute. RestAI provisions your organization, admin account, and Main Location automatically so you can start building your menu and floor plan right away.",
+    a: "Creating a workspace takes less than a minute. RestAI provisions your organization, admin account, and Main Location automatically so you can choose your currency, tax rates, menu, and floor plan right away.",
   },
   {
-    q: "Does RestAI support multiple locations under one account?",
-    a: "Yes. Organizations can manage multiple branches with separate floor plans, kitchen stations, inventory stock levels, cash drawers, and branch-scoped staff roles.",
+    q: "How does the WhatsApp AI waiter work — and what about guests on social packages?",
+    a: "Link any business WhatsApp number by scanning a QR code. The AI waiter remembers 20 turns of conversation, transcribes voice notes, checks live stock and delivery zones, and sends orders through an anti-ban paced queue. Guests without full internet can browse your native C1/C2 catalog directly inside WhatsApp.",
   },
   {
-    q: "How does the AI voice waiter stay accurate during busy service?",
-    a: "The voice waiter connects directly to your branch's live menu and 86 board. The moment kitchen staff mark an item out of stock, the voice waiter and guest QR menu reflect it immediately.",
+    q: "How are delivery zones calculated when we write ranges like Johar 1–10?",
+    a: "RestAI parses numeric ranges (Johar 1–10, DHA Phase 1–8), matches exact word boundaries so Block 1 never collides with Block 10, ignores house or flat numbers, and supports optional km radius rules using free OpenStreetMap coordinates — no paid Google Maps key required.",
   },
   {
-    q: "Can we manage private events and catering alongside daily dining?",
-    a: "Yes. RestAI includes a dedicated events workspace for banquet rooms, packages, vendors, contracts, deposits, and crew assignments, with one-click ticket routing to the kitchen.",
+    q: "Can we accept JazzCash, EasyPaisa, or bank transfer screenshots?",
+    a: "Yes. Add your receiving accounts in Payments → Slip Verification. Customers copy the account number and upload an auto-compressed screenshot from their order tracker. Cashiers verify it in one click, marking the order paid, switching delivery off COD, and notifying the guest on WhatsApp.",
   },
   {
-    q: "What hardware do we need to run the POS and kitchen pass?",
-    a: "RestAI runs in any modern web browser on tablets, touchscreens, laptops, and phones — no proprietary terminal lock-in required.",
+    q: "How does the built-in Finance ERP prevent unapproved entries?",
+    a: "Every Chart of Accounts entry is 100% database-driven with unlimited hierarchy. Nothing posts to the General Ledger, Trial Balance, Cash Book, or P&L until a voucher (JV, PV, or RV) is explicitly approved. Voiding a posted voucher creates an immutable reversing journal entry.",
+  },
+  {
+    q: "What happens if our internet drops during dinner rush?",
+    a: "RestAI's POS queues new orders locally in IndexedDB and displays an offline banner. The moment your connection returns, queued orders sync automatically to the server and kitchen. Optional Peru SUNAT e-invoicing can also be toggled per organization.",
   },
 ];
 ---
