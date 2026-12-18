@@ -1,78 +1,541 @@
 ---
-const benefits = [
+interface Capability {
+  id: string;
+  track: string;
+  title: string;
+  tag: string;
+  desc: string;
+  outcome: string;
+}
+
+const tracks = [
+  { id: "payments", label: "Payments & Alerts" },
+  { id: "finance", label: "Finance & Stock" },
+  { id: "floor", label: "Floor & Events" },
+  { id: "delivery", label: "Delivery & POS" },
+];
+
+const capabilities: Capability[] = [
+  // Track 1: Payments & Alerts
   {
+    id: "currency",
+    track: "payments",
     title: "17 currencies & split tax",
-    desc: "Format every price, receipt, and WhatsApp message in PKR, USD, AED, SAR, GBP, EUR, or PEN — with separate Cash vs Card tax rates.",
+    tag: "PKR · USD · AED · SAR",
+    desc: "Format every price, thermal receipt, BEO, and WhatsApp message in your branch currency — with separate Cash vs Card tax rates.",
+    outcome: "Applies instantly across all 5 apps",
   },
   {
-    title: "Owner nightly WhatsApp digest",
-    desc: "Automatic closing report with sales, payment mix, unsettled COD, pending vouchers, top 3 dishes, and low-stock warnings.",
-  },
-  {
+    id: "slips",
+    track: "payments",
     title: "Slip upload & 1-click verify",
-    desc: "Accept JazzCash, EasyPaisa, SadaPay, NayaPay, and Bank IBFT screenshots with auto-compression, zoom lightbox, and WhatsApp confirmation.",
+    tag: "JazzCash · EasyPaisa · IBFT",
+    desc: "Guests copy your account and upload an auto-compressed screenshot. Cashiers verify in one click, switching the delivery off COD automatically.",
+    outcome: "WhatsApp receipt sent on approval",
   },
   {
+    id: "digest",
+    track: "payments",
+    title: "Owner nightly WhatsApp digest",
+    tag: "Auto-scheduled",
+    desc: "Receive a closing summary with sales, payment mix, unsettled COD, pending vouchers, top 3 dishes, and instant alerts on voids or refunds.",
+    outcome: "Sent at your branch closing time",
+  },
+
+  // Track 2: Finance & Stock
+  {
+    id: "procurement",
+    track: "finance",
     title: "Suppliers, POs & stock-in (GRN)",
-    desc: "Track vendor payable balances, issue multi-line purchase orders, receive stock into Inventory, and auto-create pending JV/PV vouchers.",
+    tag: "Auto JV / PV",
+    desc: "Track vendor payable balances, issue multi-line purchase orders linked to inventory, receive stock with one click, and generate pending vouchers.",
+    outcome: "Zero manual double-entry",
   },
   {
+    id: "cogs",
+    track: "finance",
     title: "Auto COGS & wastage tracking",
-    desc: "Log expired, spoiled, or dropped ingredients with real cost impact and generate idempotent day-end COGS vouchers for accurate P&L.",
+    tag: "True P&L",
+    desc: "Log expired, spoiled, or dropped ingredients with real cost impact and generate idempotent day-end COGS vouchers directly into Finance.",
+    outcome: "Recipe consumption + spoilage",
   },
   {
+    id: "reconciliation",
+    track: "finance",
     title: "Bank & cash reconciliation",
-    desc: "Check off approved GL voucher lines against your bank statement or card-machine settlement sheet and archive balanced snapshots.",
+    tag: "Approved GL only",
+    desc: "Check off cleared General Ledger voucher lines against your bank statement or card-machine settlement sheet and archive balanced snapshots.",
+    outcome: "Bulk clear & live variance check",
   },
+
+  // Track 3: Floor & Events
   {
-    title: "Attendance & rider payouts",
-    desc: "One-click clock-in/out shifts, salary advances, per-delivery rider commissions, fuel allowances, and automated monthly payroll vouchers.",
-  },
-  {
+    id: "bazar",
+    track: "floor",
     title: "Events auto bazar list",
-    desc: "Turn any booked catering menu into a recipe-calculated raw-material list compared against live inventory, with a tray-scale multiplier.",
+    tag: "Raw material indenting",
+    desc: "Multiply any booked catering menu by your live recipes, compare against current stock, adjust tray scale, and print or copy shortages to WhatsApp.",
+    outcome: "Built for 50 to 5,000+ guests",
   },
   {
+    id: "deals",
+    track: "floor",
     title: "Combos & Happy Hour pricing",
-    desc: "Create platter bundles with live savings badges and schedule day/time discounts (such as Lunch Deals) that apply automatically.",
+    tag: "Scheduled rules",
+    desc: "Create platter bundles with live savings badges and schedule day/time discounts (like Lunch Deals) that activate automatically on your menu.",
+    outcome: "Supports overnight windows",
   },
   {
+    id: "reservations",
+    track: "floor",
     title: "Table reservations & waitlist",
-    desc: "Manage advance bookings and walk-in waitlists with automatic 1-hour WhatsApp reminders and 1-tap “Table Ready” pings.",
+    tag: "1-hr WhatsApp reminder",
+    desc: "Manage advance bookings and walk-in waitlists with automatic 1-hour WhatsApp reminders, table assignment, and 1-tap “Table Ready” pings.",
+    outcome: "Public booking endpoint included",
   },
+
+  // Track 4: Delivery & POS
   {
+    id: "zones",
+    track: "delivery",
     title: "Smart zones & free GPS map",
-    desc: "Write shorthand like Johar 1–10 or set a km radius on OpenStreetMap. Matches exact blocks, ignores house numbers — zero Google Maps fees.",
+    tag: "Zero Google Maps fees",
+    desc: "Write shorthand like Johar 1–10 or set a km radius on OpenStreetMap. Matches exact blocks, ignores house numbers, and calculates Haversine distance.",
+    outcome: "Includes live address tester",
   },
   {
+    id: "payroll",
+    track: "delivery",
+    title: "Attendance & rider payouts",
+    tag: "Per-delivery commission",
+    desc: "One-click clock-in/out shifts, salary advances, per-delivery rider commissions, fuel allowances, and automated monthly payroll PV vouchers.",
+    outcome: "Advances deducted automatically",
+  },
+  {
+    id: "offline",
+    track: "delivery",
     title: "Offline POS & thermal printers",
+    tag: "IndexedDB + ESC/POS",
     desc: "Queue orders locally in IndexedDB when internet drops, auto-sync on reconnect, and print silently to installed OS printers or QZ Tray.",
+    outcome: "Installable POS PWA",
   },
 ];
 ---
 
-<section id="benefits" class="ben-band" aria-labelledby="benefits-heading">
+<section id="benefits" class="capx-band" aria-labelledby="benefits-heading" data-capx-root>
   <div class="container">
-    <div class="ben-head">
-      <span class="t-eyebrow">Everything included</span>
-      <h2 id="benefits-heading" class="t-h2" style="margin-top: 0.75rem;">
-        Every operational detail, built in from day one.
-      </h2>
-      <p class="t-body" style="margin-top: 0.75rem; max-width: 58ch;">
-        No fragile spreadsheet bridges or five separate subscriptions. Each module writes to the
-        same branch-scoped database and respects the same permissions.
-      </p>
+    <!-- Asymmetric Editorial Header -->
+    <div class="capx-head">
+      <div class="capx-head-copy">
+        <span class="t-eyebrow">Everything included</span>
+        <h2 id="benefits-heading" class="t-h2" style="margin-top: 0.7rem;">
+          Every operational detail, built in from day one.
+        </h2>
+      </div>
+      <div class="capx-head-right">
+        <p class="t-body">
+          No fragile spreadsheet bridges or five separate subscriptions. Each module writes to the
+          same branch-scoped database and respects the same permissions.
+        </p>
+        <div class="capx-tabs" role="tablist" aria-label="Capability categories" data-capx-tabs>
+          {
+            tracks.map((t, i) => (
+              <button
+                type="button"
+                role="tab"
+                class="capx-tab"
+                aria-selected={i === 0 ? "true" : "false"}
+                data-capx-track={t.id}
+                data-active={i === 0 ? "true" : "false"}
+              >
+                {t.label}
+              </button>
+            ))
+          }
+        </div>
+      </div>
     </div>
 
-    <div class="ben-grid">
-      {
-        benefits.map((item) => (
-          <div class="ben-cell">
-            <h3 class="ben-title">{item.title}</h3>
-            <p class="ben-desc">{item.desc}</p>
+    <!-- Interactive 2-Column Explorer -->
+    <div class="capx-shell">
+      <!-- Left: Tactile Selectable Rows (3 per active track) -->
+      <div class="capx-list" data-capx-list>
+        {
+          capabilities.map((cap, idx) => {
+            const isFirstOfTrack =
+              idx === 0 || capabilities[idx - 1].track !== cap.track;
+            const isInitialVisible = cap.track === "payments";
+            return (
+              <button
+                type="button"
+                class="capx-item"
+                data-capx-item={cap.id}
+                data-track={cap.track}
+                data-selected={isInitialVisible && isFirstOfTrack ? "true" : "false"}
+                hidden={!isInitialVisible}
+              >
+                <span class="capx-item-bar" aria-hidden="true"></span>
+                <div class="capx-item-top">
+                  <span class="capx-item-title">{cap.title}</span>
+                  <span class="capx-item-tag">{cap.tag}</span>
+                </div>
+                <p class="capx-item-desc">{cap.desc}</p>
+                <div class="capx-item-foot">
+                  <span>{cap.outcome}</span>
+                  <span class="capx-arrow" aria-hidden="true">&rarr;</span>
+                </div>
+              </button>
+            );
+          })
+        }
+      </div>
+
+      <!-- Right: Obsidian Stageshow Living Preview -->
+      <div class="capx-stage" aria-live="polite">
+        <div class="capx-stage-chrome">
+          <div class="preview-dots-chrome" aria-hidden="true">
+            <span></span><span></span><span></span>
           </div>
-        ))
-      }
+          <span class="capx-stage-label" data-capx-stage-label>
+            Settings &rarr; Branch &middot; Currency &amp; Split Tax
+          </span>
+          <span class="capx-live-pill">Live module</span>
+        </div>
+
+        <div class="capx-stage-body">
+          <!-- 1. currency -->
+          <div class="capx-scene" data-capx-scene="currency" data-label="Settings → Branch · Currency & Split Tax">
+            <div class="sx-grid-2">
+              <div class="sx-box">
+                <span class="sx-k">Active Currency</span>
+                <strong class="sx-v">PKR &mdash; Rs.</strong>
+                <span class="sx-sub">17 currencies · 19 timezones</span>
+              </div>
+              <div class="sx-box">
+                <span class="sx-k">Live Preview</span>
+                <strong class="sx-v sx-emerald">Rs. 1,250.00</strong>
+                <span class="sx-sub">POS · WhatsApp · Receipts · BEO</span>
+              </div>
+            </div>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Split Tax Comparison (on Rs. 1,000)</span>
+                <span class="sx-badge">Branch rule</span>
+              </div>
+              <div class="sx-row">
+                <span>Default / Cash Tax (15.00%)</span>
+                <strong>Rs. 150.00 &rarr; Rs. 1,150.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Card / Digital Tax (5.00%)</span>
+                <strong class="sx-emerald">Rs. 50.00 &rarr; Rs. 1,050.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. slips -->
+          <div class="capx-scene" data-capx-scene="slips" data-label="Payments → Slip Verification" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Order #2612-884 &middot; EasyPaisa</span>
+                <span class="sx-badge sx-badge--amber">Pending review</span>
+              </div>
+              <div class="sx-row">
+                <span>Amount transferred</span>
+                <strong class="sx-v-sm sx-emerald">Rs. 3,450.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Transaction Ref (TID)</span>
+                <code>09283746152</code>
+              </div>
+              <div class="sx-row">
+                <span>Delivery COD flag</span>
+                <span>Auto-clears to <strong>Prepaid</strong></span>
+              </div>
+              <div class="sx-actions">
+                <span class="sx-btn sx-btn--emerald">&check; Verify &amp; Mark Paid</span>
+                <span class="sx-btn sx-btn--ghost">Reject with reason</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. digest -->
+          <div class="capx-scene" data-capx-scene="digest" data-label="Settings → Owner Alerts · 23:30 Digest" hidden>
+            <div class="sx-wa">
+              <div class="sx-wa-title">Daily Closing Summary &mdash; Main Branch</div>
+              <div class="sx-wa-line">Orders: <strong>84</strong> (2 cancelled) &middot; Sales: <strong>Rs. 186,400</strong></div>
+              <div class="sx-wa-line">Cash: Rs. 112,000 &middot; Card: Rs. 48,200 &middot; Transfer: Rs. 26,200</div>
+              <div class="sx-wa-line sx-amber">Unsettled Rider COD: Rs. 14,500 (5 orders)</div>
+              <div class="sx-wa-line">Pending Finance Vouchers: 2 awaiting approval</div>
+              <div class="sx-wa-line">Top: 1. Chicken Dum Biryani &times;39 &middot; 2. Seekh Kabab &times;28</div>
+              <div class="sx-wa-time">23:30 &check;&check;</div>
+            </div>
+          </div>
+
+          <!-- 4. procurement -->
+          <div class="capx-scene" data-capx-scene="procurement" data-label="Purchases & Suppliers · PO → GRN → JV" hidden>
+            <div class="sx-flow">
+              <div class="sx-node sx-node--done">PO-202612-A4<small>Ordered</small></div>
+              <span class="sx-conn">&rarr;</span>
+              <div class="sx-node sx-node--done">GRN Stock-In<small>+45 kg added</small></div>
+              <span class="sx-conn">&rarr;</span>
+              <div class="sx-node sx-node--accent">JV-0092<small>Pending AP</small></div>
+            </div>
+            <div class="sx-card">
+              <div class="sx-row">
+                <span>Al-Madina Poultry</span>
+                <span class="sx-badge">Net 7</span>
+              </div>
+              <div class="sx-row">
+                <span>45 kg Chicken + 20 kg Basmati Rice</span>
+                <strong>Rs. 38,500.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Journal Entry</span>
+                <code>Dr Inventory / Cr Accounts Payable</code>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. cogs -->
+          <div class="capx-scene" data-capx-scene="cogs" data-label="Inventory → COGS & Wastage" hidden>
+            <div class="sx-grid-2">
+              <div class="sx-box">
+                <span class="sx-k">Recipe Consumption (30d)</span>
+                <strong class="sx-v">Rs. 312,000</strong>
+              </div>
+              <div class="sx-box">
+                <span class="sx-k">Wastage &amp; Spoilage</span>
+                <strong class="sx-v sx-amber">Rs. 6,400 (2.0%)</strong>
+              </div>
+            </div>
+            <div class="sx-card">
+              <div class="sx-row">
+                <span>Fresh Tomatoes &middot; 3.5 kg (Spoiled)</span>
+                <strong class="sx-amber">-Rs. 700.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Day-End COGS Voucher</span>
+                <span class="sx-badge sx-badge--emerald">Idempotent JV</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 6. reconciliation -->
+          <div class="capx-scene" data-capx-scene="reconciliation" data-label="Finance → Bank Reconciliation" hidden>
+            <div class="sx-grid-2">
+              <div class="sx-box">
+                <span class="sx-k">Statement Balance</span>
+                <strong class="sx-v">Rs. 640,200</strong>
+              </div>
+              <div class="sx-box">
+                <span class="sx-k">Difference</span>
+                <strong class="sx-v sx-emerald">&check; Balanced</strong>
+              </div>
+            </div>
+            <div class="sx-card">
+              <div class="sx-row">
+                <span>&check; JV-083 &middot; POS Card Settlement</span>
+                <strong class="sx-emerald">+Rs. 48,200</strong>
+              </div>
+              <div class="sx-row">
+                <span>&check; PV-081 &middot; Supplier Payment</span>
+                <strong>-Rs. 38,500</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 7. bazar -->
+          <div class="capx-scene" data-capx-scene="bazar" data-label="Events → Auto Bazar List · 500 Guests" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Walima Banquet &middot; Scale &times;10 trays</span>
+                <span class="sx-badge sx-badge--amber">2 shortages</span>
+              </div>
+              <div class="sx-row">
+                <span>Basmati Rice (need 62 kg &middot; stock 38 kg)</span>
+                <strong class="sx-amber">Buy 24 kg</strong>
+              </div>
+              <div class="sx-row">
+                <span>Chicken Bone-in (need 85 kg &middot; stock 47 kg)</span>
+                <strong class="sx-amber">Buy 38 kg</strong>
+              </div>
+              <div class="sx-row">
+                <span>Cooking Oil (need 18 L &middot; stock 25 L)</span>
+                <strong class="sx-emerald">In stock</strong>
+              </div>
+              <div class="sx-actions">
+                <span class="sx-btn sx-btn--ghost">Copy for WhatsApp</span>
+                <span class="sx-btn sx-btn--accent">Print Bazar List</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 8. deals -->
+          <div class="capx-scene" data-capx-scene="deals" data-label="Deals & Happy Hour" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Lunch Deal &mdash; Mon&ndash;Fri 13:00&ndash;16:00</span>
+                <span class="sx-badge sx-badge--emerald">Active now &middot; -20%</span>
+              </div>
+              <div class="sx-row">
+                <span>Family BBQ Platter (Combo &middot; 4 dishes)</span>
+                <strong>Rs. 3,990 <small class="sx-emerald">Save 18%</small></strong>
+              </div>
+              <div class="sx-row">
+                <span>Customer App menu</span>
+                <span>Discount applied automatically</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 9. reservations -->
+          <div class="capx-scene" data-capx-scene="reservations" data-label="Table Reservations & Waitlist" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Usman Khan &middot; 6 guests &middot; Table 12</span>
+                <span class="sx-badge sx-badge--emerald">Confirmed</span>
+              </div>
+              <div class="sx-row">
+                <span>Today, 8:00 PM</span>
+                <span class="sx-emerald">&check; 1-hr reminder queued</span>
+              </div>
+              <div class="sx-row">
+                <span>Walk-in Waitlist &middot; 3 parties</span>
+                <span class="sx-btn sx-btn--ghost">Ping &ldquo;Table Ready&rdquo;</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10. zones -->
+          <div class="capx-scene" data-capx-scene="zones" data-label="Riders → Smart Delivery Zones Tester" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <code>&ldquo;House 5, Johar Block 15&rdquo;</code>
+                <span class="sx-badge">Range + GPS</span>
+              </div>
+              <div class="sx-row">
+                <span>House 5 ignored &middot; Matched rule</span>
+                <strong class="sx-emerald">Johar 11&ndash;20 &rarr; Block 15</strong>
+              </div>
+              <div class="sx-row">
+                <span>Block 1 vs Block 10 collision</span>
+                <span>Word-boundary safe</span>
+              </div>
+              <div class="sx-row">
+                <span>OpenStreetMap Haversine radius</span>
+                <strong>&le; 5.0 km &middot; Rs. 250</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 11. payroll -->
+          <div class="capx-scene" data-capx-scene="payroll" data-label="Staff → Payroll & Rider Commissions" hidden>
+            <div class="sx-card">
+              <div class="sx-row sx-row--head">
+                <span>Bilal Ahmed &middot; Rider (Motorbike)</span>
+                <span class="sx-badge">142 deliveries</span>
+              </div>
+              <div class="sx-row">
+                <span>Base + Commission (Rs. 80/order) + Fuel</span>
+                <strong>Rs. 36,360.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Less Open Advances (auto-deducted)</span>
+                <strong class="sx-amber">-Rs. 5,000.00</strong>
+              </div>
+              <div class="sx-row">
+                <span>Net Payout &rarr; Auto Finance PV</span>
+                <strong class="sx-emerald">Rs. 31,360.00</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- 12. offline -->
+          <div class="capx-scene" data-capx-scene="offline" data-label="Offline POS Queue · IndexedDB" hidden>
+            <div class="sx-banner">
+              <span>Offline Mode &mdash; 2 orders queued locally</span>
+              <span class="sx-btn sx-btn--emerald">Auto-sync ready</span>
+            </div>
+            <div class="sx-card">
+              <div class="sx-row">
+                <code>OFF-8421</code>
+                <span>Table 4 &middot; 3 items &middot; KOT printed via OS spooler</span>
+              </div>
+              <div class="sx-row">
+                <code>OFF-8422</code>
+                <span>Takeout &middot; 2 items &middot; Waiting for signal</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiet Architectural Footer Strip -->
+    <div class="capx-strip">
+      <span><strong>12</strong> built-in operational modules</span>
+      <span aria-hidden="true">&middot;</span>
+      <span><strong>0</strong> third-party connector fees</span>
+      <span aria-hidden="true">&middot;</span>
+      <span><strong>1</strong> branch-scoped PostgreSQL database</span>
+      <span aria-hidden="true">&middot;</span>
+      <span>Full RBAC &amp; audit trail on every action</span>
     </div>
   </div>
 </section>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector("[data-capx-root]");
+    if (!root) return;
+    const tabs = Array.from(root.querySelectorAll("[data-capx-track]"));
+    const items = Array.from(root.querySelectorAll("[data-capx-item]"));
+    const scenes = Array.from(root.querySelectorAll("[data-capx-scene]"));
+    const stageLabel = root.querySelector("[data-capx-stage-label]");
+
+    function selectItem(id) {
+      items.forEach((btn) => {
+        btn.setAttribute("data-selected", btn.getAttribute("data-capx-item") === id ? "true" : "false");
+      });
+      scenes.forEach((sc) => {
+        const match = sc.getAttribute("data-capx-scene") === id;
+        sc.hidden = !match;
+        if (match && stageLabel) {
+          stageLabel.textContent = sc.getAttribute("data-label") || "";
+        }
+      });
+    }
+
+    function selectTrack(trackId) {
+      tabs.forEach((t) => {
+        const on = t.getAttribute("data-capx-track") === trackId;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.setAttribute("data-active", on ? "true" : "false");
+      });
+      let firstId = null;
+      items.forEach((btn) => {
+        const show = btn.getAttribute("data-track") === trackId;
+        btn.hidden = !show;
+        if (show && !firstId) firstId = btn.getAttribute("data-capx-item");
+      });
+      if (firstId) selectItem(firstId);
+    }
+
+    tabs.forEach((t, idx) => {
+      t.addEventListener("click", () => selectTrack(t.getAttribute("data-capx-track")));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const next = (idx + (e.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+          tabs[next].focus();
+          selectTrack(tabs[next].getAttribute("data-capx-track"));
+        }
+      });
+    });
+
+    items.forEach((btn) => {
+      btn.addEventListener("click", () => selectItem(btn.getAttribute("data-capx-item")));
+    });
+  })();
+</script>
